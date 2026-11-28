@@ -19,6 +19,7 @@ import {
   QuickStartSection,
 } from "../components/product-sections";
 import { bands } from "../components/bands";
+import { EzvpnHosting } from "../components/ezvpn-hosting";
 
 export const meta: Route.MetaFunction = () =>
   pageMeta({
@@ -39,6 +40,10 @@ export default function EzvpnPage() {
   return (
     <article className="product">
       <ProductHero product={ezvpn} primaryGuide="server" />
+
+      <Band className={band()} id="easy-to-host">
+        <EzvpnHosting />
+      </Band>
 
       <Band className={band()}>
         <HowItWorks
