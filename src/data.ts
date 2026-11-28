@@ -103,15 +103,15 @@ export const ezvpn: Product = {
   name: "ezvpn",
   tagline: "The easy-setup VPN for reaching private networks.",
   metaDescription:
-    "ezvpn is an open-source IP-over-QUIC VPN with NAT traversal, dynamic client addressing, and per-client Ed25519 authentication. The server needs no public IP or inbound port. CLI for Linux, macOS, and Windows, plus native macOS, iOS, and Windows apps.",
+    "ezvpn is an open-source IP-over-QUIC VPN with NAT traversal, dynamic client addressing, and per-client Ed25519 authentication. The server needs no public IP or inbound port. CLI for Linux, macOS, and Windows, plus native macOS, iOS, Android, and Windows apps.",
   cardSummary:
     "Full IP routing to a private network — whole subnets, any protocol — with dynamic client addressing, per-client Ed25519 keys instead of certificates or PKI, and no inbound port to open or forward.",
   chips: ["IP layer", "needs root"],
-  platforms: ["CLI", "Linux", "macOS", "Windows", "iOS"],
+  platforms: ["CLI", "Linux", "macOS", "Windows", "iOS", "Android"],
   pickWhen: [
     "You want a whole subnet reachable — any protocol, transparently, through the routing table",
     "You can run the CLI as root / Administrator",
-    "You'd rather have a native VPN app on your Mac, iPhone, or Windows PC",
+    "You'd rather have a native VPN app on your Mac, iPhone, Android phone, or Windows PC",
   ],
   summary: [
     "ezvpn creates a virtual network interface and routes IP packets — IPv4, IPv6, or both — through an encrypted QUIC connection. It runs as a split tunnel, carrying only the private prefixes you ask for; a full tunnel is available on the CLI and the Windows app but is still experimental. Clients dial the server by its stable endpoint identity, so the server needs no public IP and no open inbound port: hole punching finds a direct path through NAT, and an encrypted relay carries traffic when it can't.",
@@ -136,7 +136,7 @@ export const ezvpn: Product = {
     {
       group: "Reachability",
       title: "Bring your own relays",
-      body: "Point both ends at two or more custom relays and public infrastructure is out of the picture. A server that loses its home relay re-homes on another in place — same identity, same sockets, nothing torn down.",
+      body: "Point both ends at your own relays and public infrastructure is out of the picture. With two or more, a server that loses its home relay re-homes on another in place — same identity, same sockets, nothing torn down; a single relay works too, without that failover. Relays behind a Cloudflare Tunnel or another HTTP-only front can turn off QUIC address discovery so connects don't wait on it.",
     },
     {
       group: "Reachability",
@@ -171,7 +171,7 @@ export const ezvpn: Product = {
     {
       group: "Routing & DNS",
       title: "Won't swallow your own LAN",
-      body: "A split-tunnel route that overlaps your local network is refused at connect. The desktop CLI and Windows app also stop if that conflict appears during a session. The macOS and iOS apps disconnect on a physical network change.",
+      body: "A split-tunnel route that overlaps your local network is refused at connect. The desktop CLI and Windows app also stop if that conflict appears during a session. The macOS, iOS, and Android apps disconnect on a physical network change.",
     },
     {
       group: "Routing & DNS",
@@ -180,8 +180,8 @@ export const ezvpn: Product = {
     },
     {
       group: "Routing & DNS",
-      title: "Split DNS on iOS",
-      body: "The iOS app can send DNS for chosen match domains through the tunnel, so private names resolve on the phone without capturing all of its DNS. On desktop and macOS, DNS stays with the OS.",
+      title: "Split DNS on iOS and Android",
+      body: "The iOS and Android apps can send DNS for chosen match domains through the tunnel, so private names resolve on the phone without capturing all of its DNS. Android has no per-domain DNS for VPNs, so there the core forwards each query from inside the tunnel. On desktop and macOS, DNS stays with the OS.",
     },
     {
       group: "Security & performance",
@@ -259,7 +259,7 @@ secret_file = "./vpn-server.key"`,
       body: "From a second terminal on the client, ping the server's VPN address.",
       code: "ping 10.0.0.1",
       aside:
-        "On a Mac, iPhone, or Windows PC, you can generate a key in the native app, add its public entry to the server's authorized_keys file, and connect with a profile using the server's endpoint ID.",
+        "On a Mac, iPhone, Android phone, or Windows PC, you can generate a key in the native app, add its public entry to the server's authorized_keys file, and connect with a profile using the server's endpoint ID.",
     },
   ],
   install: {
@@ -311,6 +311,14 @@ secret_file = "./vpn-server.key"`,
       repo: `${GITHUB_ORG_URL}/ezvpn-apple`,
     },
     {
+      platform: "Android app",
+      name: "ezvpn-android",
+      description:
+        "Native Kotlin / Jetpack Compose client with the ezvpn core running inside a VpnService: dual-stack split tunnel, saved profiles, in-app keys, optional tunnel DNS with split-DNS match domains, always-on VPN, and a live connection-path view. A lost session reconnects in place; reconnect manually after a physical network change. Android 14+, arm64 and x86_64.",
+      distribution: "unsigned .apk",
+      repo: `${GITHUB_ORG_URL}/ezvpn-android`,
+    },
+    {
       platform: "Windows app",
       name: "ezvpn-windows",
       description:
@@ -324,7 +332,7 @@ secret_file = "./vpn-server.key"`,
     "One machine behind a dynamic IP, NAT, or CGNAT, reached at the server's VPN address",
     "Private cloud subnets — instances in private or egress-only VPC subnets",
     "Temporary split-tunnel access without standing VPN infrastructure",
-    "Reaching a homelab or VPC from an iPhone or a Mac with the native app",
+    "Reaching a homelab or VPC from an iPhone, an Android phone, or a Mac with the native app",
   ],
   notes: [
     {
@@ -424,7 +432,7 @@ export const flextunnel: Product = {
     {
       group: "Resilience & visibility",
       title: "Bring your own relays",
-      body: "Point both ends at two or more custom relays and public infrastructure is out of the picture. A server that loses its home relay re-homes on another in place, so clients off the LAN aren't stranded.",
+      body: "Point both ends at your own relays and public infrastructure is out of the picture. With two or more, a server that loses its home relay re-homes on another in place, so clients off the LAN aren't stranded; a single relay works too, without that failover. Relays behind a Cloudflare Tunnel or another HTTP-only front can turn off QUIC address discovery so connects don't wait on it.",
     },
     {
       group: "Resilience & visibility",
@@ -703,12 +711,12 @@ export const comparison: CompareRow[] = [
   },
   {
     label: "Phones",
-    ezvpn: "iOS app, built from source under your own team",
+    ezvpn: "iOS app, built from source under your own team. Android app with split DNS and always-on VPN as an unsigned .apk.",
     flextunnel: "iOS alpha with browser and port forwards, no VPN profile. Sign the unsigned .ipa with your Apple Developer team. Android alpha with a SOCKS5 proxy and port forwards as an unsigned .apk.",
   },
   {
     label: "Next to another VPN",
-    ezvpn: "It is a VPN — on iOS, only one can be active at a time",
+    ezvpn: "It is a VPN — on iOS and Android, only one can be active at a time",
     flextunnel: "It isn't a VPN, so there's nothing to switch off",
   },
   {

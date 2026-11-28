@@ -218,7 +218,7 @@ export default function Home() {
           <SectionHeading
             kicker="under the hood"
             title="One foundation, kept in its own repos"
-            lede="Both tools share a transport crate and key format. Configure both ends with the same list of at least two custom relays to avoid public iroh relays and discovery services."
+            lede="Both tools share a transport crate and key format. Configure both ends with the same list of custom relays to avoid public iroh relays and discovery services — two or more for failover."
           />
           <ul className="repo-grid">
             {sharedRepos.map((repo) => (
