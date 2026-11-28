@@ -603,6 +603,14 @@ const text: GuideText = {
               </>,
             ],
             [
+              <>A destination never connects, though its server runs and its node id is current</>,
+              <>
+                The app and the server may speak different protocols. Compare the version line at the bottom of the
+                app's screens, such as <code>core 0.0.116 · protocol 14</code>, with the server's{" "}
+                <code>flextunnel --version</code>, and upgrade the end whose protocol is older.
+              </>,
+            ],
+            [
               <>
                 A forward shows a red <code>port N is in use</code>
               </>,

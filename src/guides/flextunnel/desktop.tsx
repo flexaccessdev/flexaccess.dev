@@ -449,6 +449,14 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               </>,
             ],
             [
+              <>A destination never connects, though its server runs and the node id is current</>,
+              <>
+                The two ends may speak different protocols. Compare the version at the bottom of the sidebar, such
+                as <code>v0.0.116 (protocol 14)</code>, with the server's <code>flextunnel --version</code>, and
+                upgrade the end whose protocol is older; see <a href="/flextunnel/cli#install">Install</a>.
+              </>,
+            ],
+            [
               <>A routed name fails with a DNS error</>,
               <>
                 Use the SOCKS5 proxy with remote name resolution (<code>socks5h://</code>); see{" "}

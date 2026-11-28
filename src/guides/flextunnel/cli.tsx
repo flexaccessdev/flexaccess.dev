@@ -269,6 +269,12 @@ curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.json`}
             use, when the client first reads its server's lists.
           </p>
           <p>
+            Every status page starts with the release and the protocol it speaks, as{" "}
+            <code>flextunnel --version</code> prints them: <code>flextunnel 0.0.116 (protocol 14)</code> on the
+            page, <code>version</code> and <code>protocol</code> lines in <code>status.txt</code>, and{" "}
+            <code>version</code> and <code>protocol</code> fields in <code>status.json</code>.
+          </p>
+          <p>
             Each server's own page, with its routed lists and host aliases, is under{" "}
             <code>/servers/&lt;name&gt;/</code>, with the same <code>status.txt</code> and <code>status.json</code>{" "}
             variants. Fetching it connects to that server.
@@ -372,7 +378,9 @@ loginctl enable-linger "$USER"`}
           </Steps>
           <p>
             An unreachable server or a rejected key does not stop the client, so a restart loop means a config, key
-            file or port problem: read the journal. For a server's state, use the{" "}
+            file or port problem: read the journal. A destination that never connects although its server runs may
+            be on another protocol: compare <code>flextunnel --version</code> on both ends (see{" "}
+            <a href="#install">Install</a>). For a server's state, use the{" "}
             <a href="#control-panel">control panel</a> or the <a href="#status-pages">status page</a>. After editing
             the config, restart the unit:
           </p>
