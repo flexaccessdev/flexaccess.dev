@@ -163,13 +163,6 @@ const text: GuideText = {
             rows={[
               [<code>eth0</code>, "The server host's interface on the site's LAN."],
               [
-                <code>tun0</code>,
-                <>
-                  The server's tunnel interface. The kernel picks the name, so use the one the server logs at
-                  startup, as in <code>Created TUN device: tun0</code>.
-                </>,
-              ],
-              [
                 <code>10.0.0.0/24</code>,
                 <>
                   The server config's <code>network</code>, the IPv4 VPN prefix.
@@ -239,18 +232,15 @@ net.ipv6.conf.all.forwarding = 1`}
             Turning forwarding on does not open the firewall. A host that filters routed traffic — UFW,
             firewalld, or a default-drop <code>FORWARD</code> policy — also needs a rule that lets the VPN prefix
             through to the LAN, and the replies back. NAT rules do not do this; netfilter filters forwarded
-            packets separately. Match both interfaces and both prefixes, so the rules pass only tunnel-to-LAN
-            traffic:
+            packets separately.
           </p>
           <CodeBlock
-            code={`sudo iptables -A FORWARD -i tun0 -o eth0 -s 10.0.0.0/24 -d 192.168.1.0/24 -j ACCEPT
-sudo iptables -A FORWARD -i eth0 -o tun0 -s 192.168.1.0/24 -d 10.0.0.0/24 \\
-  -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT`}
+            code={`sudo iptables -A FORWARD -s 10.0.0.0/24 -o eth0 -j ACCEPT
+sudo iptables -A FORWARD -d 10.0.0.0/24 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT`}
           />
           <p>
-            The same applies to IPv6, with <code>ip6tables</code>: put the <code>network6</code> prefix in place
-            of <code>10.0.0.0/24</code> and the site's IPv6 LAN prefix in place of <code>192.168.1.0/24</code>, in
-            both rules. A host whose firewall forwards everything already can skip this step.
+            The same applies to IPv6, with <code>ip6tables</code> and the <code>network6</code> prefix. A host whose
+            firewall forwards everything already can skip this step.
           </p>
         </>
       ),

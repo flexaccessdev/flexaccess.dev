@@ -587,9 +587,8 @@ printf 'nameserver <RESOLVER_IP>\\n' | sudo tee /etc/resolver/<INTERNAL_ZONE>`}
 
           <h3 id="split-dns-linux">Linux with systemd-resolved</h3>
           <p>
-            Set the resolver on the tunnel interface, not on the link facing the network, and route only the
-            zone to it. <code>&lt;TUN_IFACE&gt;</code> is the name the client logs once the tunnel is up, as in{" "}
-            <code>TUN device: tun0</code>; the kernel picks it, so it can differ.
+            On the tunnel interface — the client logs its name, as in <code>TUN device: tun0</code> — add the
+            resolver and route the zone to it:
           </p>
           <CodeBlock
             code={`sudo resolvectl dns <TUN_IFACE> <RESOLVER_IP>
@@ -597,10 +596,7 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
           />
           <p>
             The leading <code>~</code> makes it a routing-only domain, so only that zone goes to the internal
-            resolver and every other lookup stays on your usual one. The settings last only as long as the
-            interface, and the client creates a new one each time the tunnel comes up — after a restart and
-            after an automatic reconnect — so apply them again each time it logs{" "}
-            <code>VPN tunnel established!</code>.
+            resolver. Run both again whenever the tunnel comes back up.
           </p>
 
           <h3>iOS and Android</h3>
