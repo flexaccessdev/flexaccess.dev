@@ -516,70 +516,22 @@ ezvpn client status --instance work`}
               ],
             ]}
           />
-          <p>
-            When the resolver is reachable only through the tunnel, its replies on UDP port 53 must come back from
-            the same address the query went to — on the server side, for example with a NAT redirect rule. The
-            server's VPN address generally works as <code>&lt;RESOLVER_IP&gt;</code> without such a rule.
-          </p>
-
           <h3 id="split-dns-windows">Windows</h3>
-          <p>
-            Windows has no per-domain DNS setting in its UI, and listing several DNS servers does not route by
-            domain. The mechanism is the Name Resolution Policy Table (NRPT). In an Administrator PowerShell:
-          </p>
+          <p>Windows uses the Name Resolution Policy Table (NRPT). In an Administrator PowerShell:</p>
           <CodeBlock
             title="PowerShell (Administrator)"
             code={`Add-DnsClientNrptRule -Namespace ".<INTERNAL_ZONE>" -NameServers "<RESOLVER_IP>"
 
 Get-DnsClientNrptRule                          # verify
-Resolve-DnsName test.<INTERNAL_ZONE>           # test (respects NRPT)
+Resolve-DnsName test.<INTERNAL_ZONE>           # test
 
 # undo
 Get-DnsClientNrptRule | ? { $_.Namespace -eq ".<INTERNAL_ZONE>" } | Remove-DnsClientNrptRule -Force`}
           />
           <p>
-            The rule persists across reboots and can be deployed fleet-wide by Group Policy (
-            <em>Computer Configuration › Policies › Windows Settings › Name Resolution Policy</em>).
+            The rule persists across reboots. Test with <code>Resolve-DnsName</code>, not <code>nslookup</code>,
+            which ignores the NRPT.
           </p>
-          <p>
-            To see which server a name is sent to — <code>Resolve-DnsName</code> does not print it — ask for the
-            effective policy:
-          </p>
-          <CodeBlock code={`Get-DnsClientNrptPolicy -Effective -Namespace "test.<INTERNAL_ZONE>"`} />
-          <ul>
-            <li>
-              A name inside the zone returns a policy with <code>NameServers : &lt;RESOLVER_IP&gt;</code>: it goes to
-              the internal resolver.
-            </li>
-            <li>
-              A name outside it, such as <code>example.com</code>, returns <code>Failed to retrieve NRPT policy</code>
-              . That looks like an error but is the result you want: no rule matches, so the name resolves through
-              the adapter's normal DNS.
-            </li>
-          </ul>
-          <p>
-            A quick cross-check: <code>Resolve-DnsName test.&lt;INTERNAL_ZONE&gt;</code> succeeds while plain{" "}
-            <code>nslookup test.&lt;INTERNAL_ZONE&gt;</code> fails, showing the name resolves only when routed to the
-            internal resolver. For proof on the wire, <code>pktmon filter add -p 53</code> and{" "}
-            <code>pktmon start --etw -m real-time</code> show the query leaving for{" "}
-            <code>&lt;RESOLVER_IP&gt;:53</code>.
-          </p>
-          <Callout kind="warn" title="Windows gotchas">
-            <ul>
-              <li>
-                <code>nslookup</code> bypasses the NRPT: it queries the adapter's DNS directly, so the rule looks
-                ignored. Verify with <code>Resolve-DnsName</code>.
-              </li>
-              <li>
-                Per-adapter encrypted DNS (DoH), or a VPN client that enforces its own resolver, can bypass the
-                NRPT. Turn those off on the adapter if a rule seems ignored.
-              </li>
-              <li>
-                The effective policy may show <code>QueryPolicy : QueryIPv6Only</code> as a default value. It is not
-                actually enforced (A records resolve fine); look into it only if IPv4 lookups for the zone fail.
-              </li>
-            </ul>
-          </Callout>
 
           <h3 id="split-dns-macos">macOS</h3>
           <CodeBlock
@@ -598,9 +550,8 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
           />
           <p>
             The leading <code>~</code> makes it a routing-only domain, so only that zone goes to the internal
-            resolver. <code>resolvectl</code> settings last until the interface goes away; to keep them on
-            permanently, put the same DNS server and <code>~</code> domain in the configuration your system's
-            network manager keeps for that interface.
+            resolver. To make it permanent, put the same two settings in your network manager's config for that
+            interface.
           </p>
 
           <h3>iOS and Android</h3>
@@ -610,10 +561,6 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
             <a href="/ezvpn/apple">The macOS and iOS app</a>. Android has no per-domain DNS for VPNs at all, so the
             Android app forwards the match domains' queries through a forwarder inside the tunnel; see{" "}
             <a href="/ezvpn/android">The Android app</a>.
-          </p>
-          <p>
-            iroh's address lookup, which finds the server by endpoint ID, is unrelated to any of this: it is not
-            DNS for the VPN.
           </p>
         </>
       ),

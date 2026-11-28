@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Callout, Table } from "../visuals";
+import { Table } from "../visuals";
 
 const REPO = "https://github.com/flexaccessdev/ezvpn";
 
@@ -207,19 +207,11 @@ sudo sysctl -w net.ipv6.conf.all.forwarding=1`}
             code={`net.ipv4.ip_forward = 1
 net.ipv6.conf.all.forwarding = 1`}
           />
-          <Callout kind="warn" title="IPv6 forwarding and router advertisements">
-            <p>
-              On Linux, turning on IPv6 forwarding makes the kernel stop accepting router advertisements. On a
-              host whose kernel handles them (one configured with ifupdown, for example) and that gets its own
-              IPv6 default route by SLAAC, that route is lost unless the interface keeps accepting them:
-            </p>
-            <CodeBlock code="sudo sysctl -w net.ipv6.conf.eth0.accept_ra=2" />
-            <p>
-              This does not apply where a network manager handles router advertisements in userspace:
-              systemd-networkd, for one, sets the kernel's <code>accept_ra</code> to <code>0</code> and processes
-              them itself.
-            </p>
-          </Callout>
+          <p>
+            If the host takes its IPv6 default route from router advertisements in the kernel (ifupdown, for
+            example), keep it with <code>sudo sysctl -w net.ipv6.conf.eth0.accept_ra=2</code>; forwarding otherwise
+            turns them off.
+          </p>
         </>
       ),
     },
@@ -292,17 +284,10 @@ sudo iptables -A FORWARD -d 10.0.0.0/24 -m conntrack --ctstate RELATED,ESTABLISH
             <code>AdvDefaultLifetime 0</code> matters: without it the server host also advertises itself as a
             default router for the whole LAN.
           </p>
-          <Callout kind="note" title="Not every device takes an advertised route">
-            <p>
-              The route travels as an RFC 4191 Route Information Option, which only some devices pick up;{" "}
-              <code>radvd</code>'s own example config calls it "not very widely supported". A Linux device whose
-              kernel handles router advertisements ignores it unless its{" "}
-              <code>net.ipv6.conf.&lt;interface&gt;.accept_ra_rt_info_max_plen</code> sysctl is at least the
-              prefix length (<code>64</code> here), while systemd-networkd and NetworkManager handle router
-              advertisements in userspace and accept the route by default. For devices that ignore it, add the
-              static route on the site's router, or fall back to NAT.
-            </p>
-          </Callout>
+          <p>
+            Not every device picks up an advertised route; for those, add the static route on the router or use
+            NAT.
+          </p>
         </>
       ),
     },
@@ -341,9 +326,8 @@ sudo iptables -A FORWARD -d 10.0.0.0/24 -m conntrack --ctstate RELATED,ESTABLISH
         <>
           <p>
             Everything above can be permanent: <code>sysctl.d</code>, a persistent iptables or nftables config,
-            or your distro's firewall service. The forwarding rules, the NAT rule, and the announced route all
-            key on the VPN prefix, so they are inert while the tunnel is down. There are no up and down hooks to
-            script, unlike the <code>PostUp</code>/<code>PostDown</code> pattern of <code>wg-quick</code>.
+            or your distro's firewall service. They key on the VPN prefix, so they are inert while the tunnel is
+            down and need no up and down hooks.
           </p>
           <p>Two kinds of rule you do not need:</p>
           <ul>
