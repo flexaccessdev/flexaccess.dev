@@ -1,4 +1,4 @@
-import { Cloud } from "lucide-react";
+import { Cloud, House } from "lucide-react";
 import { guidePath } from "../guides/catalog";
 import { SectionHeading } from "./section-heading";
 
@@ -39,13 +39,27 @@ export function EzvpnHosting() {
     <>
       <SectionHeading
         title="Easy to host"
-        lede="The server runs on a box you already have: a spare Linux machine at home or a small cloud instance is enough."
+        lede="The server runs on a box you already have, at home or in the cloud."
       />
       <ul className="good-for hosting-points">
         {easyToHost.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
+
+      <div className="side-heading">
+        <House aria-hidden="true" />
+        <h3>At home, on a Raspberry Pi or a home server</h3>
+      </div>
+      <div className="product-prose">
+        <p>
+          Install the server on an always-on machine at home, such as a home server or a Raspberry Pi with a 64-bit
+          OS, and reach the home LAN from anywhere: the NAS, the router's admin page, printers and cameras, each at the
+          address it already has. Nothing changes on the router: no port forwarding and no dynamic DNS, and it works
+          behind CGNAT. Set up forwarding once with{" "}
+          <a href={guidePath("ezvpn", "site-gateway")}>Reach the whole site LAN</a>.
+        </p>
+      </div>
 
       <div className="side-heading">
         <Cloud aria-hidden="true" />

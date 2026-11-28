@@ -699,6 +699,10 @@
   margin-bottom: 24px;
 }
 
+.hosting-points ~ .product-prose + .side-heading {
+  margin-top: 36px;
+}
+
 .compare-head a:hover {
   text-decoration: underline;
 }
