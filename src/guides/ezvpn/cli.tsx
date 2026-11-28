@@ -500,7 +500,9 @@ ezvpn client status --instance work`}
             The CLI does not push DNS settings or match domains over the tunnel. That is by design: it does one
             thing, tunneling, and DNS stays with the OS. To resolve an internal zone — and its subdomains —
             through a resolver at the site while every other name keeps using your normal DNS, set up conditional
-            forwarding on each client. If the internal resolver is down, only the internal zone fails.
+            forwarding on each client. Set it up once and leave it on: while the tunnel or the internal resolver
+            is down, only the internal zone fails. The commands below are one example per OS; any way your system
+            offers to forward a zone to a resolver works.
           </p>
           <Table
             head={["Placeholder", "Meaning"]}
@@ -587,8 +589,8 @@ printf 'nameserver <RESOLVER_IP>\\n' | sudo tee /etc/resolver/<INTERNAL_ZONE>`}
 
           <h3 id="split-dns-linux">Linux with systemd-resolved</h3>
           <p>
-            On the tunnel interface — the client logs its name, as in <code>TUN device: tun0</code> — add the
-            resolver and route the zone to it:
+            For example, on the tunnel interface — the client logs its name, as in <code>TUN device: tun0</code>{" "}
+            — add the resolver and route the zone to it:
           </p>
           <CodeBlock
             code={`sudo resolvectl dns <TUN_IFACE> <RESOLVER_IP>
@@ -596,7 +598,9 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
           />
           <p>
             The leading <code>~</code> makes it a routing-only domain, so only that zone goes to the internal
-            resolver. Run both again whenever the tunnel comes back up.
+            resolver. <code>resolvectl</code> settings last until the interface goes away; to keep them on
+            permanently, put the same DNS server and <code>~</code> domain in the configuration your system's
+            network manager keeps for that interface.
           </p>
 
           <h3>iOS and Android</h3>
