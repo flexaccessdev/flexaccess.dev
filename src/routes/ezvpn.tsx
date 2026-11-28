@@ -19,6 +19,7 @@ import {
   QuickStartSection,
 } from "../components/product-sections";
 import { bands } from "../components/bands";
+import { EzvpnHosting } from "../components/ezvpn-hosting";
 
 export const meta: Route.MetaFunction = () =>
   pageMeta({
@@ -40,6 +41,10 @@ export default function EzvpnPage() {
     <article className="product">
       <ProductHero product={ezvpn} primaryGuide="server" />
 
+      <Band className={band()} id="easy-to-host">
+        <EzvpnHosting />
+      </Band>
+
       <Band className={band()}>
         <HowItWorks
           product={ezvpn}
@@ -50,9 +55,8 @@ export default function EzvpnPage() {
 
       <Band className={band()} id="guides">
         <SectionHeading
-          kicker="guides"
-          title="One server at the site, clients wherever you are"
-          lede="Set up the gateway once; then connect from the CLI or the app on each device. Nothing else at the site installs anything."
+          title="Guides"
+          lede="One server at the site, clients wherever you are. Set up the gateway once; then connect from the CLI or the app on each device. Nothing else at the site installs anything."
         />
         <div className="side-heading">
           <Server aria-hidden="true" />

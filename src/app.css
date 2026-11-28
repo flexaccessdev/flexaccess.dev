@@ -684,6 +684,25 @@
   flex-shrink: 0;
 }
 
+.compare-head span[role="columnheader"] {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--accent-ink);
+}
+
+.hosting-points {
+  margin-bottom: 36px;
+}
+
+.hosting-points ~ .product-prose {
+  margin-bottom: 24px;
+}
+
+.hosting-points ~ .product-prose + .side-heading {
+  margin-top: 36px;
+}
+
 .compare-head a:hover {
   text-decoration: underline;
 }

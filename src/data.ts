@@ -105,7 +105,7 @@ export const ezvpn: Product = {
   name: "ezvpn",
   tagline: "The easy-setup VPN for reaching private networks.",
   metaDescription:
-    "ezvpn is an open-source IP-over-QUIC VPN with NAT traversal, dynamic client addressing, and per-client Ed25519 authentication. The server needs no public IP or inbound port. CLI for Linux, macOS, and Windows, plus native macOS, iOS, Android, and Windows apps.",
+    "ezvpn is an open-source IP-over-QUIC VPN with NAT traversal, dynamic client addressing, and per-client Ed25519 authentication. The server needs no public IP or inbound port, and on an EC2 instance it gives AWS Client VPN-style access to a VPC for the cost of the instance, with no endpoint or connection fees. CLI for Linux, macOS, and Windows, plus native macOS, iOS, Android, and Windows apps.",
   cardSummary:
     "Full IP routing to a private network — whole subnets, any protocol — with dynamic client addressing, per-client Ed25519 keys instead of certificates or PKI, and no inbound port to open or forward.",
   chips: ["IP layer", "needs root"],
@@ -342,8 +342,9 @@ secret_file = "./vpn-server.key"`,
   ],
   notes: [
     {
-      title: "A server-centred tunnel, on purpose",
-      body: "Every client talks only to the server gateway — never to another client — which is exactly what lets client addresses stay dynamic and conflict-free. The server and the desktop client do one thing, tunneling; firewall, NAT, and DNS stay with the OS.",
+      title: "It tunnels; the OS does firewall, NAT, and DNS",
+      body: "The server and the desktop client only carry traffic through the tunnel. Set up forwarding, NAT, firewall rules, and DNS with the OS's own tools. Clients talk only to the server, never to each other, which is what lets client addresses stay dynamic without conflicts.",
+      link: { label: "Reach the whole site LAN", href: "/ezvpn/site-gateway" },
     },
     {
       title: "Not a mesh, not site-to-site, not an anonymity tool",
