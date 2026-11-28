@@ -51,9 +51,10 @@ export const meta: Route.MetaFunction = () => [
 ];
 
 function navLinkClass(currentPath: string, target: string) {
-  // Prerendering may see "/ezvpn/" and static hosts may serve "/ezvpn.html".
-  const normalized = currentPath.replace(/(\.html|\/)$/, "");
-  return `nav-link${normalized === target ? " active" : ""}`;
+  // A product is active on its landing page ("/ezvpn/") and on its guides
+  // ("/ezvpn/server", or "/ezvpn/server.html" on a static host).
+  const active = currentPath === target || currentPath.startsWith(`${target}/`);
+  return `nav-link${active ? " active" : ""}`;
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -76,11 +77,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </a>
 
               <nav className="site-nav" aria-label="Main">
-                <a href="/ezvpn" className={navLinkClass(pathname, "/ezvpn")}>
+                <a href="/ezvpn/" className={navLinkClass(pathname, "/ezvpn")}>
                   <img src="/ezvpn.svg" alt="" className="nav-product-icon" />
                   ezvpn
                 </a>
-                <a href="/flextunnel" className={navLinkClass(pathname, "/flextunnel")}>
+                <a href="/flextunnel/" className={navLinkClass(pathname, "/flextunnel")}>
                   <img src="/flextunnel.svg" alt="" className="nav-product-icon" />
                   flextunnel
                 </a>
@@ -101,8 +102,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
               <div className="footer-col">
                 <span className="footer-heading">Tools</span>
-                <a href="/ezvpn">ezvpn</a>
-                <a href="/flextunnel">flextunnel</a>
+                <a href="/ezvpn/">ezvpn</a>
+                <a href="/flextunnel/">flextunnel</a>
                 <a href="/#which-one">Which one do I want?</a>
               </div>
               <div className="footer-col">

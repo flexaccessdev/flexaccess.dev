@@ -1,0 +1,130 @@
+import type { ProductSlug } from "./types";
+
+/** A guide's listing: its title, one line about it, and the group it is shown under. */
+export interface GuideInfo {
+  slug: string;
+  title: string;
+  description: string;
+  group: string;
+}
+
+export const ezvpnGuides: GuideInfo[] = [
+  {
+    slug: "server",
+    title: "Set up a server",
+    description:
+      "Install ezvpn, generate the server's identity, authorize client keys, choose address pools, and start it. Plus relays, reconnects, and the server's options.",
+    group: "Run the server",
+  },
+  {
+    slug: "site-gateway",
+    title: "Reach the whole site LAN",
+    description:
+      "Turn the server into a gateway: IP forwarding, firewall rules, and a return path by NAT or routing, for IPv4 and IPv6.",
+    group: "Run the server",
+  },
+  {
+    slug: "service",
+    title: "Run it as a service",
+    description:
+      "Keep a server or client running across reboots with systemd, launchd, or a Windows service, and run several instances side by side.",
+    group: "Run the server",
+  },
+  {
+    slug: "cli",
+    title: "Connect with the CLI",
+    description:
+      "Client options, split and full tunnels, bypass routes, runtime controls and instances, and split DNS on Windows, macOS, and Linux.",
+    group: "Connect a client",
+  },
+  {
+    slug: "apple",
+    title: "The macOS and iOS app",
+    description:
+      "Install the Mac app, approve its network extension, make a key, add a profile, and connect — with split DNS on iOS.",
+    group: "Connect a client",
+  },
+  {
+    slug: "windows",
+    title: "The Windows app",
+    description:
+      "Install the MSI, create an auth key, add a profile, and connect from the window or the system tray.",
+    group: "Connect a client",
+  },
+  {
+    slug: "android",
+    title: "The Android app",
+    description: "Install the APK, make a key, add a profile with routes and split DNS, and connect.",
+    group: "Connect a client",
+  },
+];
+
+export const flextunnelGuides: GuideInfo[] = [
+  {
+    slug: "cli",
+    title: "Get started with the CLI",
+    description:
+      "Install, make keys, start a server and a client with destinations, use the tunnel, try --quick, and read the status pages and the control panel.",
+    group: "Get started",
+  },
+  {
+    slug: "config",
+    title: "Configuration and routing",
+    description:
+      "Every command and setting: client and server configs, how requests pick a destination, host aliases, the HTTP front-end, and the connection lifecycle.",
+    group: "Get started",
+  },
+  {
+    slug: "proxy",
+    title: "Use the proxy from your apps",
+    description:
+      "curl, git, kubectl, browsers, ssh, and tools that only speak HTTP proxies — and port forwards for everything else.",
+    group: "Get started",
+  },
+  {
+    slug: "desktop",
+    title: "The macOS and Windows app",
+    description:
+      "The tray app: a client with destinations, proxies and port forwards, and this computer's own server, side by side.",
+    group: "Apps",
+  },
+  {
+    slug: "ios",
+    title: "The iOS app",
+    description:
+      "Install the IPA, add destinations, and browse private sites in the in-app browser or forward ports for SSH and RDP apps.",
+    group: "Apps",
+  },
+  {
+    slug: "android",
+    title: "The Android app",
+    description:
+      "Install the APK, add destinations and port forwards, and point other apps at its SOCKS5 proxy.",
+    group: "Apps",
+  },
+];
+
+export const guidesByProduct: Record<ProductSlug, GuideInfo[]> = {
+  ezvpn: ezvpnGuides,
+  flextunnel: flextunnelGuides,
+};
+
+export const productPath = (product: ProductSlug) => `/${product}/`;
+export const guidePath = (product: ProductSlug, slug: string) => `/${product}/${slug}`;
+
+export function guideInfo(product: ProductSlug, slug: string): GuideInfo {
+  const info = guidesByProduct[product].find((guide) => guide.slug === slug);
+  if (!info) throw new Error(`no ${product} guide "${slug}"`);
+  return info;
+}
+
+/** The guides of one product, grouped as the catalog lists them. */
+export function groupedGuides(product: ProductSlug) {
+  const groups = new Map<string, GuideInfo[]>();
+  for (const guide of guidesByProduct[product]) {
+    const list = groups.get(guide.group) ?? [];
+    list.push(guide);
+    groups.set(guide.group, list);
+  }
+  return Array.from(groups, ([name, items]) => ({ name, items }));
+}

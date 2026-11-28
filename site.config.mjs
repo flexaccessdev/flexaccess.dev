@@ -1,11 +1,28 @@
 // Single source of truth for the site's base URL and static routes.
 // Consumed by react-router.config.ts (prerender), scripts/generate-sitemap.mjs,
 // and the route modules in src/ (canonical / OpenGraph URLs).
+//
+// A product's landing page ends in a slash: `/ezvpn/` holds `index.html` beside its
+// guides (`server.html`, …), so GitHub Pages serves it from its directory and
+// redirects `/ezvpn` there.
 
 export const SITE_URL = "https://flexaccess.dev";
 
 export const routes = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/ezvpn", changefreq: "weekly", priority: "0.8" },
-  { path: "/flextunnel", changefreq: "weekly", priority: "0.8" },
+  { path: "/ezvpn/", changefreq: "weekly", priority: "0.9" },
+  { path: "/ezvpn/server", changefreq: "weekly", priority: "0.7" },
+  { path: "/ezvpn/site-gateway", changefreq: "weekly", priority: "0.7" },
+  { path: "/ezvpn/service", changefreq: "weekly", priority: "0.7" },
+  { path: "/ezvpn/cli", changefreq: "weekly", priority: "0.7" },
+  { path: "/ezvpn/apple", changefreq: "weekly", priority: "0.7" },
+  { path: "/ezvpn/windows", changefreq: "weekly", priority: "0.7" },
+  { path: "/ezvpn/android", changefreq: "weekly", priority: "0.7" },
+  { path: "/flextunnel/", changefreq: "weekly", priority: "0.9" },
+  { path: "/flextunnel/cli", changefreq: "weekly", priority: "0.7" },
+  { path: "/flextunnel/config", changefreq: "weekly", priority: "0.7" },
+  { path: "/flextunnel/proxy", changefreq: "weekly", priority: "0.7" },
+  { path: "/flextunnel/desktop", changefreq: "weekly", priority: "0.7" },
+  { path: "/flextunnel/ios", changefreq: "weekly", priority: "0.7" },
+  { path: "/flextunnel/android", changefreq: "weekly", priority: "0.7" },
 ];

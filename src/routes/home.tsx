@@ -142,7 +142,7 @@ export default function Home() {
                   </ul>
                 </div>
                 <div className="tool-links">
-                  <a href={`/${product.slug}`} className="button">
+                  <a href={`/${product.slug}/`} className="button">
                     Learn more
                     <ArrowRight aria-hidden="true" />
                   </a>
@@ -169,7 +169,7 @@ export default function Home() {
               <div className="compare-row compare-head" role="row">
                 <span role="columnheader" />
                 {products.map((product) => (
-                  <a key={product.slug} href={`/${product.slug}`} role="columnheader">
+                  <a key={product.slug} href={`/${product.slug}/`} role="columnheader">
                     <img src={`/${product.slug}.svg`} alt="" className="compare-icon" />
                     {product.name}
                   </a>
