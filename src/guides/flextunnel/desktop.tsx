@@ -1,0 +1,495 @@
+import { CodeBlock } from "../../components/code-block";
+import type { GuideText } from "../types";
+import { Steps, Still, Table, Ui, UiPath } from "../visuals";
+
+const LOOPBACK = "<name>.localhost.flextunnel.internal";
+const SERVER_PAGE = "http://flextunnel.internal/servers/<name>/";
+const RELEASES = "https://github.com/flexaccessdev/flextunnel/releases/latest";
+
+const text: GuideText = {
+  intro: (
+    <>
+      flextunnel's tray app for macOS and Windows. It has two roles, and you can use either one or both: a{" "}
+      <strong>client</strong> of any number of flextunnel servers elsewhere, with a local SOCKS5 or HTTP proxy and
+      port forwards, and this computer's own <strong>server</strong>, run inside the app. Nothing needs a terminal.
+      The app lives in the menu bar or system tray and keeps running with its window closed.
+    </>
+  ),
+  sections: [
+    {
+      id: "what-you-need",
+      title: "What you need",
+      body: (
+        <>
+          <p>To use the app as a client:</p>
+          <ul>
+            <li>
+              A running flextunnel server, and its <strong>endpoint ID</strong>. The server can be a{" "}
+              <a href="/flextunnel/cli">CLI server</a> or another computer running this app in its server role (see{" "}
+              <a href="#server">The server</a>).
+            </li>
+            <li>
+              The public half of this app's auth key on that server's authorized keys (see{" "}
+              <a href="#keys">Auth keys</a>).
+            </li>
+          </ul>
+          <p>To use the app as a server, you need nothing else.</p>
+          <p>The app runs on Apple-silicon Macs (arm64) and 64-bit Windows (amd64).</p>
+        </>
+      ),
+    },
+    {
+      id: "install",
+      title: "Install",
+      body: (
+        <>
+          <p>
+            The installers are on the <a href={RELEASES}>releases page</a>. They are <strong>unsigned</strong>, so
+            macOS Gatekeeper and Windows SmartScreen warn about them. The simplest way around both is to download with{" "}
+            <code>curl</code> instead of a browser, since browsers mark downloaded files and <code>curl</code> does
+            not.
+          </p>
+
+          <h3 id="install-macos">macOS</h3>
+          <Steps>
+            <li>
+              <p>Download the disk image from the terminal:</p>
+              <CodeBlock
+                title="Terminal"
+                code={`curl -fL -o flextunnel-desktop.dmg \\\n  ${RELEASES}/download/flextunnel-desktop-macos-arm64.dmg`}
+              />
+            </li>
+            <li>
+              Open the <code>.dmg</code>, drag <code>flextunnel.app</code> onto <Ui>Applications</Ui>, then eject the
+              disk image.
+            </li>
+            <li>Open flextunnel from Applications.</li>
+          </Steps>
+          <p>
+            If you downloaded it with a browser and macOS says <em>"flextunnel" is damaged and can't be opened</em>,
+            run:
+          </p>
+          <CodeBlock title="Terminal" code="xattr -cr /Applications/flextunnel.app" />
+
+          <h3 id="install-windows">Windows</h3>
+          <Steps>
+            <li>
+              <p>Download the installer in PowerShell:</p>
+              <CodeBlock
+                title="PowerShell"
+                code={`curl.exe -fL -o flextunnel-desktop.msi \`\n  ${RELEASES}/download/flextunnel-desktop-windows-amd64.msi`}
+              />
+            </li>
+            <li>Run the downloaded <code>.msi</code>.</li>
+          </Steps>
+          <p>
+            If you downloaded it with a browser and SmartScreen shows <em>"Windows protected your PC"</em>, click{" "}
+            <UiPath parts={["More info", "Run anyway"]} />.
+          </p>
+          <p>
+            The app starts at login. The tray menu's <Ui>Open at Login</Ui> (macOS) or <Ui>Start with Windows</Ui>{" "}
+            (Windows) turns that off.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "first-launch",
+      title: "The window",
+      body: (
+        <>
+          <p>
+            You don't pick a role: in the sidebar, click <Ui>+</Ui> next to <Ui>Destinations</Ui> to reach a server
+            elsewhere, or <Ui>Set up server…</Ui> to let your other devices reach this computer. <Ui>Proxy & forwards</Ui>{" "}
+            holds the client's switch, proxies and port forwards.
+          </p>
+          <Still
+            name="desktop-client"
+            caption="The client running with two connected destinations, the SOCKS5 proxy and a port forward. Screenshots on this page were taken on macOS with flextunnel 0.0.115, as the sidebar shows."
+          />
+        </>
+      ),
+    },
+    {
+      id: "keys",
+      title: "Auth keys",
+      body: (
+        <>
+          <p>
+            An auth key is how a server knows this computer. Any number of destinations can use the same key.
+          </p>
+          <Still
+            name="desktop-keys"
+            caption="The Keys pane: one key, its public half, and the destinations that use it."
+          />
+          <Steps>
+            <li>
+              Select <Ui>Keys</Ui> in the sidebar and click <Ui>+ Add key</Ui>.
+            </li>
+            <li>
+              Give it a <Ui>Name</Ui> (for example <code>work laptop</code>), click <Ui>Generate</Ui> (or paste an
+              existing <code>ed25519-sec:…</code> key into <Ui>Secret key</Ui>), and click <Ui>Save</Ui>.
+            </li>
+            <li>
+              Copy the key's <Ui>Public key</Ui> (<code>ed25519-pub:…</code>) to each server that should accept it:
+              into a CLI server's authorized-keys file, or under <Ui>Authorized clients</Ui> on a desktop server.
+            </li>
+          </Steps>
+          <p>
+            You can also make a key while adding a destination, with <Ui>New key…</Ui> next to its{" "}
+            <Ui>Auth key</Ui> picker.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "destinations",
+      title: "Add a destination",
+      body: (
+        <>
+          <p>
+            A destination is one server the client reaches, under a name you pick. Click <Ui>+</Ui> next to{" "}
+            <Ui>Destinations</Ui> and fill in the form:
+          </p>
+          <Table
+            head={["Field", "What goes in it"]}
+            rows={[
+              [
+                <Ui>Name</Ui>,
+                <>
+                  One DNS label, for example <code>nas</code>. <code>{LOOPBACK}:&lt;port&gt;</code> then reaches that
+                  port on the server machine itself.
+                </>,
+              ],
+              [
+                <Ui>Server node id</Ui>,
+                <>
+                  The server's endpoint ID (<code>SERVER_ENDPOINT_ID</code>).
+                </>,
+              ],
+              [
+                <>
+                  <Ui>Routed domains</Ui>, <Ui>Routed CIDRs</Ui>
+                </>,
+                <>
+                  Optional, comma-separated: further names or IP ranges to send through this server, such as{" "}
+                  <code>*.corp.example</code> or <code>10.0.0.0/8</code>.
+                </>,
+              ],
+              [
+                <Ui>Auth key</Ui>,
+                <>
+                  The key to authenticate with, picked from the <Ui>Keys</Ui> list.
+                </>,
+              ],
+              [
+                <>
+                  <Ui>Relay URLs</Ui>, <Ui>Relay auth token</Ui>, <Ui>QUIC discovery</Ui>
+                </>,
+                <>
+                  Only for custom relays; leave empty for the default relays. Untick <Ui>QUIC discovery</Ui> for relays
+                  behind a Cloudflare Tunnel or another HTTP-only front.
+                </>,
+              ],
+            ]}
+          />
+          <p>
+            Click <Ui>Save</Ui>. The server must authorize the key's public half.
+          </p>
+          <Still
+            name="desktop-destination-editor"
+            caption="Adding the destination nas: its server node id, the domains and CIDRs to send through it, and the auth key."
+          />
+
+          <p>
+            Select a destination in the sidebar to see its state, its routes, and its server's status page,{" "}
+            <code>{SERVER_PAGE}</code>. A rule the server doesn't fully route is marked <code>server: partial</code>{" "}
+            or <code>server: none</code>.
+          </p>
+          <Still
+            name="desktop-destination"
+            caption="A connected destination: its settings, the server's own loopback name, its routes, and its server's status page."
+          />
+
+          <h3 id="fetch-from-server">Fetch from server</h3>
+          <p>
+            A route only helps if the server allows it too. To start from what the server allows, click{" "}
+            <Ui>Fetch from server</Ui> under the two route fields. It needs the <Ui>Server node id</Ui> and an auth key
+            the server already authorizes, and its answer <strong>replaces</strong> what both fields held. Review it,
+            then save.
+          </p>
+
+          <h3 id="overlaps">When destinations overlap</h3>
+          <p>
+            Where two destinations' routes overlap, the more specific rule wins. A proxy request that no destination
+            routes connects directly from this computer; a port forward never does.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "proxies",
+      title: "Use the proxy",
+      body: (
+        <>
+          <p>
+            Under <Ui>PROXIES</Ui> on the <Ui>Proxy & forwards</Ui> pane, the <Ui>SOCKS5 proxy</Ui> is on at{" "}
+            <code>127.0.0.1:1080</code> by default; an <Ui>HTTP proxy</Ui> can be turned on with <Ui>Edit</Ui>.
+          </p>
+          <p>
+            Point any proxy-aware app at <code>127.0.0.1:&lt;port&gt;</code>. Use the SOCKS5 proxy with remote name
+            resolution (<code>socks5h://</code>), so the names reach the proxy instead of failing in this computer's
+            DNS.
+          </p>
+          <CodeBlock
+            title="Terminal"
+            code={`# a web app on port 8000 of the server named nas
+curl --proxy socks5h://127.0.0.1:1080 http://nas.localhost.flextunnel.internal:8000/
+
+# a host on one of office's routes
+curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
+          />
+          <p>
+            Setting up browsers, git, ssh and other tools is in{" "}
+            <a href="/flextunnel/proxy">Use the proxy from your apps</a>. Through the proxy,{" "}
+            <code>http://flextunnel.internal/</code> shows the client's own status.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "port-forwards",
+      title: "Port forwards",
+      body: (
+        <>
+          <p>
+            A port forward binds a local port to a <code>host:port</code> reached through a destination, for tools that
+            can't use a proxy. Forwards listen on localhost only.
+          </p>
+          <Steps>
+            <li>
+              On the <Ui>Proxy & forwards</Ui> pane, click <Ui>+ Add</Ui> next to <Ui>PORT FORWARDS</Ui>.
+            </li>
+            <li>
+              Fill in the <Ui>Local port</Ui>, the <Ui>Remote host</Ui> and the <Ui>Remote port</Ui>. For SSH on the
+              server named <code>nas</code>: local <code>2222</code>, remote host{" "}
+              <code>nas.localhost.flextunnel.internal</code>, remote port <code>22</code>.
+            </li>
+            <li>
+              Leave <Ui>Enabled</Ui> ticked and click <Ui>Save</Ui>. Then connect to <code>localhost:2222</code>.
+            </li>
+          </Steps>
+          <p>
+            The remote host must be a destination's <code>{LOOPBACK}</code> or on one of its routes. Each forward's row
+            shows which destination carries it (<code>via nas</code>), or <code>no route</code>.
+          </p>
+          <Still
+            name="desktop-forward-editor"
+            caption="Adding a port forward: local port 5432 to db.home.example:5432, reached through whichever destination routes it."
+          />
+        </>
+      ),
+    },
+    {
+      id: "connecting",
+      title: "Connecting and turning it off",
+      body: (
+        <>
+          <p>
+            A destination connects when something is first sent to it, and disconnects again after five minutes
+            unused. The <Ui>Enabled</Ui> switch on the client's pane, also <Ui>Enable Client</Ui> /{" "}
+            <Ui>Disable Client</Ui> in the tray, turns the client on and off.
+          </p>
+          <p>
+            Saved changes take effect at once, without a restart. A change the client can't apply, such as a port
+            another program holds, is shown as <code>not applied</code>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "import-export",
+      title: "Move destinations to another computer",
+      body: (
+        <p>
+          <Ui>Export</Ui> at the bottom of the sidebar saves the destinations and port forwards to a JSON file;{" "}
+          <Ui>Import</Ui> reads one back on another computer. Auth keys and relay tokens are not in the file, so you
+          re-enter them after an import.
+        </p>
+      ),
+    },
+    {
+      id: "server",
+      title: "The server",
+      body: (
+        <>
+          <p>
+            The app can host one server, so your other devices reach this computer, and the network it is on, from
+            anywhere. Nothing needs opening on your router.
+          </p>
+          <Still
+            name="desktop-server-intro"
+            caption="Set up server… opens this page first: what a server needs, in three steps."
+          />
+          <h3 id="server-setup">Set it up</h3>
+          <Steps>
+            <li>
+              Click <Ui>Set up server…</Ui> in the sidebar or the tray, then <Ui>Set up server</Ui>.
+            </li>
+            <li>
+              Under <Ui>Identity</Ui>, choose <Ui>New identity</Ui>, or <Ui>Import existing key</Ui> to move a server
+              here with its endpoint ID (then stop the old one). Click <Ui>Create server</Ui>.
+            </li>
+            <li>
+              Under <Ui>AUTHORIZED CLIENTS</Ui>, click <Ui>+ Authorize client</Ui>. Paste the client's public key (
+              <code>ed25519-pub:…</code>), or pick <Ui>or use one of my keys…</Ui>. Give it a <Ui>Name</Ui> (for
+              example <code>alice laptop</code>) and click <Ui>Authorize</Ui>. For CLI clients' keys, see{" "}
+              <a href="/#keys">flexaccess-keys</a>.
+            </li>
+            <li>
+              Copy the <Ui>ENDPOINT ID</Ui> at the top of the server pane, or <Ui>Copy Endpoint ID</Ui> in the tray,
+              and enter it on each client as the server node id.
+            </li>
+          </Steps>
+          <p>The server starts with its first authorized client.</p>
+          <Still
+            name="desktop-server"
+            caption="This computer's server, running with one authorized client: its endpoint ID, the authorized clients, and the tunnel set."
+          />
+
+          <h3 id="server-reach">What clients reach</h3>
+          <p>
+            Clients can always reach this computer's own <code>localhost</code>, on any port, at{" "}
+            <code>{LOOPBACK}</code>. <Ui>TUNNEL SET & RELAYS</Ui> → <Ui>Edit</Ui> sets what else they may reach:
+          </p>
+          <ul>
+            <li>
+              <Ui>Routed domains</Ui> — comma-separated, for example <code>*.internal</code>; <code>*</code> for
+              every name.
+            </li>
+            <li>
+              <Ui>Routed CIDRs</Ui> — comma-separated, for example <code>10.0.0.0/8</code>;{" "}
+              <code>0.0.0.0/0, ::/0</code> for every address.
+            </li>
+          </ul>
+          <p>
+            A client must also list a route itself to send it to this server. The same form sets custom relays.
+          </p>
+
+          <h3 id="server-enabled">Turning it off</h3>
+          <p>
+            <Ui>Enabled</Ui> on the server pane, also <Ui>Enable Server</Ui> / <Ui>Disable Server</Ui> in the tray,
+            turns the server on and off. Saved changes restart a running server, and its clients reconnect when next
+            used. <Ui>Remove…</Ui> takes a client off; <Ui>Delete server…</Ui> removes the server and its identity for
+            good. <Ui>Export key…</Ui> under the endpoint ID copies the identity key, to move the server to another
+            computer.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "tray",
+      title: "The tray menu",
+      body: (
+        <>
+          <p>
+            The menu bar or tray icon's menu opens the window, shows the client's and the server's status with their
+            enable and disable items, and has <Ui>Copy Endpoint ID</Ui> and <Ui>Quit flextunnel</Ui>.
+          </p>
+          <Still
+            name="desktop-tray"
+            caption="The menu bar menu with the client and the server both running."
+          />
+        </>
+      ),
+    },
+    {
+      id: "logs",
+      title: "Logs",
+      body: (
+        <p>
+          The <Ui>Logs</Ui> pane shows the app's live log, filtered to <Ui>All</Ui>, <Ui>Client</Ui> or{" "}
+          <Ui>Server</Ui>. <Ui>Open folder</Ui> opens the log files: <code>~/Library/Logs/flextunnel</code> on macOS,{" "}
+          <code>%LOCALAPPDATA%\flextunnel\logs</code> on Windows.
+        </p>
+      ),
+    },
+    {
+      id: "where-settings-live",
+      title: "Where settings live",
+      body: (
+        <p>
+          Settings are in <code>profiles.json</code>, in <code>~/Library/Application Support/flextunnel</code> on macOS
+          and <code>%LOCALAPPDATA%\flextunnel</code> on Windows. Secrets are sealed in that file with a master key kept
+          in the system keychain under <code>Flextunnel Safe Storage</code>. If the store or the server identity
+          can't be loaded, see <a href="https://github.com/flexaccessdev/flextunnel/blob/main/crates/flextunnel-desktop/README.md#recovery">Recovery</a> in the app's
+          README.
+        </p>
+      ),
+    },
+    {
+      id: "troubleshooting",
+      title: "Troubleshooting",
+      body: (
+        <Table
+          head={["What you see", "What to do"]}
+          rows={[
+            [
+              <>
+                A destination shows <code>refused</code>
+              </>,
+              <>The server doesn't authorize its key. Add the key's public half on the server.</>,
+            ],
+            [
+              <>
+                <code>retrying…</code> or <code>last attempt failed</code>
+              </>,
+              <>
+                Check that the server is running and that the <Ui>Server node id</Ui> is its current endpoint ID.
+              </>,
+            ],
+            [
+              <>A routed name fails with a DNS error</>,
+              <>
+                Use the SOCKS5 proxy with remote name resolution (<code>socks5h://</code>); see{" "}
+                <a href="/flextunnel/proxy">Use the proxy from your apps</a>.
+              </>,
+            ],
+            [
+              <>
+                A rule marked <code>server: none</code> or <code>server: partial</code>
+              </>,
+              <>
+                Add it to the server's tunnel set, or use <a href="#fetch-from-server">Fetch from server</a>.
+              </>,
+            ],
+            [
+              <>
+                A forward shows <code>no route</code>
+              </>,
+              <>
+                Use a destination's <code>{LOOPBACK}</code>, or add the host to a destination's routes.
+              </>,
+            ],
+            [
+              <>
+                <code>not applied</code> after a save, or the client failed
+              </>,
+              <>Usually a local port another program holds. Pick a free port, then switch the client off and on.</>,
+            ],
+            [
+              <>
+                <em>"flextunnel" is damaged and can't be opened</em> on macOS
+              </>,
+              <>
+                Run <code>xattr -cr /Applications/flextunnel.app</code>; see <a href="#install-macos">Install</a>.
+              </>,
+            ],
+          ]}
+        />
+      ),
+    },
+  ],
+};
+
+export default text;

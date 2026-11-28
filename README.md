@@ -27,11 +27,36 @@ The build runs `react-router build`, then two post-build steps:
 
 - `site.config.mjs` — site URL and the list of prerendered routes (drives prerendering, the sitemap, and canonical URLs). Any new route must be added here or it won't be emitted as static HTML.
 - `src/data.ts` — all product content (taglines, features, install commands and app downloads, client apps, shared repos, comparison table)
-- `src/routes/` — page components; `src/components/product-page.tsx` renders both product pages
+- `src/routes/` — page components. `ezvpn.tsx` and `flextunnel.tsx` are the product landing pages, each composing its own order from `src/components/product-sections.tsx`; every other route module is one guide
+- `src/guides/` — the user guides (see below)
 - `src/components/` — `code-block.tsx` / `copy-button.tsx` (code with copy-to-clipboard), `install-block.tsx` (install commands and app downloads), `quick-start.tsx` (numbered walkthrough), `diagrams.tsx` + `flows.ts` (the hero SVG and the per-product flow diagrams), `terminal-demo.tsx` (the terminal recording player), `section-heading.tsx`
 - `src/index.css` — design tokens (light and dark, via `prefers-color-scheme`); `src/app.css` — component styles
 - `public/og.png` — social-preview image, rendered from `scripts/og/og.html` with `scripts/render-og.sh` (needs a local Chrome; not part of the build)
 - `public/demos/` — the terminal recordings on the product pages; see below
+
+## The guides
+
+The user guides for both tools and their apps live here, not in the product repos, which keep only their development docs. A product's landing page ends in a slash (`/ezvpn/`, `/flextunnel/`) and its guides sit under it (`/ezvpn/server`, `/flextunnel/ios`, …): `ezvpn/index.html` shares its folder with the guides, so GitHub Pages serves it from the directory and redirects `/ezvpn` there.
+
+- `src/guides/catalog.ts` — every guide's slug, title, one-line description and group; the landing pages, the guide footers and the page titles read it
+- `src/guides/<product>/<slug>.tsx` — one guide each, a `GuideText`: an intro and sections with stable `id`s (the product repos link to them)
+- `src/guides/visuals.tsx` — `Steps`, `Ui`, `UiPath`, `Callout`, `Table`, and `Still` / `StillRow` for screenshots
+- `src/components/guide.tsx` — the guide layout: title, the sticky "On this page" contents, the sections, and the product's other guides
+
+A new guide needs its catalog entry, its content file, a route module in `src/routes/` (copy an existing one), and its path in `src/routes.ts` and `site.config.mjs`.
+
+### Guide screenshots
+
+Screenshots are real captures of the apps, stored as WebP in `public/images/` (never in a folder named like a route, which would stop the flattening above). Each is listed in the `STILLS` registry in `src/guides/visuals.tsx` with its pixel size and the capture's scale, so the page reserves its space and shows it at its natural size. A screenshot may show the app's version; its caption then says which version it was taken with.
+
+| Source | How they were taken |
+|---|---|
+| flextunnel iOS (`ios-*`) | The app's XCUITest run (`ci/e2e.sh` in flextunnel-ios, through `scripts/mac-ci.sh` on the Mac host), then `xcrun xcresulttool export attachments`; resized to 804 px wide |
+| ezvpn and flextunnel Android (`*-android-*`) | The emulator, with `adb exec-out screencap -p`; ezvpn's profiles come from `scripts/e2e.sh --serve`; resized to 720 px wide |
+| ezvpn Mac app, flextunnel desktop app (`ezvpn-mac-*`, `desktop-*`) | The release DMGs on the macOS VM, `screencapture -o -l <window id>`, at 1x |
+| ezvpn Windows app (`ezvpn-win-*`) | The release MSI on a Windows desktop session, window captures at 100% scale |
+
+Use throwaway keys, endpoint IDs and private addresses only, and check every capture for usernames, hostnames and public IPs before committing it. Convert with `magick shot.png -quality 85 -define webp:method=6 name.webp`.
 
 ## The demo recordings
 

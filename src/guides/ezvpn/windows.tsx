@@ -1,0 +1,244 @@
+import { CodeBlock } from "../../components/code-block";
+import type { GuideText } from "../types";
+import { Steps, Still, Ui } from "../visuals";
+
+const RELEASES = "https://github.com/flexaccessdev/ezvpn-windows/releases/latest";
+
+const text: GuideText = {
+  intro: (
+    <>
+      A native Windows app for x64 that connects to an ezvpn server. It keeps saved profiles, connects one at a time,
+      and runs a dual-stack split tunnel: the server's gateway is always routed, plus the IPv4 and IPv6 ranges you
+      add. It runs as administrator, and it keeps going in the system tray when you close its window.
+    </>
+  ),
+  sections: [
+    {
+      id: "before-you-start",
+      title: "Before you start",
+      body: (
+        <>
+          <p>You need:</p>
+          <ul>
+            <li>
+              <strong>A running ezvpn server.</strong> See <a href="/ezvpn/server">Set up a server</a>. To reach a
+              whole LAN behind it, not just the server, see <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>.
+            </li>
+            <li>
+              <strong>The server's endpoint ID.</strong> The server prints it when it starts (or see{" "}
+              <a href="https://github.com/flexaccessdev/ezvpn-windows#server-node-id">Server node id</a>). The app calls it the <Ui>Server node id</Ui>.
+            </li>
+            <li>
+              <strong>Access to the server's <code>authorized_keys</code> file.</strong> The app makes its own key; its
+              public line goes in that file, with an optional name after it:
+            </li>
+          </ul>
+          <CodeBlock title="authorized_keys" code={`ed25519-pub:AAAA...  this pc`} noCopy />
+          <p>The server reads that file when it starts, so restart it after you add a line.</p>
+        </>
+      ),
+    },
+    {
+      id: "install",
+      title: "Install",
+      body: (
+        <>
+          <Steps>
+            <li>
+              Download <code>ezvpn.msi</code> from the <a href={RELEASES}>latest release</a>.
+            </li>
+            <li>
+              Run it. The installer is not code-signed, so SmartScreen may stop it with "Windows protected your PC":
+              click <Ui>More info</Ui>, then <Ui>Run anyway</Ui>.
+            </li>
+            <li>Go through the wizard. It adds <strong>ezvpn</strong> to the Start menu.</li>
+          </Steps>
+          <p>To update, install a newer release the same way.</p>
+        </>
+      ),
+    },
+    {
+      id: "first-launch",
+      title: "First launch",
+      body: (
+        <>
+          <p>
+            Start <strong>ezvpn</strong> from the Start menu and accept the UAC prompt; the app needs administrator
+            rights to create the tunnel adapter and routes. The window shows <Ui>Welcome to ezvpn</Ui> with the two
+            steps below: <Ui>Create an auth key</Ui> and <Ui>Add profile</Ui>.
+          </p>
+          <Still
+            name="ezvpn-win-welcome"
+            caption="First launch. Screenshots on this page were taken with the app 0.0.21 on core 0.0.76, as its left pane shows."
+          />
+        </>
+      ),
+    },
+    {
+      id: "auth-keys",
+      title: "Create an auth key",
+      body: (
+        <>
+          <p>Keys live in one list shared by all profiles, stored in Windows Credential Manager.</p>
+          <Steps>
+            <li>
+              Click <Ui>Create an auth key</Ui>, or <Ui>Auth keys</Ui> at the bottom of the left pane.
+            </li>
+            <li>
+              Under <Ui>Add a key</Ui>, type a <Ui>Name</Ui> (for example "this pc"), leave the secret key field empty,
+              and click <Ui>Add key</Ui>.
+            </li>
+            <li>
+              Click the key's copy button (<Ui>Copy public key</Ui>). Add that <code>ed25519-pub:…</code> line to the
+              server's <code>authorized_keys</code> file and restart the server.
+            </li>
+          </Steps>
+          <Still
+            name="ezvpn-win-keys"
+            caption="Auth keys with one key, its public half below its name, and the form to add another."
+          />
+          <p>
+            To reuse a key from another device or from <code>flexaccess-keys generate-auth-key</code>, paste its{" "}
+            <code>ed25519-sec:…</code> secret into the secret field instead.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "add-profile",
+      title: "Add a profile",
+      body: (
+        <>
+          <p>
+            Click <Ui>Add profile</Ui> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). Fill in a <Ui>Name</Ui> (for example "work"),
+            the <Ui>Server node id</Ui>, and the <Ui>Auth key</Ui>. Optionally add <Ui>IPv4 routes</Ui> and{" "}
+            <Ui>IPv6 routes</Ui>: comma-separated CIDRs to send through the tunnel, such as{" "}
+            <code>10.0.0.0/8, 192.168.0.0/16</code> or <code>fd00::/8</code>. The server's gateway is always routed.
+          </p>
+          <Still
+            name="ezvpn-win-profile-editor"
+            caption="A new profile: name, the server's node id, the auth key with its public key, and the routes to send through the tunnel."
+          />
+          <p>
+            Click <Ui>Save</Ui>. Custom relays and reconnect settings are under <Ui>Advanced</Ui>; see{" "}
+            <a href="#advanced">Advanced settings</a>. A route that overlaps the network the PC is on is refused; see{" "}
+            <a href="#troubleshooting">Troubleshooting</a>. To change a profile, disconnect it, select it and click{" "}
+            <Ui>Edit</Ui> (<kbd>F2</kbd>).
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "connect",
+      title: "Connect and disconnect",
+      body: (
+        <>
+          <p>
+            Select the profile in the left pane and click <Ui>Connect</Ui>. The status card shows the state and, once
+            connected, the assigned address. Click <Ui>Disconnect</Ui> to take the tunnel down. Only one tunnel runs at
+            a time: on another profile the button reads <Ui>Switch here</Ui>. Each status is explained in{" "}
+            <a href="https://github.com/flexaccessdev/ezvpn-windows#connection-states">Connection states</a>.
+          </p>
+          <Still
+            name="ezvpn-win-detail"
+            caption="Connected: the status card, the Connection card, and the profile's settings below."
+          />
+          <p>
+            <Ui>Connection path…</Ui> shows whether the server is reached directly or through a relay, and the health
+            of any custom relays.
+          </p>
+          <Still
+            name="ezvpn-win-connection-path"
+            caption="Connection path…: the relay and the direct path, with the one in use marked active."
+          />
+        </>
+      ),
+    },
+    {
+      id: "reconnects",
+      title: "Reconnects",
+      body: (
+        <p>
+          A server that is down, or a connection that drops, is retried with backoff, and the status reads{" "}
+          <Ui>Reconnecting…</Ui>. Failures that would repeat, such as a refused key or a route that overlaps the local
+          network, are not retried: the profile shows <Ui>Stopped</Ui> with the reason.
+        </p>
+      ),
+    },
+    {
+      id: "tray",
+      title: "The system tray",
+      body: (
+        <>
+          <p>
+            Closing the window hides it to the system tray; the app and any tunnel keep running. Right-click the icon
+            to connect a profile, <Ui>Disconnect</Ui>, <Ui>Show ezvpn</Ui>, or <Ui>Quit ezvpn</Ui>.
+          </p>
+          <Still
+            name="ezvpn-win-tray"
+            caption="The tray menu while connected."
+          />
+        </>
+      ),
+    },
+    {
+      id: "advanced",
+      title: "Advanced settings",
+      body: (
+        <>
+          <Still
+            name="ezvpn-win-profile-editor-advanced"
+            caption="The profile editor scrolled to Advanced."
+          />
+          <ul>
+            <li>
+              <Ui>Custom relay URLs</Ui>: leave blank for the default relays. If the server runs on its own relays, list
+              every relay it is configured with.
+            </li>
+            <li>
+              <Ui>Relay token</Ui>: optional, if the relays require one.
+            </li>
+            <li>
+              <Ui>QUIC address discovery</Ui>: turn it off for relays behind a Cloudflare Tunnel or another HTTP-only
+              front.
+            </li>
+            <li>
+              <Ui>Reconnect automatically when the connection drops</Ui> and{" "}
+              <Ui>Give up after this many attempts</Ui>: the retry behavior, on with no limit by default.
+            </li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      id: "troubleshooting",
+      title: "Troubleshooting",
+      body: (
+        <>
+          <ul>
+            <li>
+              <strong>"refusing to start: split-tunnel route … overlaps current network …".</strong> A route covers the
+              subnet the PC is on, which would cut off the LAN. Narrow the route, or use a server network that does not
+              clash with the networks you connect from.
+            </li>
+            <li>
+              <strong>The key is refused.</strong> Check that the profile's key is in the server's{" "}
+              <code>authorized_keys</code> and that the server was restarted after it was added.
+            </li>
+            <li>
+              <strong>Off-LAN connects time out with custom relays.</strong> List every relay the server uses in{" "}
+              <Ui>Custom relay URLs</Ui>.
+            </li>
+            <li>
+              <strong>"ezvpn cannot start".</strong> Reinstall from the MSI.
+            </li>
+          </ul>
+          <p>The log is <code>%ProgramData%\ezvpn\ezvpn.log</code>:</p>
+          <CodeBlock title="PowerShell" code={`notepad $env:ProgramData\\ezvpn\\ezvpn.log`} />
+        </>
+      ),
+    },
+  ],
+};
+
+export default text;

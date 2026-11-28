@@ -7,6 +7,8 @@ export interface ClientApp {
   /** How you get it — signed download, unsigned installer, build from source. */
   distribution?: string;
   repo: string;
+  /** Slug of this client's guide on the site, under /<product>/. */
+  guide?: string;
 }
 
 export interface InstallCommand {
@@ -245,7 +247,7 @@ secret_file = "./vpn-server.key"`,
       body: "It prints its endpoint ID on startup. No port to open, no IP to publish.",
       code: "sudo ezvpn server start -c vpn_server.toml",
       aside:
-        "For LAN access, set up IP forwarding, firewall rules, and a return path with NAT or routing. See docs/Server-Site-Gateway.md in the repo for both IPv4 and IPv6.",
+        "For LAN access, set up IP forwarding, firewall rules, and a return path with NAT or routing — the Reach the whole site LAN guide covers both IPv4 and IPv6.",
     },
     {
       title: "Connect a client",
@@ -301,6 +303,7 @@ secret_file = "./vpn-server.key"`,
       description: "The core — command-line client and server for Linux / macOS / Windows.",
       distribution: "one-line installer, or cargo build",
       repo: `${GITHUB_ORG_URL}/ezvpn`,
+      guide: "cli",
     },
     {
       platform: "macOS / iOS app",
@@ -309,6 +312,7 @@ secret_file = "./vpn-server.key"`,
         "Native SwiftUI client with dual-stack split tunneling, saved profiles, Keychain-backed keys, iOS split DNS, and macOS menu-bar controls. Reconnect manually after a physical network change. On macOS, install the signed, notarized .dmg to Applications and approve the system extension in System Settings. On iOS, build and sign the app under your own Apple Developer team.",
       distribution: "macOS: signed .dmg · iOS: build from source",
       repo: `${GITHUB_ORG_URL}/ezvpn-apple`,
+      guide: "apple",
     },
     {
       platform: "Android app",
@@ -317,6 +321,7 @@ secret_file = "./vpn-server.key"`,
         "Native Kotlin / Jetpack Compose client with the ezvpn core running inside a VpnService: dual-stack split tunnel, saved profiles, in-app keys, optional tunnel DNS with split-DNS match domains, always-on VPN, and a live connection-path view. A lost session reconnects in place; reconnect manually after a physical network change. Android 14+, arm64 and x86_64.",
       distribution: "unsigned .apk",
       repo: `${GITHUB_ORG_URL}/ezvpn-android`,
+      guide: "android",
     },
     {
       platform: "Windows app",
@@ -325,6 +330,7 @@ secret_file = "./vpn-server.key"`,
         "Native WinUI 3 app driving the ezvpn core through its C FFI: dual-stack split tunnel, multiple profiles, Ed25519 keys kept in Windows Credential Manager, live connection-path view. Closing the window hides it to the system tray with the tunnel still up. It runs elevated, so expect a UAC prompt at launch. The MSI bundles wintun.dll; it is unsigned and x64-only.",
       distribution: "unsigned .msi (x64)",
       repo: `${GITHUB_ORG_URL}/ezvpn-windows`,
+      guide: "windows",
     },
   ],
   goodFor: [
@@ -397,7 +403,7 @@ export const flextunnel: Product = {
     {
       group: "Routing",
       title: "Routes per destination",
-      body: "The client's most specific hostname or IP rule selects a server. That server checks the target against its own allowed domains and IP ranges. Requests through a proxy with no matching route connect directly.",
+      body: "The client's most specific hostname or IP rule selects a server. That server checks the target against its own allowed domains and IP ranges. Requests through a proxy with no matching route connect directly. Fetch from server fills a destination's routes with the server's own lists, and the status page flags routes that overlap.",
     },
     {
       group: "Routing",
@@ -565,6 +571,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
         "The core — command-line client, server, and read-only control panel for Linux / macOS / Windows.",
       distribution: "one-line installer, container image, or cargo build",
       repo: `${GITHUB_ORG_URL}/flextunnel`,
+      guide: "cli",
     },
     {
       platform: "macOS / Windows app · client and server",
@@ -573,6 +580,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
         "The menu-bar or system-tray app can run a client and a server at the same time. One client manages multiple destinations and shares its optional SOCKS5 and HTTP listeners across them. The app supports local port forwards, in-app keys, live logs, a connection-path view, and import and export for destinations and forwards. It encrypts stored secrets with a key kept in the macOS Keychain or Windows Credential Manager.",
       distribution: "unsigned .dmg (Apple Silicon) / .msi (Windows x64)",
       repo: `${GITHUB_ORG_URL}/flextunnel/tree/main/crates/flextunnel-desktop`,
+      guide: "desktop",
     },
     {
       platform: "iOS app",
@@ -581,6 +589,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
         "Browse private sites through the in-app browser or forward localhost ports for apps like SSH and RDP. One session can reach multiple saved destinations using their configured routes. The app keeps keys in the Keychain. Port forwarding offers an opt-in, time-limited background keep-alive. The app runs without a VPN profile.",
       distribution: "alpha prerelease · unsigned .ipa to sign with your Apple Developer team",
       repo: `${GITHUB_ORG_URL}/flextunnel-ios`,
+      guide: "ios",
     },
     {
       platform: "Android app",
@@ -589,6 +598,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
         "Runs a SOCKS5 proxy on a fixed loopback port and local port forwards in one session, so any app on the phone — SSH and RDP clients, or Firefox through FoxyProxy — can reach private services. A foreground service keeps the session serving in the background. One session can reach multiple saved destinations using their configured routes. Stored secrets are sealed under an Android Keystore key. The app runs without a VPN. Android 14+, arm64 and x86_64.",
       distribution: "alpha · unsigned .apk",
       repo: `${GITHUB_ORG_URL}/flextunnel-android`,
+      guide: "android",
     },
   ],
   goodFor: [

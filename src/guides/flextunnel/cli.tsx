@@ -1,0 +1,403 @@
+import { CodeBlock } from "../../components/code-block";
+import { TerminalDemo } from "../../components/terminal-demo";
+import { flextunnel } from "../../data";
+import type { GuideText } from "../types";
+import { Callout, Steps, Table } from "../visuals";
+
+const REPO = "https://github.com/flexaccessdev/flextunnel";
+const KEYS = "https://github.com/flexaccessdev/flexaccess-keys";
+
+const text: GuideText = {
+  intro: (
+    <>
+      Install the <code>flextunnel</code> command, give a server its identity and a client its key, start both, and
+      reach what is behind the server through the client's local SOCKS5 proxy. Then the throwaway{" "}
+      <code>--quick</code> tunnel, the status pages, the control panel, and keeping a client running under systemd.
+      Every flag and setting is in <a href="/flextunnel/config">Configuration and routing</a>.
+    </>
+  ),
+  sections: [
+    {
+      id: "install",
+      title: "Install",
+      body: (
+        <>
+          <p>
+            One binary is both the server and the client. The install scripts download the latest release and check
+            its checksum:
+          </p>
+          <CodeBlock title="Linux and macOS" code="curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash" wrap />
+          <CodeBlock title="Windows (elevated PowerShell)" code="irm https://flexaccessdev.github.io/flextunnel/install.ps1 | iex" wrap />
+          <p>
+            On Linux and macOS it goes to <code>~/.local/bin</code>, with no root; the script says what to add to
+            your <code>PATH</code> if needed. On Windows it installs to <code>C:\Program Files\flextunnel</code>,
+            which is why the installer needs an Administrator PowerShell; running <code>flextunnel</code> afterwards
+            does not. Every binary is on the <a href={`${REPO}/releases`}>GitHub Releases</a> page.
+          </p>
+          <p>
+            A container image is published at <code>ghcr.io/flexaccessdev/flextunnel</code>, with{" "}
+            <code>flextunnel</code> as its entrypoint:
+          </p>
+          <CodeBlock
+            code={`docker run --rm -it -v "$PWD:/work" -w /work \\
+  ghcr.io/flexaccessdev/flextunnel server start -c server.toml`}
+          />
+          <p>
+            The same tunnel also comes as a <a href="/flextunnel/desktop">desktop app</a> and as apps for{" "}
+            <a href="/flextunnel/ios">iOS</a> and <a href="/flextunnel/android">Android</a>.
+          </p>
+          <Callout title="Pasting into zsh">
+            <p>
+              Run <code>setopt interactivecomments</code> first, or zsh reports <code>command not found</code> for
+              the <code>#</code> comment lines in these snippets.
+            </p>
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "make-keys",
+      title: "Make the keys",
+      body: (
+        <>
+          <p>
+            The recording runs the next four steps on two Linux hosts: the server on the left, the client on the
+            right.
+          </p>
+          <TerminalDemo demo={flextunnel.demos[0]} />
+          <p>
+            A server has an <strong>identity key</strong>. Its public half, the <strong>endpoint ID</strong>, is what
+            clients dial, so a server needs no public address and no open port.
+          </p>
+          <CodeBlock
+            title="On the server"
+            code={`flextunnel generate-iroh-key -o server.key            # prints the server's endpoint ID
+flextunnel show-iroh-id --secret-file server.key     # prints it again later`}
+          />
+          <p>
+            Each client has its own <strong>auth key</strong>, made with the separate{" "}
+            <a href={KEYS}>
+              <code>flexaccess-keys</code>
+            </a>{" "}
+            command. Install it the same way:
+          </p>
+          <CodeBlock title="Linux and macOS" code="curl -sSL https://flexaccessdev.github.io/flexaccess-keys/install.sh | bash" wrap />
+          <CodeBlock title="Windows (PowerShell)" code="irm https://flexaccessdev.github.io/flexaccess-keys/install.ps1 | iex" wrap />
+          <p>Then, on each client machine, make its key and print the public entry the server will need:</p>
+          <CodeBlock
+            title="On each client"
+            code={`flexaccess-keys generate-auth-key "alice laptop" -o client.key
+flexaccess-keys show-auth-key --private-key-file client.key
+#   → ed25519-pub:… alice laptop`}
+          />
+          <p>
+            Keep <code>server.key</code> and every <code>client.key</code> private. Give the server's endpoint ID to
+            the clients, and put each client's <code>ed25519-pub:…</code> entry in the server's{" "}
+            <strong>authorized keys file</strong>, one per line:
+          </p>
+          <CodeBlock
+            title="authorized_keys"
+            code={`ed25519-pub:XXXXXXXX alice laptop
+ed25519-pub:YYYYYYYY build server`}
+          />
+        </>
+      ),
+    },
+    {
+      id: "start-server",
+      title: "Start a server",
+      body: (
+        <>
+          <p>
+            A server needs its identity and the clients it authorizes. That alone lets clients reach the machine it
+            runs on: its own <code>localhost</code>, on any port. The two routed lists are optional and say what else
+            clients may reach through it.
+          </p>
+          <CodeBlock
+            title="server.toml"
+            code={`secret_file = "./server.key"
+authorized_keys_file = "./authorized_keys"
+
+# Optional: what else clients may reach through this server.
+routed_domains = ["*.corp.example"]
+routed_cidrs   = ["10.0.0.0/8"]`}
+          />
+          <CodeBlock code="flextunnel server start -c server.toml" />
+          <p>
+            No root is needed. On startup it logs <code>flextunnel server Node ID: &lt;ENDPOINT_ID&gt;</code>: that is
+            the ID to give clients. To let clients reach everything the server can, use{" "}
+            <code>routed_domains = ["*"]</code> and <code>routed_cidrs = ["0.0.0.0/0", "::/0"]</code>; see{" "}
+            <a href="/flextunnel/config#routing">Routing</a>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "start-client",
+      title: "Start a client",
+      body: (
+        <>
+          <p>
+            A client names each server it reaches as a <strong>destination</strong>. Add more{" "}
+            <code>[[destinations]]</code> tables for more servers.
+          </p>
+          <CodeBlock
+            title="client.toml"
+            code={`socks_port    = 1080            # SOCKS5 on 127.0.0.1:1080, loopback only
+auth_key_file = "./client.key"
+
+[[destinations]]
+name           = "office"
+server_node_id = "SERVER_ENDPOINT_ID"
+# Optional: send more than the server machine itself through this server.
+# The server must allow these too (its own routed_domains / routed_cidrs).
+routed_domains = ["*.corp.example"]
+routed_cidrs   = ["10.0.0.0/8"]`}
+          />
+          <p>
+            <code>name</code> is one DNS label of your choosing (letters, digits and hyphens).{" "}
+            <code>office.localhost.flextunnel.internal:&lt;port&gt;</code> then reaches that port on the server
+            machine itself.
+          </p>
+          <CodeBlock code="flextunnel client start -c client.toml" />
+          <p>
+            Starting the client connects nothing: it connects to a server on first use and disconnects after five
+            minutes unused (<a href="/flextunnel/config#connection-lifecycle">Connection lifecycle</a>).
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "use-the-tunnel",
+      title: "Use the tunnel",
+      body: (
+        <>
+          <p>
+            Point any SOCKS5 client at <code>127.0.0.1:1080</code>. Use <code>socks5h://</code>, so hostnames reach
+            flextunnel as names: that is what routes them, and a routed name is then resolved by the server.
+          </p>
+          <CodeBlock
+            code={`# A destination's loopback name is the server machine: here, its port 8000.
+curl -x socks5h://127.0.0.1:1080 http://office.localhost.flextunnel.internal:8000/
+
+# A routed name: resolved and connected by that server.
+curl -x socks5h://127.0.0.1:1080 https://wiki.corp.example/
+
+# On no destination's list: connected directly from this machine.
+curl -x socks5h://127.0.0.1:1080 https://example.com`}
+          />
+          <p>
+            For ssh no proxy port is needed: <code>flextunnel client nc</code> carries the connection through the
+            running client.
+          </p>
+          <CodeBlock code="ssh -o ProxyCommand='flextunnel client nc -c client.toml %h %p' user@office.localhost.flextunnel.internal" wrap />
+          <p>
+            Recipes for git, kubectl, browsers and other apps are in{" "}
+            <a href="/flextunnel/proxy">Use the proxy from your apps</a>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "quick",
+      title: "A quick throwaway tunnel",
+      body: (
+        <>
+          <p>
+            For a "route everything through this box for a few minutes" session, <code>--quick</code> skips all of the
+            above: no key files and no config. Each side enters the <strong>other side's endpoint ID</strong>, and
+            the server allows that one client only.
+          </p>
+          <TerminalDemo demo={flextunnel.demos[1]} />
+          <Steps>
+            <li>
+              <p>
+                On the client, run <code>flextunnel client start --quick</code>. It prints this client's endpoint ID
+                and waits for the server's.
+              </p>
+            </li>
+            <li>
+              <p>
+                On the server, run <code>flextunnel server start --quick</code>. It asks for the client's endpoint ID
+                and prints its own.
+              </p>
+            </li>
+            <li>
+              <p>
+                Enter the server's ID at the client's prompt, then a SOCKS5 and an HTTP proxy port; leave one blank to
+                keep that proxy off. The client connects and shows the live control panel in that terminal.
+              </p>
+            </li>
+          </Steps>
+          <p>
+            Both sides need an interactive terminal, and either can start first. The quick server routes everything
+            and exits if the client does not connect within five minutes. The client's one destination is named{" "}
+            <code>quick</code>, so <code>quick.localhost.flextunnel.internal:&lt;port&gt;</code> is the server's own
+            loopback. Quitting the panel (<kbd>q</kbd>) disconnects and exits.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "status-pages",
+      title: "Status pages",
+      body: (
+        <>
+          <p>
+            <code>flextunnel.internal</code> is answered by the <strong>client itself</strong>, through either proxy
+            listener, without connecting to anything. Open <code>http://flextunnel.internal/</code> in a browser that
+            uses the proxy, or fetch it from a script:
+          </p>
+          <CodeBlock
+            code={`# plain text
+curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.txt
+
+# JSON
+curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.json`}
+          />
+          <p>
+            It shows what each destination is doing (idle, connecting, connected, retrying) and the whole routing
+            table, most specific rule first. A destination's rules show as <code>unchecked</code> until its first
+            use, when the client first reads its server's lists.
+          </p>
+          <p>
+            Each server's own page, with its routed lists and host aliases, is under{" "}
+            <code>/servers/&lt;name&gt;/</code>, with the same <code>status.txt</code> and <code>status.json</code>{" "}
+            variants. Fetching it connects to that server.
+          </p>
+          <CodeBlock code="curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/servers/office/status.json" wrap />
+          <p>
+            Other <code>*.flextunnel.internal</code> names are reserved and answer with an HTTP 404. The JSON fields
+            are listed in <a href={`${REPO}/blob/main/docs/status-json.md`}>docs/status-json.md</a>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "control-panel",
+      title: "The control panel",
+      body: (
+        <>
+          <CodeBlock
+            code={`flextunnel client control                # the client from ~/.config/flextunnel/client.toml
+flextunnel client control -c work.toml   # the client started from a specific config
+flextunnel client control -n work        # or by the client's name`}
+          />
+          <p>
+            <code>client control</code> attaches a <strong>read-only</strong> terminal panel to a{" "}
+            <strong>running</strong> client. It lists the destinations with their live state, the selected one's
+            details, and the port forwards from the config.
+          </p>
+          <Table
+            head={["Key", "Does"]}
+            rows={[
+              [
+                <>
+                  <kbd>↑</kbd> <kbd>↓</kbd> (or <kbd>k</kbd> <kbd>j</kbd>)
+                </>,
+                "Select a destination.",
+              ],
+              [
+                <kbd>p</kbd>,
+                <>
+                  Show the selected destination's connection paths (direct or relay); <kbd>Esc</kbd> closes.
+                </>,
+              ],
+              [
+                <>
+                  <kbd>q</kbd> (or <kbd>Esc</kbd>)
+                </>,
+                "Detach. The client keeps running.",
+              ],
+            ]}
+          />
+          <p>
+            Looking never connects anything. To change destinations or forwards, edit the config and restart the
+            client.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "run-as-a-service",
+      title: "Run it as a service",
+      body: (
+        <>
+          <p>
+            One client reaches every server listed as a destination in its config, so a single systemd user unit is
+            the usual setup, however many servers you have.
+          </p>
+          <Steps>
+            <li>
+              <p>
+                Write the client config at <code>~/.config/flextunnel/client.toml</code>, with a{" "}
+                <code>[[destinations]]</code> table per server (see the{" "}
+                <a href="/flextunnel/config#client-config">client config reference</a>).
+              </p>
+            </li>
+            <li>
+              <p>
+                Save the unit, adjusting the path to <code>flextunnel</code> if yours differs:
+              </p>
+              <CodeBlock
+                title="~/.config/systemd/user/flextunnel-client.service"
+                code={`[Unit]
+Description=flextunnel client
+
+[Service]
+ExecStart=%h/.local/bin/flextunnel client start -c %h/.config/flextunnel/client.toml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target`}
+              />
+            </li>
+            <li>
+              <p>Enable and start it, and let it start at boot and keep running after you log out:</p>
+              <CodeBlock
+                code={`systemctl --user daemon-reload
+systemctl --user enable --now flextunnel-client
+loginctl enable-linger "$USER"`}
+              />
+            </li>
+          </Steps>
+          <p>
+            An unreachable server or a rejected key does not stop the client, so a restart loop means a config, key
+            file or port problem: read the journal. For a server's state, use the{" "}
+            <a href="#control-panel">control panel</a> or the <a href="#status-pages">status page</a>. After editing
+            the config, restart the unit:
+          </p>
+          <CodeBlock
+            code={`systemctl --user restart flextunnel-client
+journalctl --user -u flextunnel-client -f     # follow its log`}
+          />
+          <h3>More than one client</h3>
+          <p>
+            A second client is only needed for a second set of local ports. Give each config its own{" "}
+            <code>name</code> and ports, and use a template unit, one config per instance:
+          </p>
+          <CodeBlock
+            title="~/.config/systemd/user/flextunnel-client@.service"
+            code={`[Unit]
+Description=flextunnel client (%i)
+
+[Service]
+ExecStart=%h/.local/bin/flextunnel client start -c %h/.config/flextunnel/%i.toml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target`}
+          />
+          <CodeBlock
+            code={`systemctl --user enable --now flextunnel-client@work flextunnel-client@home
+flextunnel client control -n work`}
+          />
+        </>
+      ),
+    },
+  ],
+};
+
+export default text;
