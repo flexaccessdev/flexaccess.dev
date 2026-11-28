@@ -364,6 +364,13 @@ relay_urls = [
             Keep the server and its clients — CLI and apps alike — on the same release. A release can change the
             protocol, and a client and server on different protocol versions do not connect.
           </p>
+          <p>
+            To see which protocol each end speaks, run <code>ezvpn --version</code> on the server and on any CLI
+            client. It prints the release and the protocol, as in <code>ezvpn 0.0.78 (protocol 8)</code>. The Apple,
+            Android and Windows apps show the same number in their footer, after the core version:{" "}
+            <code>core 0.0.78 · protocol 8</code>. A client and a server connect when their protocol numbers
+            match, even when their release numbers differ.
+          </p>
           <p>When an upgrade changes the protocol version:</p>
           <Steps>
             <li>Upgrade the server and every client.</li>
