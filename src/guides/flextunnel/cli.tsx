@@ -46,6 +46,14 @@ const text: GuideText = {
             The same tunnel also comes as a <a href="/flextunnel/desktop">desktop app</a> and as apps for{" "}
             <a href="/flextunnel/ios">iOS</a> and <a href="/flextunnel/android">Android</a>.
           </p>
+          <p>
+            A client and a server connect when they speak the same protocol version, even when their release numbers
+            differ. To see which protocol each end speaks, run <code>flextunnel --version</code> on the server and on
+            any CLI client. It prints the release and the protocol, as in{" "}
+            <code>flextunnel 0.0.116 (protocol 14)</code>. The desktop app shows the same in its footer, and the iOS
+            and Android apps show the number after the core version: <code>core 0.0.116 · protocol 14</code>. A
+            release that changes the protocol needs the server and every client upgraded together.
+          </p>
           <Callout title="Pasting into zsh">
             <p>
               Run <code>setopt interactivecomments</code> first, or zsh reports <code>command not found</code> for
