@@ -55,9 +55,8 @@ export default function EzvpnPage() {
 
       <Band className={band()} id="guides">
         <SectionHeading
-          kicker="guides"
-          title="One server at the site, clients wherever you are"
-          lede="Set up the gateway once; then connect from the CLI or the app on each device. Nothing else at the site installs anything."
+          title="Guides"
+          lede="One server at the site, clients wherever you are. Set up the gateway once; then connect from the CLI or the app on each device. Nothing else at the site installs anything."
         />
         <div className="side-heading">
           <Server aria-hidden="true" />

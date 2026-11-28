@@ -55,18 +55,16 @@ export default function FlextunnelPage() {
 
       <Band className={band()} id="guides">
         <SectionHeading
-          kicker="guides"
-          title="Start on the command line"
-          lede="Set up a server and a client, learn how requests find their destination, and point your apps at the proxy."
+          title="Guides"
+          lede="Start on the command line: set up a server and a client, learn how requests find their destination, and point your apps at the proxy."
         />
         <GuideCards product={flextunnel} guides={startGuides} />
       </Band>
 
       <Band className={band()} id="apps">
         <SectionHeading
-          kicker="apps & repos"
-          title="Pick your client"
-          lede="Every client speaks to the same servers with the same keys. The CLI also runs the server; so does the desktop app."
+          title="Apps"
+          lede="Pick your client. Every client speaks to the same servers with the same keys. The CLI also runs the server; so does the desktop app."
         />
         <ClientCards product={flextunnel} clients={flextunnel.clients} />
       </Band>

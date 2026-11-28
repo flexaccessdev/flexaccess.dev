@@ -104,7 +104,7 @@ export function HowItWorks({
 }) {
   return (
     <>
-      <SectionHeading kicker="how it works" title="Encrypted connections by endpoint ID" />
+      <SectionHeading title="How it works" lede="Encrypted connections by endpoint ID." />
       <FlowDiagram
         items={flow}
         footnote={footnote}
@@ -122,7 +122,7 @@ export function HowItWorks({
 export function Demo({ demo }: { demo: Product["demos"][number] }) {
   return (
     <>
-      <SectionHeading kicker="demo" title={demo.title} lede={demo.lede} />
+      <SectionHeading title={demo.title} lede={demo.lede} />
       <TerminalDemo demo={demo} />
     </>
   );
@@ -141,7 +141,7 @@ function groupFeatures(features: Feature[]) {
 export function Features({ product }: { product: Product }) {
   return (
     <>
-      <SectionHeading kicker="features" title={`What ${product.name} gives you`} />
+      <SectionHeading title="Features" lede={`What ${product.name} gives you.`} />
       <div className="feature-groups">
         {groupFeatures(product.features).map((group) => (
           <div key={group.name} className="feature-group">
@@ -172,11 +172,10 @@ export function QuickStartSection({
   return (
     <>
       <SectionHeading
-        kicker="quick start"
-        title="Set up a server and client"
+        title="Quick start"
         lede={
           <>
-            The CLI flow in brief. You'll need {product.name} on both ends and{" "}
+            Set up a server and client: the CLI flow in brief. You'll need {product.name} on both ends and{" "}
             <a href="/#keys">{sharedKeys.name}</a> on each client. The{" "}
             <a href={guidePath(product.slug, guide)}>{guideInfo(product.slug, guide).title}</a>{" "}
             guide covers every step in full.
@@ -191,7 +190,7 @@ export function QuickStartSection({
 export function Install({ product }: { product: Product }) {
   return (
     <>
-      <SectionHeading kicker="install" title="Get the app or the CLI" />
+      <SectionHeading title="Install" lede="Get the app or the CLI." />
       <InstallBlock commands={[product.install.linux]} downloads={product.install.apps} />
       <details className="install-more">
         <summary>The CLI on macOS or Windows</summary>
@@ -256,7 +255,7 @@ export function Fit({ product }: { product: Product }) {
   return (
     <div className="fit-grid">
       <div>
-        <SectionHeading kicker="good for" title="Where it fits" />
+        <SectionHeading title="Where it fits" />
         <ul className="good-for">
           {product.goodFor.map((item) => (
             <li key={item}>{item}</li>
@@ -265,7 +264,7 @@ export function Fit({ product }: { product: Product }) {
       </div>
       {product.notes?.length ? (
         <div>
-          <SectionHeading kicker="keep in mind" title="Where it doesn't" />
+          <SectionHeading title="Where it doesn't" />
           <div className="product-notes">
             {product.notes.map((note) => (
               <div key={note.title} className="product-note">

@@ -111,9 +111,8 @@ export default function Home() {
       <section className="tools" id="tools">
         <div className="container">
           <SectionHeading
-            kicker="the tools"
-            title="Two tools, one transport"
-            lede="Same dial-by-identity connection, same keys, same relays. They differ in which layer they give you — and whether you need root to get it."
+            title="The tools"
+            lede="Two tools, one transport: same dial-by-identity connection, same keys, same relays. They differ in which layer they give you — and whether you need root to get it."
           />
           <div className="tool-grid">
             {products.map((product) => (
@@ -160,7 +159,6 @@ export default function Home() {
       <section className="compare" id="which-one">
         <div className="container">
           <SectionHeading
-            kicker="which one"
             title="Which one do I want?"
             lede="Side by side, on the things that decide it."
           />
@@ -197,9 +195,8 @@ export default function Home() {
         <div className="container keys-inner">
           <div className="keys-copy">
             <SectionHeading
-              kicker={`shared · ${sharedKeys.name}`}
-              title={sharedKeys.tagline}
-              lede={sharedKeys.body}
+              title={`Shared keys: ${sharedKeys.name}`}
+              lede={`${sharedKeys.tagline} ${sharedKeys.body}`}
             />
             <InstallBlock commands={sharedKeys.install} />
             <a href={sharedKeys.repo} className="tool-repo keys-repo">
@@ -216,9 +213,8 @@ export default function Home() {
       <section className="shared-repos">
         <div className="container">
           <SectionHeading
-            kicker="under the hood"
-            title="One foundation, kept in its own repos"
-            lede="Both tools share a transport crate and key format. Configure both ends with the same list of custom relays to avoid public iroh relays and discovery services — two or more for failover."
+            title="Under the hood"
+            lede="One foundation, kept in its own repos. Both tools share a transport crate and key format. Configure both ends with the same list of custom relays to avoid public iroh relays and discovery services — two or more for failover."
           />
           <ul className="repo-grid">
             {sharedRepos.map((repo) => (

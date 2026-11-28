@@ -38,9 +38,8 @@ export function EzvpnHosting() {
   return (
     <>
       <SectionHeading
-        kicker="easy to host"
-        title="The server runs on a box you already have"
-        lede="A spare Linux machine at home or a small cloud instance is enough."
+        title="Easy to host"
+        lede="The server runs on a box you already have: a spare Linux machine at home or a small cloud instance is enough."
       />
       <ul className="good-for hosting-points">
         {easyToHost.map((item) => (
