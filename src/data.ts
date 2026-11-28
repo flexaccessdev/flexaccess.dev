@@ -342,8 +342,9 @@ secret_file = "./vpn-server.key"`,
   ],
   notes: [
     {
-      title: "A server-centred tunnel, on purpose",
-      body: "Every client talks only to the server gateway — never to another client — which is exactly what lets client addresses stay dynamic and conflict-free. The server and the desktop client do one thing, tunneling; firewall, NAT, and DNS stay with the OS.",
+      title: "It tunnels; the OS does firewall, NAT, and DNS",
+      body: "The server and the desktop client only carry traffic through the tunnel. Set up forwarding, NAT, firewall rules, and DNS with the OS's own tools. Clients talk only to the server, never to each other, which is what lets client addresses stay dynamic without conflicts.",
+      link: { label: "Reach the whole site LAN", href: "/ezvpn/site-gateway" },
     },
     {
       title: "Not a mesh, not site-to-site, not an anonymity tool",
