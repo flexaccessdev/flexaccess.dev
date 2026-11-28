@@ -252,6 +252,10 @@ wget http://wiki.corp.example/file`}
               <code>https-proxy</code> likewise.
             </li>
           </ul>
+          <p>
+            More tools — <code>nc -X</code>, <code>proxychains-ng</code>, package managers — are in{" "}
+            <a href="https://github.com/flexaccessdev/flextunnel/blob/main/docs/other-socks5-tools.md">docs/other-socks5-tools.md</a>.
+          </p>
         </>
       ),
     },

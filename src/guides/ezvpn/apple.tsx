@@ -27,8 +27,8 @@ const text: GuideText = {
               whole LAN behind it, not just the server, see <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>.
             </li>
             <li>
-              <strong>The server's endpoint ID.</strong> The server prints it when it starts. The app calls it the{" "}
-              <Ui>Server node id</Ui>.
+              <strong>The server's endpoint ID.</strong> The server prints it when it starts (or see{" "}
+              <a href="https://github.com/flexaccessdev/ezvpn-apple#server-node-id">Server node id</a>). The app calls it the <Ui>Server node id</Ui>.
             </li>
             <li>
               <strong>Access to the server's <code>authorized_keys</code> file.</strong> The app makes its own key; its
@@ -156,6 +156,7 @@ const text: GuideText = {
             Turn on the switch on a profile's row, or open the profile and click <Ui>Connect</Ui>. Only one profile
             connects at a time: turning on a second one disconnects the first. <Ui>Disconnect</Ui>, or the row's
             switch, takes the tunnel down. If the tunnel ends on its own, the reason is shown in red under the status.
+            Each status is explained in <a href="https://github.com/flexaccessdev/ezvpn-apple#connection-states">Connection states</a>.
           </p>
         </>
       ),

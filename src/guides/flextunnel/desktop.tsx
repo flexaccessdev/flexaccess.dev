@@ -421,7 +421,9 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
         <p>
           Settings are in <code>profiles.json</code>, in <code>~/Library/Application Support/flextunnel</code> on macOS
           and <code>%LOCALAPPDATA%\flextunnel</code> on Windows. Secrets are sealed in that file with a master key kept
-          in the system keychain under <code>Flextunnel Safe Storage</code>.
+          in the system keychain under <code>Flextunnel Safe Storage</code>. If the store or the server identity
+          can't be loaded, see <a href="https://github.com/flexaccessdev/flextunnel/blob/main/crates/flextunnel-desktop/README.md#recovery">Recovery</a> in the app's
+          README.
         </p>
       ),
     },

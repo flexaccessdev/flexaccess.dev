@@ -267,7 +267,8 @@ curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.json`}
           </p>
           <CodeBlock code="curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/servers/office/status.json" wrap />
           <p>
-            Other <code>*.flextunnel.internal</code> names are reserved and answer with an HTTP 404.
+            Other <code>*.flextunnel.internal</code> names are reserved and answer with an HTTP 404. The JSON fields
+            are listed in <a href={`${REPO}/blob/main/docs/status-json.md`}>docs/status-json.md</a>.
           </p>
         </>
       ),

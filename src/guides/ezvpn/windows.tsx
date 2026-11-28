@@ -25,8 +25,8 @@ const text: GuideText = {
               whole LAN behind it, not just the server, see <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>.
             </li>
             <li>
-              <strong>The server's endpoint ID.</strong> The server prints it when it starts. The app calls it the{" "}
-              <Ui>Server node id</Ui>.
+              <strong>The server's endpoint ID.</strong> The server prints it when it starts (or see{" "}
+              <a href="https://github.com/flexaccessdev/ezvpn-windows#server-node-id">Server node id</a>). The app calls it the <Ui>Server node id</Ui>.
             </li>
             <li>
               <strong>Access to the server's <code>authorized_keys</code> file.</strong> The app makes its own key; its
@@ -136,7 +136,8 @@ const text: GuideText = {
           <p>
             Select the profile in the left pane and click <Ui>Connect</Ui>. The status card shows the state and, once
             connected, the assigned address. Click <Ui>Disconnect</Ui> to take the tunnel down. Only one tunnel runs at
-            a time: on another profile the button reads <Ui>Switch here</Ui>.
+            a time: on another profile the button reads <Ui>Switch here</Ui>. Each status is explained in{" "}
+            <a href="https://github.com/flexaccessdev/ezvpn-windows#connection-states">Connection states</a>.
           </p>
           <Still
             name="ezvpn-win-detail"
