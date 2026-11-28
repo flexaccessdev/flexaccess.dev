@@ -72,22 +72,13 @@ flexaccess-keys show-auth-key --private-key-file client.key
             code={`ezvpn client start --server-node-id SERVER_ENDPOINT_ID --auth-key-file .\\client.key`}
           />
           <p>
-            The client logs its public key, connects, gets its VPN address from the server, and stays in the foreground until
-            you press <kbd>Ctrl</kbd>+<kbd>C</kbd>. Check the new interface and ping the server's VPN address from
-            a second terminal:
+            The client connects, gets its VPN address from the server, and stays in the foreground until you
+            press <kbd>Ctrl</kbd>+<kbd>C</kbd>. From a second terminal, ping the server's VPN address:
           </p>
-          <CodeBlock
-            code={`ip addr show      # Linux
-ifconfig          # macOS
-ping 10.0.0.1     # the server's VPN address`}
-          />
+          <CodeBlock code="ping 10.0.0.1" />
           <p>
             With no routes, this is all the client reaches: the server host itself, at its VPN address. To reach
             the network behind it, add <a href="#split-tunnel">routes</a>.
-          </p>
-          <p>
-            <code>--auth-key ed25519-sec:…</code> passes the secret inline instead of from a file. Prefer the
-            file: an inline secret is visible in the process list.
           </p>
         </>
       ),
@@ -98,8 +89,7 @@ ping 10.0.0.1     # the server's VPN address`}
       body: (
         <>
           <p>
-            Everything on the command line can live in a TOML file instead, apart from the instance name and the
-            testing knobs. The annotated{" "}
+            Most command-line options can live in a TOML file instead. The annotated{" "}
             <a href={`${REPO}/blob/main/vpn_client.toml.example`}>
               <code>vpn_client.toml.example</code>
             </a>{" "}
@@ -130,24 +120,11 @@ sudo ezvpn client start --default-config     # vpn_client.toml in the system con
           />
           <p>
             The system config directory is <code>/etc/ezvpn</code> on Linux, <code>/usr/local/etc/ezvpn</code> on
-            macOS, and <code>%ProgramData%\ezvpn</code> on Windows — machine-wide rather than per user, since the
-            client runs as root or LocalSystem.
+            macOS, and <code>%ProgramData%\ezvpn</code> on Windows. <code>role</code> and{" "}
+            <code>server_node_id</code> are required, and unknown keys are an error. Command-line options take
+            precedence, and a repeatable one replaces the file's list: one <code>--route</code> drops the file's{" "}
+            <code>routes</code>.
           </p>
-          <ul>
-            <li>
-              Command-line options take precedence over the file. A repeatable option replaces the file's list
-              rather than adding to it: one <code>--route</code> on the command line drops the file's{" "}
-              <code>routes</code>.
-            </li>
-            <li>
-              <code>role</code> and <code>server_node_id</code> are required. An unknown key is an error at
-              startup, not silently ignored.
-            </li>
-            <li>
-              A config file can only point at a key file; the inline <code>--auth-key</code> has no config
-              equivalent. A leading <code>~/</code> in the path is expanded to the home directory.
-            </li>
-          </ul>
         </>
       ),
     },
@@ -157,28 +134,16 @@ sudo ezvpn client start --default-config     # vpn_client.toml in the system con
       body: (
         <>
           <p>
-            The server's own VPN address (<code>/32</code>, and <code>/128</code> with IPv6) is always routed. The
-            server advertises only that host route, never the whole VPN prefix, because it is the only VPN address
-            a client can reach: traffic between clients is dropped by the server.
+            The server's own VPN address is always routed; other clients are not reachable. Everything else goes
+            through the tunnel only if you route it, with the repeatable <code>--route</code> (IPv4) and{" "}
+            <code>--route6</code> (IPv6), or <code>routes</code> and <code>routes6</code> in the config. IPv6
+            routes are used only if the server has IPv6. The server host then forwards that traffic (see{" "}
+            <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>).
           </p>
           <p>
-            Everything else goes through the tunnel only if you route it, with the repeatable{" "}
-            <code>--route</code> (IPv4) and <code>--route6</code> (IPv6), or <code>routes</code> and{" "}
-            <code>routes6</code> in the config — like WireGuard's <code>AllowedIPs</code>. IPv6 routes are used
-            only if the server has IPv6 configured. Routed traffic is forwarded by the server host according to
-            its own forwarding, NAT, and firewall setup (see <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>
-            ).
+            If the server's VPN address also exists on your LAN, that one LAN address is hidden behind the tunnel
+            for the session; the fix is a different VPN prefix on the server.
           </p>
-          <Callout kind="note" title="When the server's VPN address is on your LAN">
-            <p>
-              The always-routed host route is exempt from the <a href="#overlap">overlap check</a>. In the rare
-              case that the server's VPN address falls inside the network the client is on — VPN{" "}
-              <code>10.0.0.0/24</code> while the client sits on a <code>10.0.0.0/24</code> LAN — the session still
-              starts, and that single LAN address is hidden behind the tunnel for the session. The rest of the LAN
-              is unaffected, but if that address is the LAN router doubling as your DNS server, local DNS goes into
-              the tunnel with it. The fix is on the server: a VPN prefix unlikely to collide with clients' LANs.
-            </p>
-          </Callout>
         </>
       ),
     },
@@ -187,10 +152,7 @@ sudo ezvpn client start --default-config     # vpn_client.toml in the system con
       title: "Split tunnel",
       body: (
         <>
-          <p>
-            Route the private prefixes you need and nothing else. This is the main design target, and the most
-            predictable choice:
-          </p>
+          <p>Route the private prefixes you need and nothing else:</p>
           <CodeBlock
             code={`sudo ezvpn client start \\
   --server-node-id SERVER_ENDPOINT_ID \\
@@ -199,14 +161,13 @@ sudo ezvpn client start --default-config     # vpn_client.toml in the system con
   --route 172.16.0.0/12`}
           />
           <p>
-            Devices in those ranges are then reached at their own addresses, through the server, as long as the
-            server host forwards them.
+            Devices in those ranges are then reached at their own addresses, as long as the server host forwards
+            them.
           </p>
           <h3>An IPv6-only client through NAT64</h3>
           <p>
-            An IPv6-only client can reach IPv4 destinations through a NAT64 on the server's side: set the
-            system's DNS to a DNS64 resolver (Google Public DNS64 is <code>2001:4860:4860::6464</code> and{" "}
-            <code>2001:4860:4860::64</code>) and route the NAT64 prefix through the tunnel:
+            With a NAT64 on the server's side, set the system's DNS to a DNS64 resolver (such as Google's{" "}
+            <code>2001:4860:4860::6464</code>) and route the NAT64 prefix:
           </p>
           <CodeBlock
             title="vpn_client.toml"
@@ -231,16 +192,13 @@ routes6 = ["64:ff9b::/96"]`}
           />
           <Callout kind="warn" title="Experimental">
             <p>
-              Full tunnel works, and is useful for testing and controlled environments, but it is more
-              experimental than routing private prefixes. It touches more of the routing table and depends on the{" "}
+              Full tunnel works, but is more experimental than routing private prefixes: it depends on the{" "}
               <a href="#bypass-routes">bypass routes</a> that keep the tunnel's own traffic out of the tunnel.
             </p>
           </Callout>
           <p>
-            Default routes are installed as half-routes — <code>0.0.0.0/1</code> and <code>128.0.0.0/1</code>,{" "}
-            <code>::/1</code> and <code>8000::/1</code> — so the system's default route is left in place. Your own
-            LAN stays off the tunnel, because its connected route is more specific than the halves. Full tunnel
-            is available in the CLI and the Windows app; the macOS, iOS, and Android apps are split-tunnel only.
+            Your own LAN stays off the tunnel. Full tunnel is available in the CLI and the Windows app; the macOS,
+            iOS, and Android apps are split-tunnel only.
           </p>
         </>
       ),
@@ -252,31 +210,17 @@ routes6 = ["64:ff9b::/96"]`}
         <>
           <p>
             The client refuses to start when a route you configured overlaps a network this machine is on, since
-            routing the local subnet into the tunnel would cut off the hosts on it — including the gateway that
-            carries the tunnel itself:
+            routing the local subnet into the tunnel would cut off the hosts on it:
           </p>
           <CodeBlock
             code="refusing to start: split-tunnel route 192.168.1.0/24 overlaps current network 192.168.1.0/24 on en0"
             wrap
             noCopy
           />
-          <ul>
-            <li>
-              The same check runs during a session. If a conflicting network appears while connected — you arrive
-              home with the VPN to your home network still up — the client stops itself with the same message
-              instead of sending local traffic through the tunnel.
-            </li>
-            <li>
-              It is not retried: the client exits, and you reconnect deliberately once the conflict is gone.
-            </li>
-            <li>
-              Default routes and their <code>/1</code> halves are exempt, so a <a href="#full-tunnel">full tunnel</a>{" "}
-              still starts on any network.
-            </li>
-          </ul>
           <p>
-            A consequence: a site LAN in a common range such as <code>192.168.1.0/24</code> cannot be routed from
-            another LAN numbered the same way.
+            If such a network appears while connected — you arrive home with the VPN to home still up — the client
+            exits with the same message and does not retry. A <a href="#full-tunnel">full tunnel</a> is exempt. So
+            a site LAN on <code>192.168.1.0/24</code> cannot be routed from another LAN numbered the same way.
           </p>
         </>
       ),
@@ -287,45 +231,16 @@ routes6 = ["64:ff9b::/96"]`}
       body: (
         <>
           <p>
-            Every VPN has to keep the packets that carry the tunnel out of the tunnel, or the encrypted transport
-            gets routed into itself and the link deadlocks. A conventional client pins one host route to the one
-            server address you typed in. ezvpn's transport has no single address: iroh may use several of the
-            server's addresses, IPv4 and IPv6, and fall back to relays. So ezvpn pins a set of them — the server's
-            own underlay addresses, which the server publishes to the client over the connection, and the
-            resolved addresses of the client's configured relays.
+            When one of your routes contains a public address of the server or of a configured relay, the client
+            pins that exact address (a <code>/32</code> or <code>/128</code>) to the physical gateway for the
+            session, so the tunnel is not routed into itself. Private addresses are never pinned. In a split tunnel
+            this usually means no bypass routes at all; in a full tunnel the server and relay addresses are always
+            pinned.
           </p>
-          <ul>
-            <li>
-              Only <strong>global</strong> addresses that fall <strong>inside one of your routes</strong> get a
-              bypass route, a <code>/32</code> or <code>/128</code> through the physical gateway. If none of your
-              routes contains a server or relay address, none is installed.
-            </li>
-            <li>
-              Private addresses — RFC 1918, ULA, link-local, such as the server's LAN address — are never
-              bypassed. With a split tunnel, the <a href="#overlap">overlap check</a> means such an address is
-              not reachable off the tunnel anyway, and bypassing it would only cut off a real destination behind
-              the tunnel that shares it, like a DNS server on the VPN host.
-            </li>
-            <li>
-              Only those exact addresses are pinned, not the rest of the prefix: other hosts in the same route
-              still go through the tunnel. The bypass routes stay for the whole session.
-            </li>
-          </ul>
           <p>
-            In a split tunnel this usually means no bypass routes at all. The common exception is a routed IPv6
-            prefix that contains the server's own public IPv6 — routing an AWS VPC's IPv6 CIDR, for example — where
-            that one address gets a <code>/128</code>. In a full tunnel the routes cover everything, so the server
-            and relay addresses are always pinned.
+            A pinned address is not reachable through the tunnel, so reach the server by its VPN address (
+            <code>10.0.0.1</code>, <code>fd00::1</code>), not its public one.
           </p>
-          <Callout kind="note" title="Reach the server by its VPN address">
-            <p>
-              A pinned address is reachable only outside the tunnel while connected. That is why the VPN server
-              itself can look odd: an egress-only IPv6 on another host answers through the tunnel, while the
-              identical-looking address on the VPN server does not — it is the tunnel's own endpoint. Address the
-              server, and anything else in the VPN, by its VPN address (<code>10.0.0.1</code>,{" "}
-              <code>fd00::1</code>), and keep its public addresses for carrying the tunnel.
-            </p>
-          </Callout>
         </>
       ),
     },
@@ -335,11 +250,8 @@ routes6 = ["64:ff9b::/96"]`}
       body: (
         <>
           <p>
-            The server offers every address it has as a direct-path candidate, including its address on another
-            VPN. If this client is on that VPN too, the overlay is often the fastest path, and ezvpn ends up
-            carried inside it — over Tailscale's <code>100.x</code> addresses, say. Sometimes that is the point,
-            so it is not blocked by default; an overlay cannot be told from a LAN by its addresses. To keep the
-            tunnel off it, list the overlay's networks:
+            If the server and this client are both on another VPN, such as Tailscale, ezvpn may run inside it. To
+            keep the tunnel off it, list the overlay's networks:
           </p>
           <CodeBlock
             title="vpn_client.toml"
@@ -347,15 +259,8 @@ routes6 = ["64:ff9b::/96"]`}
 exclude_direct_paths = ["100.64.0.0/10", "fd7a:115c:a1e0::/48"]  # Tailscale`}
           />
           <p>
-            Or pass <code>--exclude-direct-path</code>, repeatable, which replaces the config's list. Path selection
-            then skips direct paths to server addresses in those networks, and moves the tunnel off one it is on,
-            to another direct path or else the relay.
-          </p>
-          <p>
-            It is a preference, not a block. If no allowed path is available at all, not even the relay, the
-            current path is kept rather than dropping the connection, excluded or not; a connection dialed over an
-            excluded address uses it until the first path selection; and iroh still sends its small path probes to
-            the excluded addresses.
+            Or pass <code>--exclude-direct-path</code>, repeatable. The tunnel then moves to another direct path or
+            the relay. It is a preference, not a block: if no other path exists, the excluded one is kept.
           </p>
         </>
       ),
@@ -365,28 +270,13 @@ exclude_direct_paths = ["100.64.0.0/10", "fd7a:115c:a1e0::/48"]  # Tailscale`}
       title: "Reconnect behavior",
       body: (
         <>
-          <p>Auto-reconnect is on by default.</p>
-          <ul>
-            <li>
-              A failed connection attempt — <strong>the first one included</strong> — or a lost connection is
-              retried with exponential backoff: 1 second, doubling up to 60 seconds, with up to half a second of
-              random jitter. A server that is down, or not up yet, is the ordinary case: the client waits it out and
-              connects when the server appears.
-            </li>
-            <li>
-              A long outage is cheap to sit through: at the cap, the client makes one bounded attempt a minute, so
-              it notices the server's return within a minute.
-            </li>
-            <li>
-              A permanent error — a rejected key, a malformed config, a TUN device that cannot be created, a{" "}
-              <a href="#overlap">route that overlaps your network</a> — is never retried. Those are the errors the
-              client exits on.
-            </li>
-            <li>
-              While it is down, <code>ezvpn client status</code> shows the failed attempts so far, the last error,
-              and when the next attempt is due.
-            </li>
-          </ul>
+          <p>
+            Auto-reconnect is on by default. A failed attempt — <strong>the first one included</strong> — or a lost
+            connection is retried with backoff from 1 second up to one attempt a minute, so the client waits out a
+            server that is down or not up yet. A permanent error — a rejected key, a bad config, a{" "}
+            <a href="#overlap">route that overlaps your network</a> — is not retried. While it is down,{" "}
+            <code>ezvpn client status</code> shows the last error and the next attempt.
+          </p>
           <Table
             head={["To", "Config", "Command line"]}
             rows={[
@@ -408,27 +298,10 @@ exclude_direct_paths = ["100.64.0.0/10", "fd7a:115c:a1e0::/48"]  # Tailscale`}
             ]}
           />
           <p>
-            The retry cap counts retries within one outage, and a successful connection resets it; it must be 1 or
-            more. Unset, retries are unlimited.
+            A dead connection is noticed after 30 seconds of silence. On reconnect, a new client address is
+            accepted with a warning, but a changed VPN prefix or gateway makes the client exit; start it again to
+            pick up the new settings.
           </p>
-          <h3>Liveness and changes on the server</h3>
-          <p>
-            QUIC sends keep-alives every 15 seconds and closes a connection after 30 seconds of silence. The
-            client tears the session down and reconnects when the connection closes, the server stops answering,
-            or reading or writing the TUN device fails.
-          </p>
-          <p>On reconnect, the client compares the server's network settings with its first successful connection:</p>
-          <ul>
-            <li>
-              A new client address (IPv4 or IPv6) is accepted: the client logs a warning, adopts it, and rebuilds
-              its interface and routes. The client keeps one device ID for its lifetime, so the server normally
-              hands back the same address; a new one comes mainly after a server restart.
-            </li>
-            <li>
-              Any other change — the VPN prefix or the gateway, IPv4 or IPv6 — makes the client exit rather than
-              reconfigure into an inconsistent routing state. Start it again to pick up the new settings.
-            </li>
-          </ul>
         </>
       ),
     },
@@ -444,22 +317,10 @@ ezvpn client list                    # every client instance on this host
 sudo ezvpn client stop --instance work`}
           />
           <p>
-            <code>client status</code> shows the connection state, the assigned VPN address and gateway, the MTU,
-            the GSO status, the live iroh path (direct or relay), the configured custom relays with their live
-            health when available, and the daemon's log path when there is one. <code>status</code> and{" "}
-            <code>list</code> need no root or Administrator; all three take <code>--json</code>.
-          </p>
-          <p>
-            <code>client stop</code> (Linux and macOS) sends the client a <code>SIGTERM</code> for a clean
-            shutdown and needs <code>sudo</code>. It reports <code>not_running</code>, <code>stopped</code>, or{" "}
-            <code>signal_sent</code> — signaled, but still shutting down after 5 seconds. On Windows, stop a
-            foreground client with <kbd>Ctrl</kbd>+<kbd>C</kbd> and a service through its service manager.
-          </p>
-          <p>
-            <code>client list</code> finds instances by their lock files and asks each one; a client that has just
-            stopped may show as <code>not responding (stale lock)</code> for a while. How the runtime directory,
-            the background <code>--daemon</code> mode, and the logs work is in{" "}
-            <a href="/ezvpn/service">Run it as a service</a>.
+            <code>client status</code> shows the connection state, VPN address, the iroh path (direct or relay),
+            and relay health. <code>status</code> and <code>list</code> need no root or Administrator.{" "}
+            <code>client stop</code> is Linux and macOS only; on Windows, use <kbd>Ctrl</kbd>+<kbd>C</kbd> or the
+            service manager. Background and service setups are in <a href="/ezvpn/service">Run it as a service</a>.
           </p>
         </>
       ),
@@ -470,20 +331,15 @@ sudo ezvpn client stop --instance work`}
       body: (
         <>
           <p>
-            Clients are scoped by <code>--instance &lt;NAME&gt;</code>, <code>default</code> unless you name one,
-            so several can run on one host as long as each has its own name — one per server, for example. Names
-            may contain ASCII letters, digits, and underscores. The instance is a command-line option only, not a
-            config setting.
+            Several clients can run on one host — one per server, for example — as long as each has its own{" "}
+            <code>--instance &lt;NAME&gt;</code> (letters, digits, and underscores; <code>default</code> if left
+            out). The instance is a command-line option only, not a config setting.
           </p>
           <CodeBlock
             code={`sudo ezvpn client start -c work.toml --instance work
 sudo ezvpn client start -c home.toml
 ezvpn client status --instance work`}
           />
-          <p>
-            Each instance has its own lock file and a local control endpoint named after it: a Unix socket in the
-            runtime directory on Linux and macOS, a global named pipe on Windows. A machine runs only one server.
-          </p>
           <p>
             To start instances at boot, see{" "}
             <a href="/ezvpn/service#multiple-instances">Run it as a service</a>.
@@ -571,33 +427,17 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
       body: (
         <>
           <p>
-            If the server uses its own relays, the client needs the <strong>same full list</strong>: with custom
-            relays there is no address lookup, and the relay URLs the client attaches to the connection are the
-            only way to reach the server, which can be homed on any of them and moves between them when one fails.
+            If the server uses its own relays, give the client the <strong>same full list</strong>, and the same{" "}
+            <code>--relay-token</code> and <code>--relay-quic-addr-discovery</code> settings as the server if it
+            uses them:
           </p>
           <CodeBlock
             code={`sudo ezvpn client start -c vpn_client.toml \\
   --relay-url https://relay1.example.com \\
   --relay-url https://relay2.example.com`}
           />
-          <ul>
-            <li>
-              <code>--relay-token</code> (<code>relay_auth_token</code>) is the shared bearer token of a private
-              relay deployment; it must match the server's and the relays'.
-            </li>
-            <li>
-              <code>--relay-quic-addr-discovery false</code> (<code>relay_quic_addr_discovery = false</code>) is for
-              relays behind a Cloudflare Tunnel or another HTTP-only front, set the same as on the server;
-              otherwise each start waits up to 3 seconds for it.
-            </li>
-            <li>
-              Both are valid only with custom relays. Each relay is probed at startup; the client starts as long
-              as one comes online, and leaves a relay that did not out for the rest of the session.
-            </li>
-          </ul>
           <p>
-            How relays, failover, and address lookup work is in{" "}
-            <a href="/ezvpn/server#relays">Relays and address lookup</a>.
+            What each setting does is in <a href="/ezvpn/server#relays">Relays and address lookup</a>.
           </p>
         </>
       ),
@@ -699,15 +539,12 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
                 </>,
               ],
               [
-                <code>--congestion-control</code>, "—",
                 <>
-                  Testing knob; see <a href="/ezvpn/server#reference">Testing knobs</a>.
+                  <code>--congestion-control</code>, <code>--congestion-initial-window</code>
                 </>,
-              ],
-              [
-                <code>--congestion-initial-window</code>, "—",
+                "—",
                 <>
-                  Testing knob; see <a href="/ezvpn/server#reference">Testing knobs</a>.
+                  Testing knobs; see <a href="/ezvpn/server#reference">Testing knobs</a>.
                 </>,
               ],
             ]}
