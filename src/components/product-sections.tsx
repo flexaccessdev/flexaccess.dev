@@ -251,11 +251,19 @@ export function ClientCards({ product, clients }: { product: Product; clients: C
   );
 }
 
-export function Fit({ product }: { product: Product }) {
+export function Fit({
+  product,
+  fitTitle = "Where it fits",
+  notesTitle = "Where it doesn't",
+}: {
+  product: Product;
+  fitTitle?: string;
+  notesTitle?: string;
+}) {
   return (
     <div className="fit-grid">
       <div>
-        <SectionHeading title="Where it fits" />
+        <SectionHeading title={fitTitle} />
         <ul className="good-for">
           {product.goodFor.map((item) => (
             <li key={item}>{item}</li>
@@ -264,7 +272,7 @@ export function Fit({ product }: { product: Product }) {
       </div>
       {product.notes?.length ? (
         <div>
-          <SectionHeading title="Where it doesn't" />
+          <SectionHeading title={notesTitle} />
           <div className="product-notes">
             {product.notes.map((note) => (
               <div key={note.title} className="product-note">

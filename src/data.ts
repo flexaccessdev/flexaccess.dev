@@ -342,8 +342,8 @@ secret_file = "./vpn-server.key"`,
   ],
   notes: [
     {
-      title: "It tunnels; the OS does firewall, NAT, and DNS",
-      body: "The server and the desktop client only carry traffic through the tunnel. Set up forwarding, NAT, firewall rules, and DNS with the OS's own tools. Clients talk only to the server, never to each other, which is what lets client addresses stay dynamic without conflicts.",
+      title: "Not a firewall, NAT, or DNS manager",
+      body: "The server and the desktop clients move packets through the tunnel and leave the rest to the operating system: IP forwarding, NAT, firewall rules, and DNS are set up with the tools you already use. The iOS and Android apps are the exception — they handle split DNS themselves, because those platforms offer no other way to do it. To reach other devices on the server's LAN, follow the guide:",
       link: { label: "Reach the whole site LAN", href: "/ezvpn/site-gateway" },
     },
     {
