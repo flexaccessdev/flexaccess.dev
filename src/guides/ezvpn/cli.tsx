@@ -65,8 +65,14 @@ flexaccess-keys show-auth-key --private-key-file client.key
   --auth-key-file ./client.key`}
           />
           <p>
-            On Windows, run the same command, without <code>sudo</code>, from an elevated PowerShell. The client
-            logs its public key, connects, gets its VPN address from the server, and stays in the foreground until
+            On Windows, run it from an elevated PowerShell, on one line and without <code>sudo</code>:
+          </p>
+          <CodeBlock
+            title="PowerShell (Administrator)"
+            code={`ezvpn client start --server-node-id SERVER_ENDPOINT_ID --auth-key-file .\\client.key`}
+          />
+          <p>
+            The client logs its public key, connects, gets its VPN address from the server, and stays in the foreground until
             you press <kbd>Ctrl</kbd>+<kbd>C</kbd>. Check the new interface and ping the server's VPN address from
             a second terminal:
           </p>
@@ -580,14 +586,19 @@ printf 'nameserver <RESOLVER_IP>\\n' | sudo tee /etc/resolver/<INTERNAL_ZONE>`}
           />
 
           <h3 id="split-dns-linux">Linux with systemd-resolved</h3>
-          <p>On the link facing the network, add the resolver as DNS and route the zone to it:</p>
+          <p>
+            Set the resolver on the tunnel interface — the one the client logs at startup as{" "}
+            <code>TUN device: tun0</code> — not on the link facing the network, and route only the zone to it:
+          </p>
           <CodeBlock
-            code={`resolvectl dns <iface> <RESOLVER_IP>
-resolvectl domain <iface> '~<INTERNAL_ZONE>'`}
+            code={`sudo resolvectl dns tun0 <RESOLVER_IP>
+sudo resolvectl domain tun0 '~<INTERNAL_ZONE>'
+sudo resolvectl default-route tun0 false`}
           />
           <p>
-            The leading <code>~</code> makes it a routing-only domain, so only that zone goes to the internal
-            resolver.
+            The leading <code>~</code> makes it a routing-only domain, and turning off the default route keeps
+            every other lookup on your usual resolver. The settings last as long as the interface, so apply them
+            again after the client restarts.
           </p>
 
           <h3>iOS and Android</h3>
