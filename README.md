@@ -20,7 +20,7 @@ npm run preview    # serve the built site locally
 
 The build runs `react-router build`, then two post-build steps:
 
-- `scripts/flatten-html.mjs` — renames prerendered `route/index.html` files to `route.html` so Cloudflare Pages serves clean URLs without trailing slashes
+- `scripts/flatten-html.mjs` — renames prerendered `route/index.html` files to `route.html` so GitHub Pages serves clean URLs without trailing slashes
 - `scripts/generate-sitemap.mjs` — writes `sitemap.xml` from the route list in `site.config.mjs`
 
 ## Editing content
@@ -62,9 +62,5 @@ If a recording's terminal size or length changes, update `cols`, `rows` and `pos
 
 ## Deployment
 
-Deployed on Cloudflare Pages via the Git integration:
-
-- **Build command:** `npm run build`
-- **Build output directory:** `build/client`
-
-`public/_headers` and `public/_redirects` configure caching and the 404 page.
+`.github/workflows/pages.yml` builds the site on every push to `main` and publishes
+`build/client` to GitHub Pages. GitHub Pages serves `public/404.html` for unknown paths.
