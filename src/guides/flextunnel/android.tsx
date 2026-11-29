@@ -70,8 +70,9 @@ const text: GuideText = {
             signed APK from source instead, see the <a href={REPO}>repository's README</a>.
           </p>
           <p>
-            The app asks to post notifications and, on Android 17, for local network access. Both are optional;
-            without local network access, everything goes through relays.
+            The app asks to post notifications and, on Android 17 and later, for local network access. Both
+            permissions are optional. Local network access enables discovery and direct connections on the LAN.
+            The app can still reach servers through relays without it.
           </p>
         </>
       ),
@@ -256,7 +257,7 @@ const text: GuideText = {
           <li>
             A destination that never connects, though its server runs and its node id is current, may speak another
             protocol. Compare the version line at the bottom of the home screen, such as{" "}
-            <code>core 0.0.116 · protocol 14</code>, with the server's <code>flextunnel --version</code>, and
+            <code>core X.Y.Z · protocol N</code>, with the server's <code>flextunnel --version</code>, and
             upgrade the end whose protocol is older.
           </li>
         </ul>

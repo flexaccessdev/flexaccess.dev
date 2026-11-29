@@ -200,7 +200,9 @@ secret_file = "./vpn-server.key"`}
           </p>
           <p>
             Pick VPN prefixes that overlap neither the networks clients need to reach nor the LANs they connect
-            from. The server assigns client addresses itself, for up to 254 clients.
+            from. The server caps concurrent clients at 254, and a smaller address pool can limit that further.
+            The example IPv4 <code>/24</code> has room for 253 clients after reserving the server, network, and
+            broadcast addresses.
           </p>
           <p>An IPv6-only server leaves out <code>network</code>:</p>
           <CodeBlock
@@ -292,7 +294,8 @@ ezvpn server list            # server instances on this host`}
           </p>
           <h3>Custom relays</h3>
           <p>
-            Set <code>relay_urls</code> and the server uses only those relays, with address lookup off.{" "}
+            One custom relay is enough. Set <code>relay_urls</code> and the server uses only those relays, with public
+            address lookup off.{" "}
             <strong>Configure every client with the same full list</strong> (<code>relay_urls</code> in its
             config, or <code>--relay-url</code>).
           </p>
@@ -300,17 +303,14 @@ ezvpn server list            # server instances on this host`}
             title="vpn_server.toml"
             code={`[iroh]
 secret_file = "./vpn-server.key"
-relay_urls = [
-    "https://relay1.example.com",
-    "https://relay2.example.com",
-]
+relay_urls = ["https://relay.example.com"]
 # relay_auth_token = "your-shared-relay-token"
 # relay_quic_addr_discovery = false`}
           />
           <ul>
             <li>
-              Use two or more relays, so the server can fail over if one goes down. A single relay works, with a
-              warning at startup.
+              Failover requires at least two distinct relays. With a single relay, the server logs a startup warning
+              about reduced redundancy.
             </li>
             <li>
               <code>relay_auth_token</code> is a shared bearer token for a private relay deployment; the server,
@@ -347,9 +347,10 @@ relay_urls = [
       body: (
         <>
           <p>
-            For clients to reach the other devices on the server's network, they add <code>--route</code> for the
-            site's prefixes, and the server host needs IP forwarding, a firewall that allows it, and a return path
-            for the VPN prefix. ezvpn never touches the host's firewall or NAT;{" "}
+            To reach other devices on the server's network, add <code>--route</code> for IPv4 prefixes or{" "}
+            <code>--route6</code> for IPv6 prefixes on the client. The server host needs IP forwarding, firewall
+            rules that allow forwarding, and a return path for the VPN prefix. ezvpn never touches the host's firewall
+            or NAT;{" "}
             <a href="/ezvpn/site-gateway">Reach the whole site LAN</a> walks through it.
           </p>
         </>
@@ -361,15 +362,16 @@ relay_urls = [
       body: (
         <>
           <p>
-            Keep the server and its clients — CLI and apps alike — on the same release. A release can change the
-            protocol, and a client and server on different protocol versions do not connect.
+            The server and clients must speak the same protocol version. Releases that share a protocol version can
+            connect to one another.
           </p>
           <p>
             To see which protocol each end speaks, run <code>ezvpn --version</code> on the server and on any CLI
-            client. It prints the release and the protocol, as in <code>ezvpn 0.0.78 (protocol 8)</code>. The Apple,
+            client. It prints the release and the protocol, as in <code>ezvpn X.Y.Z (protocol N)</code>. The Apple,
             Android and Windows apps show the same number in their footer, after the core version:{" "}
-            <code>core 0.0.78 · protocol 8</code>. A client and a server connect when their protocol numbers
-            match, even when their release numbers differ.
+            <code>core X.Y.Z · protocol N</code>. Older releases may omit the protocol number. In that case,
+            check <code>VPN_PROTOCOL_VERSION</code> in <code>src/tunnel/signaling.rs</code> at the reported core
+            release tag.
           </p>
           <p>When an upgrade changes the protocol version:</p>
           <Steps>
@@ -381,8 +383,10 @@ relay_urls = [
               settings are rejected at startup.
             </li>
             <li>
-              If the upgraded pair still cannot connect, regenerate the server's identity key as a last resort.
-              That changes the endpoint ID, so update every client profile with the new one.
+              Keep the server's identity key so clients can keep dialing the same endpoint ID. If a client still
+              cannot connect, check its authorized key, relay settings, and the logs on both ends. As a last resort,
+              regenerate the server's identity key. That changes the endpoint ID, so update every client profile with
+              the new one.
             </li>
           </Steps>
         </>

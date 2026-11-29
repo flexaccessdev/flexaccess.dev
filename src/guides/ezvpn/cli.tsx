@@ -427,17 +427,17 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
       body: (
         <>
           <p>
-            If the server uses its own relays, give the client the <strong>same full list</strong>, and the same{" "}
+            One custom relay is enough. Give the client the <strong>same relay URLs</strong> as the server and the same{" "}
             <code>--relay-token</code> and <code>--relay-quic-addr-discovery</code> settings as the server if it
             uses them:
           </p>
           <CodeBlock
             code={`sudo ezvpn client start -c vpn_client.toml \\
-  --relay-url https://relay1.example.com \\
-  --relay-url https://relay2.example.com`}
+  --relay-url https://relay.example.com`}
           />
           <p>
-            What each setting does is in <a href="/ezvpn/server#relays">Relays and address lookup</a>.
+            Repeat <code>--relay-url</code> for each additional relay if the server is configured for failover.
+            See <a href="/ezvpn/server#relays">Relays and address lookup</a>.
           </p>
         </>
       ),

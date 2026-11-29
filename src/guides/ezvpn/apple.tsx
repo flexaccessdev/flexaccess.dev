@@ -22,6 +22,7 @@ const text: GuideText = {
         <>
           <p>You need:</p>
           <ul>
+            <li>An Apple Silicon Mac running macOS 15 or later, or a device running iOS 17 or later.</li>
             <li>
               <strong>A running ezvpn server.</strong> See <a href="/ezvpn/server">Set up a server</a>. To reach a
               whole LAN behind it, not just the server, see <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>.
