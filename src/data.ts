@@ -108,7 +108,7 @@ export const ezvpn: Product = {
     "ezvpn is an open-source IP-over-QUIC VPN for remote access to your home LAN or AWS VPC. Run it on a home server or an EC2 instance without a public IP or inbound port; on EC2 it gives AWS Client VPN-style access to a VPC for the cost of the instance, with no endpoint or connection fees. It supports NAT traversal, dynamic client addressing, and per-client Ed25519 authentication. CLI for Linux, macOS, and Windows, plus native macOS, iOS, Android, and Windows apps.",
   cardSummary:
     "Full IP routing to a private network — whole subnets, any protocol — with dynamic client addressing, per-client Ed25519 keys instead of certificates or PKI, and no inbound port to open or forward.",
-  chips: ["IP layer", "CLI needs root"],
+  chips: ["IP layer", "CLI needs superuser"],
   platforms: ["CLI", "Linux", "macOS", "Windows", "iOS", "Android"],
   pickWhen: [
     "You want a whole subnet reachable — any protocol, transparently, through the routing table",
