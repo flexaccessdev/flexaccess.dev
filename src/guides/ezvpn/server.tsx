@@ -349,7 +349,8 @@ relay_urls = ["https://relay.example.com"]
           <p>
             To reach other devices on the server's network, add <code>--route</code> for IPv4 prefixes or{" "}
             <code>--route6</code> for IPv6 prefixes on the client. The server host needs IP forwarding, firewall
-            rules that allow forwarding, and a return path for the VPN prefix.{" "}
+            rules that allow forwarding, and a return path for the VPN prefix. ezvpn never touches the host's firewall
+            or NAT;{" "}
             <a href="/ezvpn/site-gateway">Reach the whole site LAN</a> walks through it.
           </p>
         </>
@@ -383,7 +384,9 @@ relay_urls = ["https://relay.example.com"]
             </li>
             <li>
               Keep the server's identity key so clients can keep dialing the same endpoint ID. If a client still
-              cannot connect, check its authorized key, relay settings, and the logs on both ends.
+              cannot connect, check its authorized key, relay settings, and the logs on both ends. As a last resort,
+              regenerate the server's identity key. That changes the endpoint ID, so update every client profile with
+              the new one.
             </li>
           </Steps>
         </>

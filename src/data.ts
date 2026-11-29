@@ -105,10 +105,10 @@ export const ezvpn: Product = {
   name: "ezvpn",
   tagline: "The easy-setup VPN for reaching private networks.",
   metaDescription:
-    "ezvpn is an open-source IP-over-QUIC VPN for remote access to your home LAN or AWS VPC. Run it on a home server or an EC2 instance without a public IP or inbound port. It supports NAT traversal, dynamic client addressing, and per-client Ed25519 authentication. CLI for Linux, macOS, and Windows, plus native macOS, iOS, Android, and Windows apps.",
+    "ezvpn is an open-source IP-over-QUIC VPN for remote access to your home LAN or AWS VPC. Run it on a home server or an EC2 instance without a public IP or inbound port; on EC2 it gives AWS Client VPN-style access to a VPC for the cost of the instance, with no endpoint or connection fees. It supports NAT traversal, dynamic client addressing, and per-client Ed25519 authentication. CLI for Linux, macOS, and Windows, plus native macOS, iOS, Android, and Windows apps.",
   cardSummary:
     "Full IP routing to a private network — whole subnets, any protocol — with dynamic client addressing, per-client Ed25519 keys instead of certificates or PKI, and no inbound port to open or forward.",
-  chips: ["IP layer", "privileged CLI"],
+  chips: ["IP layer", "CLI needs root"],
   platforms: ["CLI", "Linux", "macOS", "Windows", "iOS", "Android"],
   pickWhen: [
     "You want a whole subnet reachable — any protocol, transparently, through the routing table",
@@ -123,7 +123,7 @@ export const ezvpn: Product = {
   ],
   facts: [
     { label: "Access level", value: "IP routing — whole subnets, any protocol" },
-    { label: "Privileges", value: "CLI and Windows app require root or Administrator privileges" },
+    { label: "Privileges", value: "CLI and Windows app require root or Administrator privileges to create the network interface" },
     { label: "Tunnel modes", value: "Split tunnel; full tunnel on CLI and Windows (experimental)" },
     { label: "Authentication", value: "Per-client Ed25519 keys, authorized-keys style" },
     { label: "Server exposure", value: "No public IP, no open inbound port" },
@@ -138,7 +138,7 @@ export const ezvpn: Product = {
     {
       group: "Reachability",
       title: "Bring your own relays",
-      body: "One custom relay is enough. Configure the same relay URLs on both ends to avoid public iroh relays and discovery services. With two or more distinct relays, the server can fail over without restarting or changing its endpoint ID. Clients that lose their connection can reconnect. For relays behind an HTTP-only front such as Cloudflare Tunnel, disable QUIC address discovery to avoid waiting for its probe.",
+      body: "One custom relay is enough. Configure the same relay URLs on both ends to avoid public iroh relays and discovery services. With two or more distinct relays, the server can fail over in place, without restarting or changing its endpoint ID. Clients that lose their connection can reconnect. For relays behind an HTTP-only front such as Cloudflare Tunnel, disable QUIC address discovery to avoid waiting for its probe.",
     },
     {
       group: "Reachability",
@@ -343,7 +343,7 @@ secret_file = "./vpn-server.key"`,
   notes: [
     {
       title: "Not a firewall, NAT, or DNS manager",
-      body: "Configure IP forwarding, NAT, and firewall rules with the operating system's tools. The CLI, macOS app, and Windows app also leave DNS to the OS. On iOS, the app configures the VPN's DNS settings. On Android, the app handles split DNS with a forwarder inside the tunnel.",
+      body: "Configure IP forwarding, NAT, and firewall rules with the operating system's tools. The CLI, macOS app, and Windows app also leave DNS to the OS. The iOS and Android apps handle split DNS themselves, because those platforms offer no other way to do it: on iOS the app configures the VPN's DNS settings, and on Android it runs a forwarder inside the tunnel. To reach other devices on the server's LAN, follow the guide:",
       link: { label: "Reach the whole site LAN", href: "/ezvpn/site-gateway" },
     },
     {
@@ -352,7 +352,7 @@ secret_file = "./vpn-server.key"`,
     },
     {
       title: "Pre-1.0 · Match protocol versions",
-      body: "The server and clients must speak the same protocol version. Check it with ezvpn --version or in the app footer. When the protocol changes, upgrade both ends together and compare your configs with the current examples. Keep the server's identity key so clients can continue using its endpoint ID.",
+      body: "The server and clients must speak the same protocol version. Check it with ezvpn --version or in the app footer. When the protocol changes, upgrade both ends together and compare your configs with the current examples. Keep the server's identity key so clients can continue using its endpoint ID; if the upgraded deployment still can't connect, regenerating it is the last resort, and every client profile then needs the new endpoint ID.",
       link: { label: "Upgrade both ends together", href: "/ezvpn/server#upgrades" },
     },
   ],
@@ -390,7 +390,7 @@ export const flextunnel: Product = {
     {
       group: "Access",
       title: "SOCKS5 & HTTP proxy",
-      body: "The CLI and desktop client can run SOCKS5 and HTTP proxy listeners on 127.0.0.1. Proxy-aware tools can send traffic for configured routes through them. Use the HTTP proxy for tools such as wget that lack remote DNS over SOCKS5.",
+      body: "The CLI and desktop client can run SOCKS5 and HTTP proxy listeners on 127.0.0.1, and the Android app a SOCKS5 one. Point any proxy-aware app at them and its connections to routed targets ride the tunnel. The HTTP proxy is there for tools that only speak HTTP proxies or whose SOCKS5 resolves DNS on the client: wget, Docker pulls, npm, the JVM.",
     },
     {
       group: "Access",
@@ -415,7 +415,7 @@ export const flextunnel: Product = {
     {
       group: "Routing",
       title: "Quick ephemeral tunnels",
-      body: "Run flextunnel client start --quick and flextunnel server start --quick, then enter each side's endpoint ID at the other side's prompt. The enabled proxies send target traffic through the tunnel. The session is temporary, and the server exits if the client fails to connect within five minutes.",
+      body: "Run flextunnel client start --quick and flextunnel server start --quick, then enter each side's endpoint ID at the other side's prompt. All requests through the enabled proxies use the tunnel. The session is temporary, and the server exits if the client fails to connect within five minutes.",
     },
     {
       group: "Security",
@@ -440,7 +440,7 @@ export const flextunnel: Product = {
     {
       group: "Resilience & visibility",
       title: "Bring your own relays",
-      body: "One custom relay is enough. Configure the same relay URLs on both ends to avoid public iroh relays and discovery services. With two or more distinct relays, the server can fail over without restarting or changing its endpoint ID. For relays behind an HTTP-only front such as Cloudflare Tunnel, disable QUIC address discovery to avoid waiting for its probe.",
+      body: "One custom relay is enough. Configure the same relay URLs on both ends to avoid public iroh relays and discovery services. With two or more distinct relays, the server can fail over in place, without restarting or changing its endpoint ID, so clients off the LAN aren't stranded. For relays behind an HTTP-only front such as Cloudflare Tunnel, disable QUIC address discovery to avoid waiting for its probe.",
     },
     {
       group: "Resilience & visibility",
@@ -616,7 +616,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
     },
     {
       title: "Need UDP forwarding?",
-      body: "flextunnel carries TCP. For UDP port forwarding, use tunnel-rs.",
+      body: "flextunnel carries TCP only. If you need to forward UDP — WireGuard or OpenVPN over P2P, game servers, VoIP, or UDP services in Kubernetes that kubectl port-forward can't reach — use tunnel-rs: peer-to-peer TCP and UDP port forwarding for Linux, macOS, and Windows over the same encrypted QUIC transport, with the same no-open-port NAT traversal, the same flexaccess-keys Ed25519 authentication, and no root on either end.",
       link: { label: "tunnel-rs on GitHub", href: `${GITHUB_ORG_URL}/tunnel-rs` },
     },
     {

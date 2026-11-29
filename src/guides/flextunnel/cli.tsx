@@ -35,20 +35,24 @@ const text: GuideText = {
             does not. Every binary is on the <a href={`${REPO}/releases`}>GitHub Releases</a> page.
           </p>
           <h3>Install a specific release or download only</h3>
-          <p>Choose one option. To pin a release, replace <code>vX.Y.Z</code> with its tag.</p>
+          <p>
+            To pin a release, pass its tag in place of <code>vX.Y.Z</code>:
+          </p>
           <CodeBlock
             title="Linux and macOS"
-            code={`curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash -s -- vX.Y.Z
-curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash -s -- --prerelease
-curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash -s -- --download-only`}
+            code="curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash -s -- vX.Y.Z"
+            wrap
           />
           <CodeBlock
             title="Windows PowerShell"
             code={`$install = [scriptblock]::Create((irm https://flexaccessdev.github.io/flextunnel/install.ps1))
-& $install vX.Y.Z
-& $install -PreRelease
-& $install -DownloadOnly`}
+& $install vX.Y.Z`}
           />
+          <p>
+            In place of the tag, <code>--prerelease</code> (<code>-PreRelease</code> in PowerShell) installs the
+            latest prerelease. <code>--download-only</code> (<code>-DownloadOnly</code>), alone or with a tag, saves
+            the binary to the current directory without installing it.
+          </p>
           <p>
             A container image is published at <code>ghcr.io/flexaccessdev/flextunnel</code>, with{" "}
             <code>flextunnel</code> as its entrypoint:
