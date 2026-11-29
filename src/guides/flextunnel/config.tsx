@@ -798,14 +798,14 @@ https_proxy=http://127.0.0.1:8081 curl https://wiki.corp.example/`}
         <>
           <p>
             Both ends connect directly when they can and through a relay when they cannot, using the public iroh relays
-            by default. Set custom relays on the server and the clients alike:
+            by default. One custom relay is enough. Configure the same relay URLs on the server and all its clients.
           </p>
           <CodeBlock
-            code={`relay_urls       = ["https://relay-a.example", "https://relay-b.example"]
+            code={`relay_urls       = ["https://relay-a.example"]
 relay_auth_token = "shared-relay-secret"   # optional`}
           />
           <ul>
-            <li>List two or more for failover.</li>
+            <li>Failover requires at least two distinct relays.</li>
             <li>
               Custom relays turn off internet discovery; clients find the server through the relays instead.
             </li>
@@ -826,7 +826,7 @@ relay_auth_token = "shared-relay-secret"   # optional`}
 name                      = "nas"
 server_node_id            = "NAS_ENDPOINT_ID"
 auth_key_file             = "~/.config/flextunnel/nas.key"
-relay_urls                = ["https://relay-c.example", "https://relay-d.example"]
+relay_urls                = ["https://relay-c.example"]
 relay_auth_token          = "nas-relay-secret"
 relay_quic_addr_discovery = false`}
           />

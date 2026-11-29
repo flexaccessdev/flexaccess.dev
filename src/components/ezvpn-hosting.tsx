@@ -29,7 +29,7 @@ const awsRows = [
   },
   {
     label: "Clients",
-    aws: "AWS VPN Client or an OpenVPN client",
+    aws: "AWS Client VPN client, or a compatible OpenVPN client where supported. SAML requires the AWS client.",
     ezvpn: "The ezvpn CLI, and apps for macOS, iOS, Android, and Windows",
   },
 ];
@@ -71,8 +71,9 @@ export function EzvpnHosting() {
           services, as they would through AWS Client VPN, over IPv4 and IPv6. It is the same trade the instance-based NAT
           projects make against NAT Gateway: instead of a managed endpoint billed by the hour for each subnet and each
           connected client, you pay for one small instance, or nothing extra on an instance you already run. The
-          instance can sit in a private or egress-only subnet with no public IP and no inbound security-group rule. Set
-          up forwarding once with{" "}
+          instance can sit in a private subnet with outbound access to the configured relays and any required address
+          lookup services. It needs no public IP or inbound security-group rule for the tunnel. Set up forwarding
+          once with{" "}
           <a href={guidePath("ezvpn", "site-gateway")}>Reach the whole site LAN</a>.
         </p>
       </div>

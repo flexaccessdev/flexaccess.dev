@@ -23,8 +23,8 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            One binary is both the server and the client. The install scripts download the latest release and check
-            its checksum:
+            One binary is both the server and the client. By default, the install scripts download the latest stable
+            release and check its checksum.
           </p>
           <CodeBlock title="Linux and macOS" code="curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash" wrap />
           <CodeBlock title="Windows (elevated PowerShell)" code="irm https://flexaccessdev.github.io/flextunnel/install.ps1 | iex" wrap />
@@ -34,6 +34,21 @@ const text: GuideText = {
             which is why the installer needs an Administrator PowerShell; running <code>flextunnel</code> afterwards
             does not. Every binary is on the <a href={`${REPO}/releases`}>GitHub Releases</a> page.
           </p>
+          <h3>Install a specific release or download only</h3>
+          <p>Choose one option. To pin a release, replace <code>vX.Y.Z</code> with its tag.</p>
+          <CodeBlock
+            title="Linux and macOS"
+            code={`curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash -s -- vX.Y.Z
+curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash -s -- --prerelease
+curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash -s -- --download-only`}
+          />
+          <CodeBlock
+            title="Windows PowerShell"
+            code={`$install = [scriptblock]::Create((irm https://flexaccessdev.github.io/flextunnel/install.ps1))
+& $install vX.Y.Z
+& $install -PreRelease
+& $install -DownloadOnly`}
+          />
           <p>
             A container image is published at <code>ghcr.io/flexaccessdev/flextunnel</code>, with{" "}
             <code>flextunnel</code> as its entrypoint:
@@ -50,9 +65,11 @@ const text: GuideText = {
             A client and a server connect when they speak the same protocol version, even when their release numbers
             differ. To see which protocol each end speaks, run <code>flextunnel --version</code> on the server and on
             any CLI client. It prints the release and the protocol, as in{" "}
-            <code>flextunnel 0.0.116 (protocol 14)</code>. The desktop app shows the same in its footer, and the iOS
-            and Android apps show the number after the core version: <code>core 0.0.116 · protocol 14</code>. A
-            release that changes the protocol needs the server and every client upgraded together.
+            <code>flextunnel X.Y.Z (protocol N)</code>. The desktop app shows the same in its footer, and the iOS
+            and Android apps show the number after the core version, as in <code>core X.Y.Z · protocol N</code>.
+            Older releases may omit the number. In that case, check <code>PROTOCOL_VERSION</code> in{" "}
+            <code>crates/flextunnel-core/src/proxy/signaling.rs</code> at the reported core release tag. A release that
+            changes the protocol needs the server and every client upgraded together.
           </p>
           <Callout title="Pasting into zsh">
             <p>
@@ -131,6 +148,7 @@ routed_domains = ["*.corp.example"]
 routed_cidrs   = ["10.0.0.0/8"]`}
           />
           <CodeBlock code="flextunnel server start -c server.toml" />
+          <p>Restart the server after editing its authorized keys file so it loads the updated list.</p>
           <p>
             No root is needed. On startup it logs <code>flextunnel server Node ID: &lt;ENDPOINT_ID&gt;</code>: that is
             the ID to give clients. To let clients reach everything the server can, use{" "}
@@ -270,7 +288,7 @@ curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.json`}
           </p>
           <p>
             Every status page starts with the release and the protocol it speaks, as{" "}
-            <code>flextunnel --version</code> prints them: <code>flextunnel 0.0.116 (protocol 14)</code> on the
+            <code>flextunnel --version</code> prints them: <code>flextunnel X.Y.Z (protocol N)</code> on the
             page, <code>version</code> and <code>protocol</code> lines in <code>status.txt</code>, and{" "}
             <code>version</code> and <code>protocol</code> fields in <code>status.json</code>.
           </p>

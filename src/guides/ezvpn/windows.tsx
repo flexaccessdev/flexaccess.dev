@@ -115,6 +115,10 @@ const text: GuideText = {
             <Ui>IPv6 routes</Ui>: comma-separated CIDRs to send through the tunnel, such as{" "}
             <code>10.0.0.0/8, 192.168.0.0/16</code> or <code>fd00::/8</code>. The server's gateway is always routed.
           </p>
+          <p>
+            Use <code>0.0.0.0/0</code> or <code>::/0</code> to route the whole address family through the tunnel.
+            See <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
+          </p>
           <Still
             name="ezvpn-win-profile-editor"
             caption="A new profile: name, the server's node id, the auth key with its public key, and the routes to send through the tunnel."

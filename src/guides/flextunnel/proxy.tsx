@@ -53,7 +53,8 @@ routed_domains = ["*.corp.example"]`}
             rows={[
               [
                 <>
-                  speaks SOCKS5 with remote DNS (<code>socks5h</code>): curl, ssh, browsers, apt
+                  <a href="#browsers">Browsers</a> such as Firefox and Chrome using SOCKS5 with remote DNS,
+                  plus curl and apt using <code>socks5h://</code>
                 </>,
                 <>
                   <strong>SOCKS5</strong> <code>127.0.0.1:1080</code>
@@ -61,7 +62,7 @@ routed_domains = ["*.corp.example"]`}
               ],
               [
                 <>
-                  only speaks an HTTP proxy: <code>wget</code>, Docker pulls
+                  uses an HTTP proxy, such as <code>wget</code>
                 </>,
                 <>
                   <strong>HTTP proxy</strong> <code>127.0.0.1:8081</code>
@@ -69,10 +70,10 @@ routed_domains = ["*.corp.example"]`}
               ],
               [
                 <>
-                  speaks SOCKS5 but only with <strong>client-side</strong> DNS: the JVM's <code>socksProxyHost</code>
+                  uses <strong>client-side</strong> DNS with SOCKS5, such as the JVM's <code>socksProxyHost</code>
                 </>,
                 <>
-                  <strong>HTTP proxy</strong>, since client DNS cannot resolve routed names
+                  <strong>HTTP proxy</strong> for clients that support HTTP proxy settings
                 </>,
               ],
               [
@@ -155,15 +156,16 @@ git config --global http.https://git.corp.example/.proxy socks5h://127.0.0.1:108
             code={`clusters:
 - cluster:
     server: https://k8s.corp.example:6443
-    proxy-url: socks5h://127.0.0.1:1080   # flextunnel resolves k8s.corp.example
+    proxy-url: socks5://127.0.0.1:1080   # flextunnel receives and resolves the hostname
     certificate-authority-data: LS0tLS1C…  # shortened
   name: internal`}
           />
           <p>
-            <code>proxy-url: http://127.0.0.1:8081</code> works too, and is the fallback if <code>exec</code>,{" "}
-            <code>attach</code> or port forwarding fail over SOCKS5. For an API server on the flextunnel server itself,
-            use <code>https://office.localhost.flextunnel.internal:6443</code> with a matching{" "}
-            <code>tls-server-name</code>.
+            kubeconfig accepts <code>socks5://</code> and sends the hostname to the proxy. Use{" "}
+            <code>proxy-url: http://127.0.0.1:8081</code> for commands that need SPDY streaming, such as{" "}
+            <code>exec</code>, <code>attach</code>, or <code>port-forward</code> on older clusters. For an API server
+            on the flextunnel server itself, use <code>https://office.localhost.flextunnel.internal:6443</code>{" "}
+            with a <code>tls-server-name</code> that matches the API server's certificate.
           </p>
         </>
       ),
@@ -244,8 +246,9 @@ wget http://wiki.corp.example/file`}
               .
             </li>
             <li>
-              <strong>Docker</strong>: set <code>HTTPS_PROXY=http://127.0.0.1:8081</code> in the daemon's
-              environment for image pulls; <code>~/.docker/config.json</code> only affects containers and build steps.
+              <strong>Docker Engine</strong> can use <code>HTTPS_PROXY=http://127.0.0.1:8081</code> for image
+              pulls when the daemon shares the flextunnel client's loopback interface. Set it in the daemon's
+              environment and restart the daemon. Docker Desktop has its own proxy settings.
             </li>
             <li>
               <strong>npm / yarn</strong>: <code>npm config set proxy http://127.0.0.1:8081</code>, and{" "}

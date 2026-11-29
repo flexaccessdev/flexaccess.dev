@@ -214,7 +214,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             title="Under the hood"
-            lede="One foundation, kept in its own repos. Both tools share a transport crate and key format. Configure both ends with the same list of custom relays to avoid public iroh relays and discovery services — two or more for failover."
+            lede="Both tools share a transport crate and key format. One custom relay is enough to replace public iroh relays and discovery services. Configure the same relay URLs on both ends. Failover requires two or more distinct relays."
           />
           <ul className="repo-grid">
             {sharedRepos.map((repo) => (

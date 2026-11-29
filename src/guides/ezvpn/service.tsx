@@ -284,8 +284,8 @@ ezvpn server list`}
         <>
           <p>
             <code>ezvpn.exe</code> is a console program, not a native service, so <code>sc.exe create</code>{" "}
-            pointed at it fails. Use a wrapper such as <a href="https://nssm.cc/">NSSM</a> (
-            <code>winget install NSSM.NSSM</code>), shown here; <a href="https://github.com/winsw/winsw">WinSW</a>{" "}
+            pointed at it fails. Use a wrapper such as <a href="https://git.nssm.cc/nssm/nssm">NSSM</a> (
+            <code>winget install --id NSSM.NSSM</code>), shown here; <a href="https://github.com/winsw/winsw">WinSW</a>{" "}
             works too. <code>wintun.dll</code> must be next to <code>ezvpn.exe</code> or on the system{" "}
             <code>PATH</code> (see <a href="/ezvpn/server#install">Install ezvpn</a>).
           </p>
