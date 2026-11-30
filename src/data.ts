@@ -363,9 +363,9 @@ export const flextunnel: Product = {
   platforms: ["CLI", "Linux", "macOS", "Windows", "iOS", "Android"],
   pickWhen: [
     "You need specific TCP services only reachable from the server's network — web UIs, SSH, RDP, databases — not a whole subnet",
-    "You can't get root or admin on the machine you're sitting at",
+    "You can run a user-space app on the machine you're sitting at, but can't get root or admin",
     "You want it next to a corporate or personal VPN — it isn't one, so there's nothing to switch off",
-    "You want a five-minute throwaway tunnel with --quick",
+    "You want a five-minute throwaway tunnel to a machine you can access, using --quick",
   ],
   summary: [
     "A flextunnel client configures each server as a named destination. The optional local SOCKS5 and HTTP proxies send matching requests through that destination over an encrypted QUIC connection. The server resolves hostnames and opens the TCP connection from its own network. Unmatched proxy requests connect directly from your device. Local port forwards always use a destination.",
