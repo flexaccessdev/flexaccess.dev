@@ -298,7 +298,7 @@ export function Cta({ product, other }: { product: Product; other: Product }) {
         <ArrowUpRight aria-hidden="true" />
       </a>
       <a href={`/${other.slug}/`} className="button button-ghost">
-        Compare with {other.name}
+        See also {other.name}
         <ArrowRight aria-hidden="true" />
       </a>
     </div>
