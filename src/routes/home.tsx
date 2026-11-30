@@ -133,7 +133,7 @@ export default function Home() {
                 </ul>
                 <p className="tool-summary">{product.cardSummary}</p>
                 <div className="tool-pick">
-                  <span className="tool-pick-label">Pick it when</span>
+                  <span className="tool-pick-label">Works well when</span>
                   <ul className="tool-pick-list">
                     {product.pickWhen.map((item) => (
                       <li key={item}>{item}</li>

@@ -255,7 +255,7 @@ export function Fit({ product }: { product: Product }) {
   return (
     <div className="fit-grid">
       <div>
-        <SectionHeading title="Pick it when" />
+        <SectionHeading title="Works well when" />
         <ul className="good-for">
           {product.pickWhen.map((item) => (
             <li key={item}>{item}</li>
