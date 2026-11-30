@@ -112,7 +112,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             title="The tools"
-            lede="Two tools, one transport: same dial-by-identity connection, same keys, same relays. They differ in which layer they give you — and whether you need root to get it."
+            lede="Two tools, one transport: same dial-by-identity connection, same key format, same relays. ezvpn routes IP packets for whole subnets; flextunnel proxies TCP connections without root. Many jobs suit either, and they run side by side."
           />
           <div className="tool-grid">
             {products.map((product) => (
@@ -156,11 +156,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="compare" id="which-one">
+      <section className="compare" id="compare">
         <div className="container">
           <SectionHeading
-            title="Which one do I want?"
-            lede="Side by side, on the things that decide it."
+            title="How they compare"
+            lede="Both reach private services without an open port. They differ in how traffic gets there, and in what that asks of the device."
           />
           <div className="compare-scroll">
             <div className="compare-table" role="table">
@@ -178,12 +178,20 @@ export default function Home() {
                   <span className="compare-label" role="rowheader">
                     {row.label}
                   </span>
-                  <span role="cell" data-label="ezvpn">
-                    {row.ezvpn}
-                  </span>
-                  <span role="cell" data-label="flextunnel">
-                    {row.flextunnel}
-                  </span>
+                  {"both" in row ? (
+                    <span role="cell" className="compare-both">
+                      {row.both}
+                    </span>
+                  ) : (
+                    <>
+                      <span role="cell" data-label="ezvpn">
+                        {row.ezvpn}
+                      </span>
+                      <span role="cell" data-label="flextunnel">
+                        {row.flextunnel}
+                      </span>
+                    </>
+                  )}
                 </div>
               ))}
             </div>

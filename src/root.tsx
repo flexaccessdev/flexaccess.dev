@@ -104,7 +104,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <span className="footer-heading">Tools</span>
                 <a href="/ezvpn/">ezvpn</a>
                 <a href="/flextunnel/">flextunnel</a>
-                <a href="/#which-one">Which one do I want?</a>
+                <a href="/#compare">How they compare</a>
               </div>
               <div className="footer-col">
                 <span className="footer-heading">Shared</span>

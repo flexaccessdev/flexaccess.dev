@@ -362,7 +362,7 @@ export const flextunnel: Product = {
   chips: ["proxy layer", "no root"],
   platforms: ["CLI", "Linux", "macOS", "Windows", "iOS", "Android"],
   pickWhen: [
-    "You need specific TCP services only reachable from the server's network — web UIs, SSH, RDP, databases — not a whole subnet",
+    "You need specific TCP services only reachable from the server's network — web UIs, SSH, RDP, databases",
     "You can run a user-space app on the machine you're sitting at, but can't get root or admin",
     "You want it next to a corporate or personal VPN — it isn't one, so there's nothing to switch off",
     "You want a five-minute throwaway tunnel to a machine you can access, using --quick",
@@ -677,15 +677,18 @@ export const sharedRepos: SharedRepo[] = [
   },
 ];
 
-export interface CompareRow {
-  label: string;
-  ezvpn: string;
-  flextunnel: string;
-}
+/** A row of the home-page comparison: one cell per tool, or one cell that applies to both. */
+export type CompareRow =
+  | { label: string; ezvpn: string; flextunnel: string }
+  | { label: string; both: string };
 
 export const comparison: CompareRow[] = [
   {
-    label: "You need",
+    label: "Both",
+    both: "Reach web UIs, SSH, RDP, and databases behind NAT or CGNAT — from a laptop or a phone, with no inbound port on the server",
+  },
+  {
+    label: "Access",
     ezvpn: "Real IP routing — whole subnets, any protocol",
     flextunnel: "TCP access to specific services — web UIs, SSH, databases",
   },
@@ -723,5 +726,9 @@ export const comparison: CompareRow[] = [
     label: "Not for",
     ezvpn: "Client-to-client meshes, site-to-site links, anonymity",
     flextunnel: "UDP, or apps that can't use a proxy or a forwarded port",
+  },
+  {
+    label: "Together",
+    both: "flextunnel isn't a VPN, so it can run next to ezvpn on the same computer",
   },
 ];
