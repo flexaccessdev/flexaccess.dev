@@ -14,7 +14,7 @@ import { GITHUB_ORG_URL, sharedRepos } from "./data";
 import { OG_IMAGE } from "./seo";
 
 const SITE_NAME = "flexaccess.dev";
-const DEFAULT_TITLE = "flexaccess.dev — reach private networks without opening ports";
+const DEFAULT_TITLE = "flexaccess.dev — reach private networks through a server with no open port";
 const DEFAULT_DESCRIPTION =
   "Open-source tunneling and VPN utilities. Clients dial the server by a stable cryptographic identity — NAT traversal and relay fallback built in — so the server needs no public IP, no inbound port, and no port forwarding.";
 

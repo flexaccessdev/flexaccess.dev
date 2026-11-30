@@ -47,7 +47,7 @@ const sharedIdea: { icon: LucideIcon; title: string; body: string }[] = [
 
 export const meta: Route.MetaFunction = () =>
   pageMeta({
-    title: "flexaccess.dev — reach private networks without opening ports",
+    title: "flexaccess.dev — reach private networks through a server with no open port",
     description:
       "Open-source tunneling and VPN utilities for Linux, macOS, Windows, iOS, and Android. Clients dial the server by a stable cryptographic identity — NAT traversal and relay fallback built in — so the server needs no public IP, no inbound port, and no port forwarding.",
     path: "/",
@@ -60,7 +60,7 @@ export default function Home() {
         <div className="container hero-inner">
           <div className="hero-copy">
             <p className="kicker">open source · flexaccessdev</p>
-            <h1>Reach private networks without opening a single port.</h1>
+            <h1>Reach private networks through a server with no open port.</h1>
             <p className="lede">
               Tunneling and VPN utilities built on iroh. Clients dial the server by a
               stable cryptographic identity, so it needs no public IP, no inbound
@@ -160,7 +160,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             title="How they compare"
-            lede="Both reach private services without an open port. They differ in how traffic gets there, and in what that asks of the device."
+            lede="Both reach private services through a server with no open port. They differ in how traffic gets there, and in what that asks of the device."
           />
           <div className="compare-scroll">
             <div className="compare-table" role="table">
