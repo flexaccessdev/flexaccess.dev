@@ -86,7 +86,7 @@ export interface Product {
   cardSummary: string;
   chips: string[];
   platforms: string[];
-  /** Three short reasons to pick this tool, shown on the home page. */
+  /** Short reasons to pick this tool, shown on the home page and the product page. */
   pickWhen: string[];
   summary: string[];
   facts: { label: string; value: string }[];
@@ -96,7 +96,6 @@ export interface Product {
   quickStart: QuickStartStep[];
   install: ProductInstall;
   clients: ClientApp[];
-  goodFor: string[];
   notes?: ProductNote[];
 }
 
@@ -111,7 +110,8 @@ export const ezvpn: Product = {
   chips: ["IP layer", "CLI needs superuser"],
   platforms: ["CLI", "Linux", "macOS", "Windows", "iOS", "Android"],
   pickWhen: [
-    "You want a whole subnet reachable — any protocol, transparently, through the routing table",
+    "You want a whole subnet reachable — a home or office LAN, or a private cloud subnet — with ezvpn on one gateway and nothing on the other devices",
+    "You want one machine behind a dynamic IP, NAT, or CGNAT reachable at the server's VPN address",
     "You can run the CLI as root / Administrator",
     "You'd rather have a native VPN app on your Mac, iPhone, Android phone, or Windows PC",
   ],
@@ -333,13 +333,6 @@ secret_file = "./vpn-server.key"`,
       guide: "windows",
     },
   ],
-  goodFor: [
-    "A whole home or office LAN from one gateway device — every device at its original IP, nothing installed on any of them",
-    "One machine behind a dynamic IP, NAT, or CGNAT, reached at the server's VPN address",
-    "Private cloud subnets — instances in private or egress-only VPC subnets",
-    "Temporary split-tunnel access without standing VPN infrastructure",
-    "Reaching a homelab or VPC from an iPhone, an Android phone, or a Mac with the native app",
-  ],
   notes: [
     {
       title: "Not a firewall, NAT, or DNS manager",
@@ -369,9 +362,10 @@ export const flextunnel: Product = {
   chips: ["proxy layer", "no root"],
   platforms: ["CLI", "Linux", "macOS", "Windows", "iOS", "Android"],
   pickWhen: [
-    "You need specific TCP services — web UIs, SSH, RDP, databases — not a whole subnet",
+    "You need specific TCP services only reachable from the server's network — web UIs, SSH, RDP, databases — not a whole subnet",
     "You can't get root or admin on the machine you're sitting at",
-    "You want it next to an existing VPN, or a five-minute throwaway tunnel",
+    "You want it next to a corporate or personal VPN — it isn't one, so there's nothing to switch off",
+    "You want a five-minute throwaway tunnel with --quick",
   ],
   summary: [
     "A flextunnel client configures each server as a named destination. The optional local SOCKS5 and HTTP proxies send matching requests through that destination over an encrypted QUIC connection. The server resolves hostnames and opens the TCP connection from its own network. Unmatched proxy requests connect directly from your device. Local port forwards always use a destination.",
@@ -602,12 +596,6 @@ routed_cidrs = ["10.0.0.0/8"]`,
       repo: `${GITHUB_ORG_URL}/flextunnel-android`,
       guide: "android",
     },
-  ],
-  goodFor: [
-    "Web UIs, SSH, RDP, and databases that are only reachable from the server's network",
-    "A device you control where you can run a user-space client without admin rights",
-    "Sitting next to a corporate or personal VPN — it isn't one, so there's nothing to switch off",
-    "A throwaway TCP tunnel to a machine you can access, using --quick",
   ],
   notes: [
     {
