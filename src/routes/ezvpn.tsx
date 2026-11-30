@@ -89,7 +89,7 @@ export default function EzvpnPage() {
       </Band>
 
       <Band className={band()}>
-        <Fit product={ezvpn} fitTitle="Good for" notesTitle="Keep in mind" />
+        <Fit product={ezvpn} />
       </Band>
 
       <Band className={band()}>

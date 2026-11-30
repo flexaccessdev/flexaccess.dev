@@ -716,6 +716,10 @@
   color: var(--ink-soft);
 }
 
+.compare-row .compare-both {
+  grid-column: 2 / -1;
+}
+
 /* ---------- install commands ---------- */
 
 .install-grid {
@@ -1438,7 +1442,11 @@
     margin-top: 10px;
   }
 
-  .compare-row span[role="cell"]::before {
+  .compare-row .compare-both {
+    grid-column: auto;
+  }
+
+  .compare-row span[role="cell"][data-label]::before {
     content: attr(data-label) " · ";
     font-family: var(--font-mono);
     font-size: 0.72rem;

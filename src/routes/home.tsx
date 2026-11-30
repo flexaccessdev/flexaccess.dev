@@ -47,7 +47,7 @@ const sharedIdea: { icon: LucideIcon; title: string; body: string }[] = [
 
 export const meta: Route.MetaFunction = () =>
   pageMeta({
-    title: "flexaccess.dev — reach private networks without opening ports",
+    title: "flexaccess.dev — reach private networks through a server with no open port",
     description:
       "Open-source tunneling and VPN utilities for Linux, macOS, Windows, iOS, and Android. Clients dial the server by a stable cryptographic identity — NAT traversal and relay fallback built in — so the server needs no public IP, no inbound port, and no port forwarding.",
     path: "/",
@@ -60,7 +60,7 @@ export default function Home() {
         <div className="container hero-inner">
           <div className="hero-copy">
             <p className="kicker">open source · flexaccessdev</p>
-            <h1>Reach private networks without opening a single port.</h1>
+            <h1>Reach private networks through a server with no open port.</h1>
             <p className="lede">
               Tunneling and VPN utilities built on iroh. Clients dial the server by a
               stable cryptographic identity, so it needs no public IP, no inbound
@@ -112,7 +112,7 @@ export default function Home() {
         <div className="container">
           <SectionHeading
             title="The tools"
-            lede="Two tools, one transport: same dial-by-identity connection, same keys, same relays. They differ in which layer they give you — and whether you need root to get it."
+            lede="Two tools, one transport: same dial-by-identity connection, same key format, same relays. ezvpn routes IP packets for whole subnets; flextunnel proxies TCP connections without root. Many jobs suit either, and they run side by side."
           />
           <div className="tool-grid">
             {products.map((product) => (
@@ -133,7 +133,7 @@ export default function Home() {
                 </ul>
                 <p className="tool-summary">{product.cardSummary}</p>
                 <div className="tool-pick">
-                  <span className="tool-pick-label">Pick it when</span>
+                  <span className="tool-pick-label">Works well when</span>
                   <ul className="tool-pick-list">
                     {product.pickWhen.map((item) => (
                       <li key={item}>{item}</li>
@@ -156,11 +156,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="compare" id="which-one">
+      <section className="compare" id="compare">
         <div className="container">
           <SectionHeading
-            title="Which one do I want?"
-            lede="Side by side, on the things that decide it."
+            title="How they compare"
+            lede="Both reach private services through a server with no open port. They differ in how traffic gets there, and in what that asks of the device."
           />
           <div className="compare-scroll">
             <div className="compare-table" role="table">
@@ -178,12 +178,20 @@ export default function Home() {
                   <span className="compare-label" role="rowheader">
                     {row.label}
                   </span>
-                  <span role="cell" data-label="ezvpn">
-                    {row.ezvpn}
-                  </span>
-                  <span role="cell" data-label="flextunnel">
-                    {row.flextunnel}
-                  </span>
+                  {"both" in row ? (
+                    <span role="cell" className="compare-both">
+                      {row.both}
+                    </span>
+                  ) : (
+                    <>
+                      <span role="cell" data-label="ezvpn">
+                        {row.ezvpn}
+                      </span>
+                      <span role="cell" data-label="flextunnel">
+                        {row.flextunnel}
+                      </span>
+                    </>
+                  )}
                 </div>
               ))}
             </div>

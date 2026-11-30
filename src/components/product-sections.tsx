@@ -251,28 +251,20 @@ export function ClientCards({ product, clients }: { product: Product; clients: C
   );
 }
 
-export function Fit({
-  product,
-  fitTitle = "Where it fits",
-  notesTitle = "Where it doesn't",
-}: {
-  product: Product;
-  fitTitle?: string;
-  notesTitle?: string;
-}) {
+export function Fit({ product }: { product: Product }) {
   return (
     <div className="fit-grid">
       <div>
-        <SectionHeading title={fitTitle} />
+        <SectionHeading title="Works well when" />
         <ul className="good-for">
-          {product.goodFor.map((item) => (
+          {product.pickWhen.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
       </div>
       {product.notes?.length ? (
         <div>
-          <SectionHeading title={notesTitle} />
+          <SectionHeading title="Keep in mind" />
           <div className="product-notes">
             {product.notes.map((note) => (
               <div key={note.title} className="product-note">
@@ -306,7 +298,7 @@ export function Cta({ product, other }: { product: Product; other: Product }) {
         <ArrowUpRight aria-hidden="true" />
       </a>
       <a href={`/${other.slug}/`} className="button button-ghost">
-        Compare with {other.name}
+        See also {other.name}
         <ArrowRight aria-hidden="true" />
       </a>
     </div>

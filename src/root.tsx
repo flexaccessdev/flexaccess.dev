@@ -14,7 +14,7 @@ import { GITHUB_ORG_URL, sharedRepos } from "./data";
 import { OG_IMAGE } from "./seo";
 
 const SITE_NAME = "flexaccess.dev";
-const DEFAULT_TITLE = "flexaccess.dev — reach private networks without opening ports";
+const DEFAULT_TITLE = "flexaccess.dev — reach private networks through a server with no open port";
 const DEFAULT_DESCRIPTION =
   "Open-source tunneling and VPN utilities. Clients dial the server by a stable cryptographic identity — NAT traversal and relay fallback built in — so the server needs no public IP, no inbound port, and no port forwarding.";
 
@@ -104,7 +104,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <span className="footer-heading">Tools</span>
                 <a href="/ezvpn/">ezvpn</a>
                 <a href="/flextunnel/">flextunnel</a>
-                <a href="/#which-one">Which one do I want?</a>
+                <a href="/#compare">How they compare</a>
               </div>
               <div className="footer-col">
                 <span className="footer-heading">Shared</span>
