@@ -66,7 +66,7 @@ function structuredData(title: string, description: string, path: string) {
   };
 }
 
-// Every route sets its own meta, which replaces the root's, so each page carries the full set.
+// Every page's meta: each route sets its own, and the root sets none.
 export function pageMeta({
   title,
   description,
@@ -80,6 +80,16 @@ export function pageMeta({
   return [
     { title },
     { name: "description", content: description },
+    {
+      name: "theme-color",
+      content: "#fbfaf8",
+      media: "(prefers-color-scheme: light)",
+    },
+    {
+      name: "theme-color",
+      content: "#15181d",
+      media: "(prefers-color-scheme: dark)",
+    },
     { property: "og:site_name", content: SITE_NAME },
     { property: "og:type", content: "website" },
     { property: "og:locale", content: "en_US" },
