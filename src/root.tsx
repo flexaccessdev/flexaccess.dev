@@ -6,6 +6,7 @@ import {
   ScrollRestoration,
   useLocation,
 } from "react-router";
+import { BookOpen } from "lucide-react";
 import type { Route } from "./+types/root";
 import indexStylesheet from "./index.css?url";
 import appStylesheet from "./app.css?url";
@@ -29,8 +30,12 @@ export const links: Route.LinksFunction = () => [
 
 function navLinkClass(currentPath: string, target: string) {
   // A product is active on its landing page ("/ezvpn/") and on its guides
-  // ("/ezvpn/server", or "/ezvpn/server.html" on a static host).
-  const active = currentPath === target || currentPath.startsWith(`${target}/`);
+  // ("/ezvpn/server", or "/ezvpn/server.html" on a static host). The guides
+  // index is "/guides", or "/guides.html".
+  const active =
+    currentPath === target ||
+    currentPath === `${target}.html` ||
+    currentPath.startsWith(`${target}/`);
   return `nav-link${active ? " active" : ""}`;
 }
 
@@ -69,6 +74,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   />
                   flextunnel
                 </a>
+                <a href="/guides" className={navLinkClass(pathname, "/guides")}>
+                  <BookOpen className="nav-product-icon" aria-hidden="true" />
+                  Guides
+                </a>
               </nav>
             </div>
           </header>
@@ -91,6 +100,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <span className="footer-heading">Tools</span>
                 <a href="/ezvpn/">ezvpn</a>
                 <a href="/flextunnel/">flextunnel</a>
+                <a href="/guides">Guides</a>
                 <a href="/#compare">How they compare</a>
               </div>
               <div className="footer-col">

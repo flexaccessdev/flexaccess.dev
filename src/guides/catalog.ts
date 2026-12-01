@@ -1,11 +1,26 @@
 import type { ProductSlug } from "./types";
 
-/** A guide's listing: its title, one line about it, and the group it is shown under. */
+/** Where a guide is used: the command line, or one of the apps. */
+export const surfaces = [
+  { id: "cli", label: "Command line", detail: "Linux · macOS · Windows" },
+  { id: "macos", label: "macOS app" },
+  { id: "windows", label: "Windows app" },
+  { id: "ios", label: "iOS app" },
+  { id: "android", label: "Android app" },
+] as const;
+
+export type SurfaceId = (typeof surfaces)[number]["id"];
+
+export const surfaceLabel = (id: SurfaceId) =>
+  surfaces.find((surface) => surface.id === id)!.label;
+
+/** A guide's listing: its title, one line about it, the group it is shown under, and where it's used. */
 export interface GuideInfo {
   slug: string;
   title: string;
   description: string;
   group: string;
+  surfaces: SurfaceId[];
 }
 
 export const ezvpnGuides: GuideInfo[] = [
@@ -15,6 +30,7 @@ export const ezvpnGuides: GuideInfo[] = [
     description:
       "Install ezvpn, generate the server's identity, authorize client keys, choose address pools, and start it. Plus relays, reconnects, and the server's options.",
     group: "Run the server",
+    surfaces: ["cli"],
   },
   {
     slug: "site-gateway",
@@ -22,6 +38,7 @@ export const ezvpnGuides: GuideInfo[] = [
     description:
       "Turn the server into a gateway: IP forwarding, firewall rules, and a return path by NAT or routing, for IPv4 and IPv6.",
     group: "Run the server",
+    surfaces: ["cli"],
   },
   {
     slug: "service",
@@ -29,6 +46,7 @@ export const ezvpnGuides: GuideInfo[] = [
     description:
       "Keep a server or client running across reboots with systemd, launchd, or a Windows service, and run several instances side by side.",
     group: "Run the server",
+    surfaces: ["cli"],
   },
   {
     slug: "cli",
@@ -36,6 +54,7 @@ export const ezvpnGuides: GuideInfo[] = [
     description:
       "Client options, split and full tunnels, bypass routes, runtime controls and instances, and split DNS on Windows, macOS, and Linux.",
     group: "Connect a client",
+    surfaces: ["cli"],
   },
   {
     slug: "apple",
@@ -43,6 +62,7 @@ export const ezvpnGuides: GuideInfo[] = [
     description:
       "Install the Mac app, approve its network extension, make a key, add a profile, and connect — with split DNS on iOS.",
     group: "Connect a client",
+    surfaces: ["macos", "ios"],
   },
   {
     slug: "windows",
@@ -50,6 +70,7 @@ export const ezvpnGuides: GuideInfo[] = [
     description:
       "Install the MSI, create an auth key, add a profile, and connect from the window or the system tray.",
     group: "Connect a client",
+    surfaces: ["windows"],
   },
   {
     slug: "android",
@@ -57,6 +78,7 @@ export const ezvpnGuides: GuideInfo[] = [
     description:
       "Install the APK, make a key, add a profile with routes and split DNS, and connect.",
     group: "Connect a client",
+    surfaces: ["android"],
   },
 ];
 
@@ -67,6 +89,7 @@ export const flextunnelGuides: GuideInfo[] = [
     description:
       "Install, make keys, start a server and a client with destinations, use the tunnel, try --quick, and read the status pages and the control panel.",
     group: "Get started",
+    surfaces: ["cli"],
   },
   {
     slug: "config",
@@ -74,6 +97,7 @@ export const flextunnelGuides: GuideInfo[] = [
     description:
       "Every command and setting: client and server configs, how requests pick a destination, host aliases, the HTTP front-end, and the connection lifecycle.",
     group: "Get started",
+    surfaces: ["cli"],
   },
   {
     slug: "proxy",
@@ -81,6 +105,7 @@ export const flextunnelGuides: GuideInfo[] = [
     description:
       "curl, git, kubectl, browsers, ssh, and tools that only speak HTTP proxies — and port forwards for everything else.",
     group: "Get started",
+    surfaces: ["cli"],
   },
   {
     slug: "desktop",
@@ -88,6 +113,7 @@ export const flextunnelGuides: GuideInfo[] = [
     description:
       "The tray app: a client with destinations, proxies and port forwards, and this computer's own server, side by side.",
     group: "Apps",
+    surfaces: ["macos", "windows"],
   },
   {
     slug: "ios",
@@ -95,6 +121,7 @@ export const flextunnelGuides: GuideInfo[] = [
     description:
       "Install the IPA, add destinations, and browse private sites in the in-app browser or forward ports for SSH and RDP apps.",
     group: "Apps",
+    surfaces: ["ios"],
   },
   {
     slug: "android",
@@ -102,6 +129,7 @@ export const flextunnelGuides: GuideInfo[] = [
     description:
       "Install the APK, add destinations and port forwards, and point other apps at its SOCKS5 proxy.",
     group: "Apps",
+    surfaces: ["android"],
   },
 ];
 
@@ -109,6 +137,8 @@ export const guidesByProduct: Record<ProductSlug, GuideInfo[]> = {
   ezvpn: ezvpnGuides,
   flextunnel: flextunnelGuides,
 };
+
+export const products: ProductSlug[] = ["ezvpn", "flextunnel"];
 
 export const productPath = (product: ProductSlug) => `/${product}/`;
 export const guidePath = (product: ProductSlug, slug: string) =>
@@ -129,4 +159,14 @@ export function groupedGuides(product: ProductSlug) {
     groups.set(guide.group, list);
   }
   return Array.from(groups, ([name, items]) => ({ name, items }));
+}
+
+/** Every guide of every product that is used on one surface. */
+export function guidesOn(surface: SurfaceId) {
+  return products.map((product) => ({
+    product,
+    guides: guidesByProduct[product].filter((guide) =>
+      guide.surfaces.includes(surface),
+    ),
+  }));
 }

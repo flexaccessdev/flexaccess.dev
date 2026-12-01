@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
   DoorClosed,
   KeyRound,
   Lock,
@@ -21,6 +22,7 @@ import { InstallBlock } from "../components/install-block";
 import { CodeBlock } from "../components/code-block";
 import { SectionHeading } from "../components/section-heading";
 import { DialDiagram } from "../components/diagrams";
+import { GuideFinder } from "../components/guide-finder";
 
 const sharedIdea: { icon: LucideIcon; title: string; body: string }[] = [
   {
@@ -82,6 +84,10 @@ export default function Home() {
               <a href="#tools" className="button">
                 See the tools
                 <ArrowRight aria-hidden="true" />
+              </a>
+              <a href="/guides" className="button button-ghost">
+                Guides
+                <BookOpen aria-hidden="true" />
               </a>
               <a href={GITHUB_ORG_URL} className="button button-ghost">
                 GitHub
@@ -161,6 +167,20 @@ export default function Home() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="home-guides" id="guides">
+        <div className="container">
+          <SectionHeading
+            title="Find a guide"
+            lede="Step-by-step guides for the command line and every app: set up a server, connect a client, and route your apps through it."
+          />
+          <GuideFinder />
+          <a href="/guides" className="button button-ghost finder-more">
+            All guides
+            <ArrowRight aria-hidden="true" />
+          </a>
         </div>
       </section>
 

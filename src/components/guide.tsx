@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import {
+  groupedGuides,
   guideInfo,
   guidePath,
   guidesByProduct,
@@ -55,6 +56,25 @@ export function GuidePage({
     </ol>
   );
 
+  // Every guide of this product, grouped, with this one marked.
+  const guideList = groupedGuides(product).map((group) => (
+    <div key={group.name} className="guide-nav-group">
+      <h3>{group.name}</h3>
+      <ul>
+        {group.items.map((guide) => (
+          <li key={guide.slug}>
+            <a
+              href={guidePath(product, guide.slug)}
+              aria-current={guide.slug === slug ? "page" : undefined}
+            >
+              {guide.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
+
   return (
     <article className="guide-page">
       <header className="guide-head">
@@ -69,7 +89,7 @@ export function GuidePage({
               {product}
             </a>
             <span aria-hidden="true"> / </span>
-            guide
+            <a href="/guides">guides</a>
           </p>
           <h1 className="guide-title">{info.title}</h1>
           <div className="lede guide-intro">{text.intro}</div>
@@ -78,14 +98,28 @@ export function GuidePage({
 
       <div className="container guide">
         {/* A sidebar beside the text on a wide screen; above it, folded, on a narrow one. */}
-        <nav className="toc" aria-label="On this page">
-          <h2>On this page</h2>
-          {contents}
-        </nav>
-        <details className="toc-folded">
-          <summary>On this page</summary>
-          <nav aria-label="On this page">{contents}</nav>
-        </details>
+        <div className="toc">
+          <nav className="guide-nav" aria-label={`${product} guides`}>
+            <h2>{product} guides</h2>
+            {guideList}
+          </nav>
+          <nav aria-label="On this page">
+            <h2>On this page</h2>
+            {contents}
+          </nav>
+        </div>
+        <div className="toc-folded-group">
+          <details className="toc-folded">
+            <summary>On this page</summary>
+            <nav aria-label="On this page">{contents}</nav>
+          </details>
+          <details className="toc-folded">
+            <summary>All {product} guides</summary>
+            <nav className="guide-nav" aria-label={`${product} guides`}>
+              {guideList}
+            </nav>
+          </details>
+        </div>
         <div className="guide-body">
           {text.sections.map((section) => (
             <section key={section.id} id={section.id}>

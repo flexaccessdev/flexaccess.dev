@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import type { ClientApp, Feature, Product } from "../data";
 import { GITHUB_ORG_URL, sharedKeys } from "../data";
-import { guideInfo, guidePath, type GuideInfo } from "../guides/catalog";
+import { guideInfo, guidePath } from "../guides/catalog";
 import { InstallBlock } from "./install-block";
 import { QuickStart } from "./quick-start";
 import { SectionHeading } from "./section-heading";
@@ -225,31 +225,6 @@ export function Install({ product }: { product: Product }) {
         </a>
       </p>
     </>
-  );
-}
-
-/** A grid of guide cards, one per guide, linking to its page. */
-export function GuideCards({
-  product,
-  guides,
-}: {
-  product: Product;
-  guides: GuideInfo[];
-}) {
-  return (
-    <ul className="guide-cards">
-      {guides.map((guide) => (
-        <li key={guide.slug}>
-          <a href={guidePath(product.slug, guide.slug)} className="guide-card">
-            <span className="guide-card-title">
-              <BookOpen aria-hidden="true" />
-              {guide.title}
-            </span>
-            <p>{guide.description}</p>
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
 
