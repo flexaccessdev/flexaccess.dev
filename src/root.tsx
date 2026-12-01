@@ -14,14 +14,19 @@ import { GITHUB_ORG_URL, sharedRepos } from "./data";
 import { OG_IMAGE } from "./seo";
 
 const SITE_NAME = "flexaccess.dev";
-const DEFAULT_TITLE = "flexaccess.dev — reach private networks through a server with no open port";
+const DEFAULT_TITLE =
+  "flexaccess.dev — reach private networks through a server with no open port";
 const DEFAULT_DESCRIPTION =
   "Open-source tunneling and VPN utilities. Clients dial the server by a stable cryptographic identity — NAT traversal and relay fallback built in — so the server needs no public IP, no inbound port, and no port forwarding.";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", type: "image/svg+xml", href: "/flexaccess.svg" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  {
+    rel: "preconnect",
+    href: "https://fonts.gstatic.com",
+    crossOrigin: "anonymous",
+  },
   {
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap",
@@ -33,8 +38,16 @@ export const links: Route.LinksFunction = () => [
 export const meta: Route.MetaFunction = () => [
   { title: DEFAULT_TITLE },
   { name: "description", content: DEFAULT_DESCRIPTION },
-  { name: "theme-color", content: "#fbfaf8", media: "(prefers-color-scheme: light)" },
-  { name: "theme-color", content: "#15181d", media: "(prefers-color-scheme: dark)" },
+  {
+    name: "theme-color",
+    content: "#fbfaf8",
+    media: "(prefers-color-scheme: light)",
+  },
+  {
+    name: "theme-color",
+    content: "#15181d",
+    media: "(prefers-color-scheme: dark)",
+  },
   { property: "og:site_name", content: SITE_NAME },
   { property: "og:type", content: "website" },
   { property: "og:title", content: DEFAULT_TITLE },
@@ -81,8 +94,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <img src="/ezvpn.svg" alt="" className="nav-product-icon" />
                   ezvpn
                 </a>
-                <a href="/flextunnel/" className={navLinkClass(pathname, "/flextunnel")}>
-                  <img src="/flextunnel.svg" alt="" className="nav-product-icon" />
+                <a
+                  href="/flextunnel/"
+                  className={navLinkClass(pathname, "/flextunnel")}
+                >
+                  <img
+                    src="/flextunnel.svg"
+                    alt=""
+                    className="nav-product-icon"
+                  />
                   flextunnel
                 </a>
               </nav>
@@ -98,7 +118,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <img src="/flexaccess.svg" alt="" className="brand-logo" />
                   <span className="brand-name">flexaccess.dev</span>
                 </a>
-                <p>Open-source tunneling and VPN utilities for reaching private networks.</p>
+                <p>
+                  Open-source tunneling and VPN utilities for reaching private
+                  networks.
+                </p>
               </div>
               <div className="footer-col">
                 <span className="footer-heading">Tools</span>

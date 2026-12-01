@@ -3,15 +3,17 @@ import type { GuideText } from "../types";
 import { Steps, Still, StillRow, Table, Ui, UiPath } from "../visuals";
 
 const RELEASES = "https://github.com/flexaccessdev/ezvpn-apple/releases/latest";
-const BUILDING = "https://github.com/flexaccessdev/ezvpn-apple/blob/main/docs/building.md";
+const BUILDING =
+  "https://github.com/flexaccessdev/ezvpn-apple/blob/main/docs/building.md";
 
 const text: GuideText = {
   intro: (
     <>
-      One SwiftUI app for macOS and iOS that connects to an ezvpn server. It keeps saved profiles, one per server,
-      connects one at a time, and runs a dual-stack split tunnel: the server's gateway is always routed, plus the IPv4
-      and IPv6 ranges you add. On macOS it also sits in the menu bar. On iOS it can send DNS for chosen domains
-      through the tunnel.
+      One SwiftUI app for macOS and iOS that connects to an ezvpn server. It
+      keeps saved profiles, one per server, connects one at a time, and runs a
+      dual-stack split tunnel: the server's gateway is always routed, plus the
+      IPv4 and IPv6 ranges you add. On macOS it also sits in the menu bar. On
+      iOS it can send DNS for chosen domains through the tunnel.
     </>
   ),
   sections: [
@@ -22,22 +24,41 @@ const text: GuideText = {
         <>
           <p>You need:</p>
           <ul>
-            <li>An Apple Silicon Mac running macOS 15 or later, or a device running iOS 17 or later.</li>
             <li>
-              <strong>A running ezvpn server.</strong> See <a href="/ezvpn/server">Set up a server</a>. To reach a
-              whole LAN behind it, not just the server, see <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>.
+              An Apple Silicon Mac running macOS 15 or later, or a device
+              running iOS 17 or later.
             </li>
             <li>
-              <strong>The server's endpoint ID.</strong> The server prints it when it starts (or see{" "}
-              <a href="https://github.com/flexaccessdev/ezvpn-apple#server-node-id">Server node id</a>). The app calls it the <Ui>Server node id</Ui>.
+              <strong>A running ezvpn server.</strong> See{" "}
+              <a href="/ezvpn/server">Set up a server</a>. To reach a whole LAN
+              behind it, not just the server, see{" "}
+              <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>.
             </li>
             <li>
-              <strong>Access to the server's <code>authorized_keys</code> file.</strong> The app makes its own key; its
-              public line goes in that file, with an optional name after it:
+              <strong>The server's endpoint ID.</strong> The server prints it
+              when it starts (or see{" "}
+              <a href="https://github.com/flexaccessdev/ezvpn-apple#server-node-id">
+                Server node id
+              </a>
+              ). The app calls it the <Ui>Server node id</Ui>.
+            </li>
+            <li>
+              <strong>
+                Access to the server's <code>authorized_keys</code> file.
+              </strong>{" "}
+              The app makes its own key; its public line goes in that file, with
+              an optional name after it:
             </li>
           </ul>
-          <CodeBlock title="authorized_keys" code={`ed25519-pub:AAAA...  this mac`} noCopy />
-          <p>The server reads that file when it starts, so restart it after you add a line.</p>
+          <CodeBlock
+            title="authorized_keys"
+            code={`ed25519-pub:AAAA...  this mac`}
+            noCopy
+          />
+          <p>
+            The server reads that file when it starts, so restart it after you
+            add a line.
+          </p>
         </>
       ),
     },
@@ -46,20 +67,27 @@ const text: GuideText = {
       title: "Install on macOS",
       body: (
         <>
-          <p>The Mac app is a signed, notarized disk image for Apple Silicon.</p>
+          <p>
+            The Mac app is a signed, notarized disk image for Apple Silicon.
+          </p>
           <Steps>
             <li>
-              Download <code>ezvpn.dmg</code> from the <a href={RELEASES}>latest release</a>.
+              Download <code>ezvpn.dmg</code> from the{" "}
+              <a href={RELEASES}>latest release</a>.
             </li>
             <li>
-              Open it and drag <strong>ezvpn</strong> to <strong>Applications</strong>. It must run from{" "}
-              <code>/Applications</code>, or macOS won't install its network extension.
+              Open it and drag <strong>ezvpn</strong> to{" "}
+              <strong>Applications</strong>. It must run from{" "}
+              <code>/Applications</code>, or macOS won't install its network
+              extension.
             </li>
             <li>
-              Launch ezvpn. On the first launch an orange banner asks you to allow the network extension. Click{" "}
-              <Ui>Open System Settings</Ui> and allow it, under{" "}
-              <UiPath parts={["General", "Login Items & Extensions"]} /> on recent releases or{" "}
-              <UiPath parts={["Privacy & Security"]} /> on older ones.
+              Launch ezvpn. On the first launch an orange banner asks you to
+              allow the network extension. Click <Ui>Open System Settings</Ui>{" "}
+              and allow it, under{" "}
+              <UiPath parts={["General", "Login Items & Extensions"]} /> on
+              recent releases or <UiPath parts={["Privacy & Security"]} /> on
+              older ones.
             </li>
           </Steps>
           <Still
@@ -76,9 +104,11 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            There is no App Store build. You build the app from source and sign it under your own paid Apple Developer
-            team, since a VPN app needs Apple's Network Extension entitlement. The steps are in{" "}
-            <a href={BUILDING}>Building &amp; running</a> in the repo. The tunnel does not run in the iOS Simulator.
+            There is no App Store build. You build the app from source and sign
+            it under your own paid Apple Developer team, since a VPN app needs
+            Apple's Network Extension entitlement. The steps are in{" "}
+            <a href={BUILDING}>Building &amp; running</a> in the repo. The
+            tunnel does not run in the iOS Simulator.
           </p>
         </>
       ),
@@ -88,18 +118,22 @@ const text: GuideText = {
       title: "Make an auth key",
       body: (
         <>
-          <p>Keys live in one list shared by all profiles, stored in the Keychain.</p>
+          <p>
+            Keys live in one list shared by all profiles, stored in the
+            Keychain.
+          </p>
           <Steps>
             <li>
               On the profile list, click the key button, <Ui>Auth keys</Ui>.
             </li>
             <li>
-              Click <Ui>+</Ui>, choose <Ui>Generate New Key…</Ui>, name the key (for example "this mac") and click{" "}
-              <Ui>Generate</Ui>.
+              Click <Ui>+</Ui>, choose <Ui>Generate New Key…</Ui>, name the key
+              (for example "this mac") and click <Ui>Generate</Ui>.
             </li>
             <li>
-              Open the key's <Ui>…</Ui> menu and choose <Ui>Copy Public Key</Ui>. Add that{" "}
-              <code>ed25519-pub:…</code> line to the server's <code>authorized_keys</code> file and restart the server.
+              Open the key's <Ui>…</Ui> menu and choose <Ui>Copy Public Key</Ui>
+              . Add that <code>ed25519-pub:…</code> line to the server's{" "}
+              <code>authorized_keys</code> file and restart the server.
             </li>
           </Steps>
           <Still
@@ -107,8 +141,10 @@ const text: GuideText = {
             caption="Auth Keys with one key and its public key line."
           />
           <p>
-            To reuse a key from another device or from <code>flexaccess-keys generate-auth-key</code>, choose{" "}
-            <Ui>Enter Existing Key…</Ui> and paste its <code>ed25519-sec:…</code> secret. The key menu also has{" "}
+            To reuse a key from another device or from{" "}
+            <code>flexaccess-keys generate-auth-key</code>, choose{" "}
+            <Ui>Enter Existing Key…</Ui> and paste its{" "}
+            <code>ed25519-sec:…</code> secret. The key menu also has{" "}
             <Ui>Copy Secret Key…</Ui>, <Ui>Rename…</Ui> and <Ui>Delete…</Ui>.
           </p>
         </>
@@ -120,21 +156,32 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            Click <Ui>+</Ui> (<Ui>Add profile</Ui>) on the profile list. Fill in a <Ui>Name</Ui> (for example
-            "work"), the <Ui>Server node id</Ui>, and the <Ui>Auth key</Ui> to connect with. Optionally add{" "}
-            <Ui>IPv4 routes</Ui> and <Ui>IPv6 routes</Ui>: comma-separated CIDRs to send through the tunnel, such as{" "}
-            <code>10.0.0.0/8</code> or <code>fd00::/8</code>. The server's gateway is always routed. The relay fields
-            are only for <a href="#custom-relays">custom relays</a>, and the DNS fields are for{" "}
+            Click <Ui>+</Ui> (<Ui>Add profile</Ui>) on the profile list. Fill in
+            a <Ui>Name</Ui> (for example "work"), the <Ui>Server node id</Ui>,
+            and the <Ui>Auth key</Ui> to connect with. Optionally add{" "}
+            <Ui>IPv4 routes</Ui> and <Ui>IPv6 routes</Ui>: comma-separated CIDRs
+            to send through the tunnel, such as <code>10.0.0.0/8</code> or{" "}
+            <code>fd00::/8</code>. The server's gateway is always routed. The
+            relay fields are only for <a href="#custom-relays">custom relays</a>
+            , and the DNS fields are for{" "}
             <a href="#split-dns">split DNS on iOS</a>.
           </p>
           <StillRow
             items={[
-              { name: "ezvpn-mac-profile-editor", caption: "New Profile: name, server node id, auth key and its public key." },
-              { name: "ezvpn-mac-profile-editor-routes", caption: "Further down: custom relays and the IPv4 routes." },
+              {
+                name: "ezvpn-mac-profile-editor",
+                caption:
+                  "New Profile: name, server node id, auth key and its public key.",
+              },
+              {
+                name: "ezvpn-mac-profile-editor-routes",
+                caption: "Further down: custom relays and the IPv4 routes.",
+              },
             ]}
           />
           <p>
-            Click <Ui>Save</Ui>. The first time, the system asks whether ezvpn may add VPN configurations; allow it.
+            Click <Ui>Save</Ui>. The first time, the system asks whether ezvpn
+            may add VPN configurations; allow it.
           </p>
           <Still
             name="ezvpn-mac-vpn-prompt"
@@ -142,8 +189,8 @@ const text: GuideText = {
           />
           <p>
             Don't add a route that overlaps the network the device is on; see{" "}
-            <a href="#network-changes">Network changes and local networks</a>. To change a profile, disconnect it, open
-            it and click <Ui>Edit</Ui>.
+            <a href="#network-changes">Network changes and local networks</a>.
+            To change a profile, disconnect it, open it and click <Ui>Edit</Ui>.
           </p>
         </>
       ),
@@ -154,10 +201,15 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            Turn on the switch on a profile's row, or open the profile and click <Ui>Connect</Ui>. Only one profile
-            connects at a time: turning on a second one disconnects the first. <Ui>Disconnect</Ui>, or the row's
-            switch, takes the tunnel down. If the tunnel ends on its own, the reason is shown in red under the status.
-            Each status is explained in <a href="https://github.com/flexaccessdev/ezvpn-apple#connection-states">Connection states</a>.
+            Turn on the switch on a profile's row, or open the profile and click{" "}
+            <Ui>Connect</Ui>. Only one profile connects at a time: turning on a
+            second one disconnects the first. <Ui>Disconnect</Ui>, or the row's
+            switch, takes the tunnel down. If the tunnel ends on its own, the
+            reason is shown in red under the status. Each status is explained in{" "}
+            <a href="https://github.com/flexaccessdev/ezvpn-apple#connection-states">
+              Connection states
+            </a>
+            .
           </p>
         </>
       ),
@@ -168,8 +220,9 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            On macOS, the menu-bar icon connects and disconnects each profile. Closing the main window keeps the menu
-            bar and any connected tunnel running; <Ui>Open ezvpn</Ui> brings the window back.
+            On macOS, the menu-bar icon connects and disconnects each profile.
+            Closing the main window keeps the menu bar and any connected tunnel
+            running; <Ui>Open ezvpn</Ui> brings the window back.
           </p>
           <Still
             name="ezvpn-mac-menubar-connected"
@@ -184,15 +237,26 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            While a profile is connected, its screen shows <Ui>Active routes</Ui>: the addresses the server assigned,
-            the routes sent into the tunnel, and the bypass routes, the relay and server addresses kept out of the
-            tunnel so its own traffic is never captured. <Ui>Connection path…</Ui> shows whether the server is reached
-            directly or through a relay, and the health of any custom relays.
+            While a profile is connected, its screen shows{" "}
+            <Ui>Active routes</Ui>: the addresses the server assigned, the
+            routes sent into the tunnel, and the bypass routes, the relay and
+            server addresses kept out of the tunnel so its own traffic is never
+            captured. <Ui>Connection path…</Ui> shows whether the server is
+            reached directly or through a relay, and the health of any custom
+            relays.
           </p>
           <StillRow
             items={[
-              { name: "ezvpn-mac-detail-connected", caption: "A connected profile: status, assigned address and routes." },
-              { name: "ezvpn-mac-connection-path", caption: "Connection path…: the relay and the direct path in use." },
+              {
+                name: "ezvpn-mac-detail-connected",
+                caption:
+                  "A connected profile: status, assigned address and routes.",
+              },
+              {
+                name: "ezvpn-mac-connection-path",
+                caption:
+                  "Connection path…: the relay and the direct path in use.",
+              },
             ]}
           />
         </>
@@ -203,18 +267,22 @@ const text: GuideText = {
       title: "Custom relays",
       body: (
         <>
-          <p>Leave <Ui>Relay URLs</Ui> blank to use the default relays. If the server runs on its own relays:</p>
+          <p>
+            Leave <Ui>Relay URLs</Ui> blank to use the default relays. If the
+            server runs on its own relays:
+          </p>
           <ul>
             <li>
-              <Ui>Relay URLs</Ui>: comma-separated, every relay the server is configured with. A missing one makes
-              connects from outside the LAN time out.
+              <Ui>Relay URLs</Ui>: comma-separated, every relay the server is
+              configured with. A missing one makes connects from outside the LAN
+              time out.
             </li>
             <li>
               <Ui>Relay token</Ui>: optional, if the relays require one.
             </li>
             <li>
-              <Ui>QUIC address discovery</Ui>: turn it off for relays behind a Cloudflare Tunnel or another HTTP-only
-              front.
+              <Ui>QUIC address discovery</Ui>: turn it off for relays behind a
+              Cloudflare Tunnel or another HTTP-only front.
             </li>
           </ul>
         </>
@@ -226,13 +294,18 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            Under <Ui>Split DNS (conditional forwarding)</Ui>, set <Ui>DNS servers</Ui> (comma-separated IP addresses
-            inside a tunnel route, for example <code>10.0.0.53</code>) and <Ui>Match domains</Ui> (for example{" "}
-            <code>corp.example</code>). Names under the match domains resolve through those servers over the tunnel;
-            everything else keeps the network's normal DNS. With servers but no match domains, all DNS goes through the
-            servers.
+            Under <Ui>Split DNS (conditional forwarding)</Ui>, set{" "}
+            <Ui>DNS servers</Ui> (comma-separated IP addresses inside a tunnel
+            route, for example <code>10.0.0.53</code>) and{" "}
+            <Ui>Match domains</Ui> (for example <code>corp.example</code>).
+            Names under the match domains resolve through those servers over the
+            tunnel; everything else keeps the network's normal DNS. With servers
+            but no match domains, all DNS goes through the servers.
           </p>
-          <p>The macOS app has no DNS settings and leaves the Mac's DNS configuration as it is.</p>
+          <p>
+            The macOS app has no DNS settings and leaves the Mac's DNS
+            configuration as it is.
+          </p>
         </>
       ),
     },
@@ -242,15 +315,18 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            <strong>Reconnect by hand after a network change.</strong> Switching Wi-Fi or cellular, or losing the
-            network, disconnects the tunnel with "network changed, disconnected". Connect again on the new network. A
-            session lost for another reason, such as a server restart, is retried in place.
+            <strong>Reconnect by hand after a network change.</strong> Switching
+            Wi-Fi or cellular, or losing the network, disconnects the tunnel
+            with "network changed, disconnected". Connect again on the new
+            network. A session lost for another reason, such as a server
+            restart, is retried in place.
           </p>
           <p>
-            <strong>Routes that overlap the local network are refused.</strong> A route such as{" "}
-            <code>192.168.0.0/16</code> while on a <code>192.168.1.0/24</code> Wi-Fi would cut off the LAN, so the
-            tunnel does not start. Narrow the route, or use a server network that does not clash with the networks you
-            connect from.
+            <strong>Routes that overlap the local network are refused.</strong>{" "}
+            A route such as <code>192.168.0.0/16</code> while on a{" "}
+            <code>192.168.1.0/24</code> Wi-Fi would cut off the LAN, so the
+            tunnel does not start. Narrow the route, or use a server network
+            that does not clash with the networks you connect from.
           </p>
         </>
       ),
@@ -267,27 +343,35 @@ const text: GuideText = {
               [
                 "refusing to start: split-tunnel route … overlaps current network …",
                 <>
-                  See <a href="#network-changes">Network changes and local networks</a>.
+                  See{" "}
+                  <a href="#network-changes">
+                    Network changes and local networks
+                  </a>
+                  .
                 </>,
               ],
               [
                 "connect failed: …",
                 <>
-                  Check the <Ui>Server node id</Ui>, that the server is running, and that this key's public line is in
-                  its <code>authorized_keys</code>.
+                  Check the <Ui>Server node id</Ui>, that the server is running,
+                  and that this key's public line is in its{" "}
+                  <code>authorized_keys</code>.
                 </>,
               ],
               [
                 "The running tunnel extension is …, but this app is …",
                 <>
-                  On macOS, click <Ui>Update extension</Ui> on the banner, and restart the Mac if it stays. On iOS,
-                  disconnect, then quit and reopen ezvpn.
+                  On macOS, click <Ui>Update extension</Ui> on the banner, and
+                  restart the Mac if it stays. On iOS, disconnect, then quit and
+                  reopen ezvpn.
                 </>,
               ],
             ]}
           />
           <p>On macOS, watch the tunnel's log in Terminal with:</p>
-          <CodeBlock code={`log stream --predicate 'subsystem == "ezvpn.PacketTunnel"' --level debug`} />
+          <CodeBlock
+            code={`log stream --predicate 'subsystem == "ezvpn.PacketTunnel"' --level debug`}
+          />
         </>
       ),
     },

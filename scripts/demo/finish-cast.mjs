@@ -56,10 +56,14 @@ const haystacks = [screenText, screenText.replace(/[\r\n]+/g, "")];
 const PRIVATE_V4 = /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.)/;
 const leaks = new Set();
 for (const text of haystacks) {
-  for (const [addr] of text.matchAll(/(?<![\d.])(\d{1,3}\.){3}\d{1,3}(?![\d.])/g)) {
+  for (const [addr] of text.matchAll(
+    /(?<![\d.])(\d{1,3}\.){3}\d{1,3}(?![\d.])/g,
+  )) {
     if (!PRIVATE_V4.test(addr)) leaks.add(addr);
   }
-  for (const [addr] of text.matchAll(/(?<![0-9a-f:])([0-9a-f]{1,4}:){3,}[0-9a-f:]*/gi)) {
+  for (const [addr] of text.matchAll(
+    /(?<![0-9a-f:])([0-9a-f]{1,4}:){3,}[0-9a-f:]*/gi,
+  )) {
     leaks.add(addr);
   }
 }
@@ -73,6 +77,9 @@ const end = events[events.length - 1][0] + hold;
 events.push([Number(end.toFixed(6)), "o", ""]);
 writeFileSync(
   file,
-  [JSON.stringify(header), ...events.map((event) => JSON.stringify(event))].join("\n") + "\n",
+  [
+    JSON.stringify(header),
+    ...events.map((event) => JSON.stringify(event)),
+  ].join("\n") + "\n",
 );
 console.log(`${file}: ${events.length} events, ${end.toFixed(1)}s`);

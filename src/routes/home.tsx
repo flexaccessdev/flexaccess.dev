@@ -47,7 +47,8 @@ const sharedIdea: { icon: LucideIcon; title: string; body: string }[] = [
 
 export const meta: Route.MetaFunction = () =>
   pageMeta({
-    title: "flexaccess.dev — reach private networks through a server with no open port",
+    title:
+      "flexaccess.dev — reach private networks through a server with no open port",
     description:
       "Open-source tunneling and VPN utilities for Linux, macOS, Windows, iOS, and Android. Clients dial the server by a stable cryptographic identity — NAT traversal and relay fallback built in — so the server needs no public IP, no inbound port, and no port forwarding.",
     path: "/",
@@ -62,10 +63,10 @@ export default function Home() {
             <p className="kicker">open source · flexaccessdev</p>
             <h1>Reach private networks through a server with no open port.</h1>
             <p className="lede">
-              Tunneling and VPN utilities built on iroh. Clients dial the server by a
-              stable cryptographic identity, so it needs no public IP, no inbound
-              port, and no port forwarding — NAT traversal, relay fallback, and
-              per-client keys are built in.
+              Tunneling and VPN utilities built on iroh. Clients dial the server
+              by a stable cryptographic identity, so it needs no public IP, no
+              inbound port, and no port forwarding — NAT traversal, relay
+              fallback, and per-client keys are built in.
             </p>
             <div className="hero-availability">
               <span className="hero-availability-label">Available on</span>
@@ -118,7 +119,11 @@ export default function Home() {
             {products.map((product) => (
               <article key={product.slug} className="tool-card">
                 <div className="tool-head">
-                  <img src={`/${product.slug}.svg`} alt="" className="tool-icon" />
+                  <img
+                    src={`/${product.slug}.svg`}
+                    alt=""
+                    className="tool-icon"
+                  />
                   <div>
                     <h3 className="tool-title">{product.name}</h3>
                     <p className="tool-tagline">{product.tagline}</p>
@@ -145,7 +150,10 @@ export default function Home() {
                     Learn more
                     <ArrowRight aria-hidden="true" />
                   </a>
-                  <a href={`${GITHUB_ORG_URL}/${product.slug}`} className="tool-repo">
+                  <a
+                    href={`${GITHUB_ORG_URL}/${product.slug}`}
+                    className="tool-repo"
+                  >
                     GitHub
                     <ArrowUpRight aria-hidden="true" />
                   </a>
@@ -167,8 +175,16 @@ export default function Home() {
               <div className="compare-row compare-head" role="row">
                 <span role="columnheader" />
                 {products.map((product) => (
-                  <a key={product.slug} href={`/${product.slug}/`} role="columnheader">
-                    <img src={`/${product.slug}.svg`} alt="" className="compare-icon" />
+                  <a
+                    key={product.slug}
+                    href={`/${product.slug}/`}
+                    role="columnheader"
+                  >
+                    <img
+                      src={`/${product.slug}.svg`}
+                      alt=""
+                      className="compare-icon"
+                    />
                     {product.name}
                   </a>
                 ))}
@@ -213,7 +229,11 @@ export default function Home() {
             </a>
           </div>
           <div className="keys-example">
-            <CodeBlock code={sharedKeys.example} title="generate · show · authorize" noCopy />
+            <CodeBlock
+              code={sharedKeys.example}
+              title="generate · show · authorize"
+              noCopy
+            />
           </div>
         </div>
       </section>

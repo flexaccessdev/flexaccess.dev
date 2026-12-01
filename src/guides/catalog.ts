@@ -54,7 +54,8 @@ export const ezvpnGuides: GuideInfo[] = [
   {
     slug: "android",
     title: "The Android app",
-    description: "Install the APK, make a key, add a profile with routes and split DNS, and connect.",
+    description:
+      "Install the APK, make a key, add a profile with routes and split DNS, and connect.",
     group: "Connect a client",
   },
 ];
@@ -110,7 +111,8 @@ export const guidesByProduct: Record<ProductSlug, GuideInfo[]> = {
 };
 
 export const productPath = (product: ProductSlug) => `/${product}/`;
-export const guidePath = (product: ProductSlug, slug: string) => `/${product}/${slug}`;
+export const guidePath = (product: ProductSlug, slug: string) =>
+  `/${product}/${slug}`;
 
 export function guideInfo(product: ProductSlug, slug: string): GuideInfo {
   const info = guidesByProduct[product].find((guide) => guide.slug === slug);

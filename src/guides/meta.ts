@@ -3,7 +3,10 @@ import { guideInfo, guidePath } from "./catalog";
 import type { ProductSlug } from "./types";
 import { pageMeta } from "../seo";
 
-export function guideMeta(product: ProductSlug, slug: string): MetaDescriptor[] {
+export function guideMeta(
+  product: ProductSlug,
+  slug: string,
+): MetaDescriptor[] {
   const info = guideInfo(product, slug);
   return pageMeta({
     title: `${info.title} — ${product} guide`,

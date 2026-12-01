@@ -5,19 +5,41 @@ import { Table } from "../visuals";
 
 const REPO = "https://github.com/flexaccessdev/flextunnel";
 const repo = (path: string) => `${REPO}/blob/main/${path}`;
-const IROH_DOCS = "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs";
+const IROH_DOCS =
+  "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs";
 
 /* ------------------------------------------------------------------ */
 /* How a request picks a destination.                                  */
 /* ------------------------------------------------------------------ */
 
-const box: CSSProperties = { fill: "var(--surface-2)", stroke: "var(--line-strong)", strokeWidth: 1.5 };
-const accentBox: CSSProperties = { fill: "var(--accent-tint)", stroke: "var(--accent)", strokeWidth: 1.5 };
+const box: CSSProperties = {
+  fill: "var(--surface-2)",
+  stroke: "var(--line-strong)",
+  strokeWidth: 1.5,
+};
+const accentBox: CSSProperties = {
+  fill: "var(--accent-tint)",
+  stroke: "var(--accent)",
+  strokeWidth: 1.5,
+};
 const dashedBox: CSSProperties = { ...box, strokeDasharray: "5 4" };
-const line: CSSProperties = { fill: "none", stroke: "var(--ink-soft)", strokeWidth: 1.5 };
+const line: CSSProperties = {
+  fill: "none",
+  stroke: "var(--ink-soft)",
+  strokeWidth: 1.5,
+};
 const accentLine: CSSProperties = { ...line, stroke: "var(--accent)" };
-const title: CSSProperties = { fill: "var(--ink)", fontFamily: "var(--font-mono)", fontSize: 14, fontWeight: 500 };
-const sub: CSSProperties = { fill: "var(--ink-soft)", fontFamily: "var(--font-mono)", fontSize: 11.5 };
+const title: CSSProperties = {
+  fill: "var(--ink)",
+  fontFamily: "var(--font-mono)",
+  fontSize: 14,
+  fontWeight: 500,
+};
+const sub: CSSProperties = {
+  fill: "var(--ink-soft)",
+  fontFamily: "var(--font-mono)",
+  fontSize: 11.5,
+};
 const note: CSSProperties = { ...sub, fill: "var(--accent-ink)" };
 
 function node({
@@ -45,7 +67,13 @@ function node({
         {head}
       </text>
       {rest.map((text, index) => (
-        <text key={text} x={cx} y={top + 16 * (index + 1)} textAnchor="middle" style={sub}>
+        <text
+          key={text}
+          x={cx}
+          y={top + 16 * (index + 1)}
+          textAnchor="middle"
+          style={sub}
+        >
           {text}
         </text>
       ))}
@@ -54,7 +82,13 @@ function node({
 }
 
 function arrow(d: string, accent = false) {
-  return <path d={d} style={accent ? accentLine : line} markerEnd={`url(#ft-route-${accent ? "accent" : "plain"})`} />;
+  return (
+    <path
+      d={d}
+      style={accent ? accentLine : line}
+      markerEnd={`url(#ft-route-${accent ? "accent" : "plain"})`}
+    />
+  );
 }
 
 const cols = [10, 170, 330];
@@ -67,7 +101,12 @@ const routeDiagram = (
       width="100%"
       role="img"
       aria-label="How a request picks a destination: an app sends a host name to the client's local proxy; the most specific rule across all destinations picks one — here *.corp.example goes to the office destination and 10.0.0.0/8 to nas — and that destination's server checks the target against its own allowlist before connecting to it. A target no rule matches is connected directly from this device."
-      style={{ display: "block", maxWidth: "34rem", margin: "0 auto", height: "auto" }}
+      style={{
+        display: "block",
+        maxWidth: "34rem",
+        margin: "0 auto",
+        height: "auto",
+      }}
     >
       <defs>
         {(["plain", "accent"] as const).map((kind) => (
@@ -81,18 +120,33 @@ const routeDiagram = (
             markerHeight="7"
             orient="auto-start-reverse"
           >
-            <path d="M0,0 L10,5 L0,10 z" style={{ fill: kind === "accent" ? "var(--accent)" : "var(--ink-soft)" }} />
+            <path
+              d="M0,0 L10,5 L0,10 z"
+              style={{
+                fill: kind === "accent" ? "var(--accent)" : "var(--ink-soft)",
+              }}
+            />
           </marker>
         ))}
       </defs>
 
-      {node({ x: 150, y: 8, w: 180, lines: ["your app", "curl · browser · ssh"] })}
+      {node({
+        x: 150,
+        y: 8,
+        w: 180,
+        lines: ["your app", "curl · browser · ssh"],
+      })}
       {arrow("M240 62 L240 94")}
       <text x={252} y={84} style={sub}>
         host name, not IP (socks5h)
       </text>
 
-      {node({ x: 110, y: 98, w: 260, lines: ["local proxy", "SOCKS5 / HTTP on 127.0.0.1"] })}
+      {node({
+        x: 110,
+        y: 98,
+        w: 260,
+        lines: ["local proxy", "SOCKS5 / HTTP on 127.0.0.1"],
+      })}
       {arrow("M240 152 L240 184")}
 
       {node({
@@ -101,16 +155,38 @@ const routeDiagram = (
         w: 340,
         h: 62,
         style: accentBox,
-        lines: ["most specific rule wins", "exact › longest *.suffix › *", "IPs: longest CIDR prefix"],
+        lines: [
+          "most specific rule wins",
+          "exact › longest *.suffix › *",
+          "IPs: longest CIDR prefix",
+        ],
       })}
 
       {arrow("M150 250 C 110 262, 80 262, 80 286", true)}
       {arrow("M240 250 L240 286", true)}
       {arrow("M330 250 C 370 262, 400 262, 400 286")}
 
-      {node({ x: cols[0], y: 290, w, style: accentBox, lines: ["office", "*.corp.example"] })}
-      {node({ x: cols[1], y: 290, w, style: accentBox, lines: ["nas", "10.0.0.0/8"] })}
-      {node({ x: cols[2], y: 290, w, style: dashedBox, lines: ["no rule", "matches"] })}
+      {node({
+        x: cols[0],
+        y: 290,
+        w,
+        style: accentBox,
+        lines: ["office", "*.corp.example"],
+      })}
+      {node({
+        x: cols[1],
+        y: 290,
+        w,
+        style: accentBox,
+        lines: ["nas", "10.0.0.0/8"],
+      })}
+      {node({
+        x: cols[2],
+        y: 290,
+        w,
+        style: dashedBox,
+        lines: ["no rule", "matches"],
+      })}
 
       {arrow("M80 344 L80 382", true)}
       {arrow("M240 344 L240 382", true)}
@@ -122,9 +198,28 @@ const routeDiagram = (
       </text>
       {arrow("M400 344 L400 382")}
 
-      {node({ x: cols[0], y: 386, w, lines: ["office server", "checks its own", "allowlist"], h: 62 })}
-      {node({ x: cols[1], y: 386, w, lines: ["nas server", "checks its own", "allowlist"], h: 62 })}
-      {node({ x: cols[2], y: 386, w, style: dashedBox, lines: ["direct", "from this", "device"], h: 62 })}
+      {node({
+        x: cols[0],
+        y: 386,
+        w,
+        lines: ["office server", "checks its own", "allowlist"],
+        h: 62,
+      })}
+      {node({
+        x: cols[1],
+        y: 386,
+        w,
+        lines: ["nas server", "checks its own", "allowlist"],
+        h: 62,
+      })}
+      {node({
+        x: cols[2],
+        y: 386,
+        w,
+        style: dashedBox,
+        lines: ["direct", "from this", "device"],
+        h: 62,
+      })}
 
       {arrow("M80 448 L80 476")}
       {arrow("M240 448 L240 476")}
@@ -147,22 +242,35 @@ const routeDiagram = (
         port forwards and client nc never go direct
       </text>
     </svg>
-    <figcaption style={{ marginTop: 8, fontSize: "0.85rem", color: "var(--ink-faint)", textAlign: "center" }}>
-      The client picks the destination without being connected to anything; the server only decides whether to
-      accept.
+    <figcaption
+      style={{
+        marginTop: 8,
+        fontSize: "0.85rem",
+        color: "var(--ink-faint)",
+        textAlign: "center",
+      }}
+    >
+      The client picks the destination without being connected to anything; the
+      server only decides whether to accept.
     </figcaption>
   </figure>
 );
 
 /** A row of a key reference table. */
-const key = (name: string, type: ReactNode, meaning: ReactNode): ReactNode[] => [<code>{name}</code>, type, meaning];
+const key = (
+  name: string,
+  type: ReactNode,
+  meaning: ReactNode,
+): ReactNode[] => [<code>{name}</code>, type, meaning];
 
 const text: GuideText = {
   intro: (
     <>
-      The commands, flags and config keys of the <code>flextunnel</code> CLI, how a request picks its server, and
-      when connections open and close. New to it? Start with <a href="/flextunnel/cli">Get started with the CLI</a>.
-      The design is in the <a href={repo("docs/architecture.md")}>architecture notes</a>.
+      The commands, flags and config keys of the <code>flextunnel</code> CLI,
+      how a request picks its server, and when connections open and close. New
+      to it? Start with <a href="/flextunnel/cli">Get started with the CLI</a>.
+      The design is in the{" "}
+      <a href={repo("docs/architecture.md")}>architecture notes</a>.
     </>
   ),
   sections: [
@@ -175,28 +283,39 @@ const text: GuideText = {
             head={["Command", "Does"]}
             rows={[
               [<code>server start</code>, "Run a server."],
-              [<code>client start</code>, "Run a client: its proxy listeners, destinations and port forwards."],
-              [<code>client control</code>, "Attach the read-only terminal control panel to a running client."],
+              [
+                <code>client start</code>,
+                "Run a client: its proxy listeners, destinations and port forwards.",
+              ],
+              [
+                <code>client control</code>,
+                "Attach the read-only terminal control panel to a running client.",
+              ],
               [
                 <code>client nc</code>,
                 <>
-                  Relay stdin and stdout through a running client to a <code>host:port</code> (for ssh's{" "}
-                  <code>ProxyCommand</code>).
+                  Relay stdin and stdout through a running client to a{" "}
+                  <code>host:port</code> (for ssh's <code>ProxyCommand</code>).
                 </>,
               ],
-              [<code>client help</code>, "Show the client subcommands and their help."],
+              [
+                <code>client help</code>,
+                "Show the client subcommands and their help.",
+              ],
               [
                 <code>generate-iroh-key [-o FILE] [--force] [--json]</code>,
                 <>
-                  Generate a server identity key, to stdout without <code>-o</code>. <code>--force</code> overwrites
-                  an existing file.
+                  Generate a server identity key, to stdout without{" "}
+                  <code>-o</code>. <code>--force</code> overwrites an existing
+                  file.
                 </>,
               ],
               [
                 <code>show-iroh-id --secret-file FILE [--json]</code>,
                 <>
-                  Print the endpoint ID of a key. <code>-c</code> or <code>--default-config</code> reads{" "}
-                  <code>secret_file</code> from a server config instead.
+                  Print the endpoint ID of a key. <code>-c</code> or{" "}
+                  <code>--default-config</code> reads <code>secret_file</code>{" "}
+                  from a server config instead.
                 </>,
               ],
             ]}
@@ -206,7 +325,8 @@ const text: GuideText = {
             <a href="https://github.com/flexaccessdev/flexaccess-keys">
               <code>flexaccess-keys</code>
             </a>{" "}
-            command (<code>generate-auth-key</code>, <code>show-auth-key</code>).
+            command (<code>generate-auth-key</code>, <code>show-auth-key</code>
+            ).
           </p>
         </>
       ),
@@ -219,7 +339,10 @@ const text: GuideText = {
           <Table
             head={["Flag", "Meaning"]}
             rows={[
-              [<code>-c, --config FILE</code>, "Load settings from a TOML file; flags override it."],
+              [
+                <code>-c, --config FILE</code>,
+                "Load settings from a TOML file; flags override it.",
+              ],
               [
                 <code>--default-config</code>,
                 <>
@@ -230,16 +353,19 @@ const text: GuideText = {
               [
                 <code>--authorized-keys-file FILE</code>,
                 <>
-                  The authorized client public keys, one <code>ed25519-pub:…</code> per line.
+                  The authorized client public keys, one{" "}
+                  <code>ed25519-pub:…</code> per line.
                 </>,
               ],
               [
                 <>
-                  <code>--relay-url URL</code> (repeatable), <code>--relay-auth-token TOKEN</code>,{" "}
+                  <code>--relay-url URL</code> (repeatable),{" "}
+                  <code>--relay-auth-token TOKEN</code>,{" "}
                   <code>--relay-quic-addr-discovery BOOL</code>
                 </>,
                 <>
-                  Custom relays, as the <code>relay_*</code> keys. See <a href="#relays">Relays</a>.
+                  Custom relays, as the <code>relay_*</code> keys. See{" "}
+                  <a href="#relays">Relays</a>.
                 </>,
               ],
               [
@@ -252,8 +378,8 @@ const text: GuideText = {
             ]}
           />
           <p>
-            One server runs per identity key: servers with different keys run side by side, while a second start of the
-            same key is refused.
+            One server runs per identity key: servers with different keys run
+            side by side, while a second start of the same key is refused.
           </p>
         </>
       ),
@@ -270,60 +396,70 @@ const text: GuideText = {
                 <code>-c, --config FILE</code>,
                 <>
                   Load settings from a TOML file; flags override it. Without it,{" "}
-                  <code>~/.config/flextunnel/client.toml</code> is used if it exists.
+                  <code>~/.config/flextunnel/client.toml</code> is used if it
+                  exists.
                 </>,
               ],
               [
                 <code>--socks-port PORT</code>,
                 <>
-                  Run the SOCKS5 listener on <code>127.0.0.1:PORT</code>. Off unless set.
+                  Run the SOCKS5 listener on <code>127.0.0.1:PORT</code>. Off
+                  unless set.
                 </>,
               ],
               [
                 <code>--http-port PORT</code>,
                 <>
-                  Run the HTTP proxy listener on <code>127.0.0.1:PORT</code>. Off unless set.
+                  Run the HTTP proxy listener on <code>127.0.0.1:PORT</code>.
+                  Off unless set.
                 </>,
               ],
               [
                 <>
-                  <code>--auth-key SECRET</code> / <code>--auth-key-file FILE</code>
+                  <code>--auth-key SECRET</code> /{" "}
+                  <code>--auth-key-file FILE</code>
                 </>,
                 "The client key, inline or as a file, for every destination that names no key file of its own.",
               ],
               [
                 <>
-                  <code>--relay-url URL</code> (repeatable), <code>--relay-auth-token TOKEN</code>,{" "}
+                  <code>--relay-url URL</code> (repeatable),{" "}
+                  <code>--relay-auth-token TOKEN</code>,{" "}
                   <code>--relay-quic-addr-discovery BOOL</code>
                 </>,
                 <>
-                  Custom relays for every destination that names none of its own. See <a href="#relays">Relays</a>.
+                  Custom relays for every destination that names none of its
+                  own. See <a href="#relays">Relays</a>.
                 </>,
               ],
               [
                 <code>--idle-timeout SECS</code>,
                 <>
-                  How long an unused connection is kept (default 300; <code>0</code> never closes it).
+                  How long an unused connection is kept (default 300;{" "}
+                  <code>0</code> never closes it).
                 </>,
               ],
               [
                 <code>--quick</code>,
                 <>
-                  An ephemeral session, paired with <code>server start --quick</code>. See{" "}
+                  An ephemeral session, paired with{" "}
+                  <code>server start --quick</code>. See{" "}
                   <a href="/flextunnel/cli#quick">A quick throwaway tunnel</a>.
                 </>,
               ],
             ]}
           />
           <p>
-            Destinations exist only in the config, so <code>client start</code> always runs off one (except with{" "}
-            <code>--quick</code>). With neither a SOCKS5 nor an HTTP port, the client serves only its port forwards,{" "}
+            Destinations exist only in the config, so <code>client start</code>{" "}
+            always runs off one (except with <code>--quick</code>). With neither
+            a SOCKS5 nor an HTTP port, the client serves only its port forwards,{" "}
             <code>client nc</code> and the control panel.
           </p>
           <h3>Running more than one client</h3>
           <p>
-            One client reaches every server you configure, so one is usually enough. To run a second, give its config a
-            different <code>name</code> and different ports.
+            One client reaches every server you configure, so one is usually
+            enough. To run a second, give its config a different{" "}
+            <code>name</code> and different ports.
           </p>
         </>
       ),
@@ -334,9 +470,11 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            Both find a running client by the <code>name</code> in <code>~/.config/flextunnel/client.toml</code> (or{" "}
-            <code>default</code>), by the name in another config with <code>-c FILE</code>, or directly with{" "}
-            <code>-n NAME</code>. <code>client control</code> is the{" "}
+            Both find a running client by the <code>name</code> in{" "}
+            <code>~/.config/flextunnel/client.toml</code> (or{" "}
+            <code>default</code>), by the name in another config with{" "}
+            <code>-c FILE</code>, or directly with <code>-n NAME</code>.{" "}
+            <code>client control</code> is the{" "}
             <a href="/flextunnel/cli#control-panel">control panel</a>.
           </p>
           <CodeBlock
@@ -345,9 +483,11 @@ flextunnel client nc -c work.toml HOST PORT   # the client started from a specif
 flextunnel client nc -n work HOST PORT        # or by the client's name`}
           />
           <p>
-            <code>client nc</code> opens one tunnel to <code>HOST:PORT</code> and relays it to stdin and stdout. The
-            host is routed like a <a href="#port-forwards">port forward</a>, and it works with no proxy port
-            configured. For the ssh setup, see <a href="/flextunnel/proxy#ssh">ssh through the tunnel</a>.
+            <code>client nc</code> opens one tunnel to <code>HOST:PORT</code>{" "}
+            and relays it to stdin and stdout. The host is routed like a{" "}
+            <a href="#port-forwards">port forward</a>, and it works with no
+            proxy port configured. For the ssh setup, see{" "}
+            <a href="/flextunnel/proxy#ssh">ssh through the tunnel</a>.
           </p>
         </>
       ),
@@ -364,9 +504,11 @@ flextunnel client start -c client.toml
 flextunnel client start --socks-port 1080    # loads ~/.config/flextunnel/client.toml`}
           />
           <p>
-            A flag overrides the file, and a list given as a flag replaces the file's list. Unknown keys are rejected,
-            and paths take <code>~</code>. Destinations, forwards, routed lists and host aliases are config-file only.
-            Annotated examples: <a href={repo("client.toml.example")}>client.toml.example</a> and{" "}
+            A flag overrides the file, and a list given as a flag replaces the
+            file's list. Unknown keys are rejected, and paths take{" "}
+            <code>~</code>. Destinations, forwards, routed lists and host
+            aliases are config-file only. Annotated examples:{" "}
+            <a href={repo("client.toml.example")}>client.toml.example</a> and{" "}
             <a href={repo("server.toml.example")}>server.toml.example</a>.
           </p>
         </>
@@ -408,7 +550,8 @@ remote_port = 5432`}
                   string, <code>"default"</code>
                 </>,
                 <>
-                  This client's instance name, used by <code>client control</code> and <code>client nc</code> to find
+                  This client's instance name, used by{" "}
+                  <code>client control</code> and <code>client nc</code> to find
                   it.
                 </>,
               ),
@@ -430,8 +573,10 @@ remote_port = 5432`}
                 "auth_key_file",
                 "path",
                 <>
-                  This client's key file, from <code>flexaccess-keys generate-auth-key</code>. Its public entry (
-                  <code>flexaccess-keys show-auth-key</code>) goes in each server's authorized keys file.
+                  This client's key file, from{" "}
+                  <code>flexaccess-keys generate-auth-key</code>. Its public
+                  entry (<code>flexaccess-keys show-auth-key</code>) goes in
+                  each server's authorized keys file.
                 </>,
               ),
               key(
@@ -441,7 +586,11 @@ remote_port = 5432`}
                   Custom relays. See <a href="#relays">Relays</a>.
                 </>,
               ),
-              key("relay_auth_token", "string", "Bearer token sent to every custom relay."),
+              key(
+                "relay_auth_token",
+                "string",
+                "Bearer token sent to every custom relay.",
+              ),
               key(
                 "relay_quic_addr_discovery",
                 <>
@@ -453,11 +602,20 @@ remote_port = 5432`}
                 "idle_timeout_secs",
                 "seconds, 300",
                 <>
-                  How long an unused connection is kept. <code>0</code> never closes it.
+                  How long an unused connection is kept. <code>0</code> never
+                  closes it.
                 </>,
               ),
-              key("[[destinations]]", "tables, at least one", "The servers this client reaches, one table each."),
-              key("[[forwards]]", "tables, none", <a href="#port-forwards">Port forwards</a>),
+              key(
+                "[[destinations]]",
+                "tables, at least one",
+                "The servers this client reaches, one table each.",
+              ),
+              key(
+                "[[forwards]]",
+                "tables, none",
+                <a href="#port-forwards">Port forwards</a>,
+              ),
             ]}
           />
           <h3>[[destinations]]</h3>
@@ -468,33 +626,45 @@ remote_port = 5432`}
                 "name",
                 "string, required",
                 <>
-                  A unique DNS label (no dots). <code>&lt;name&gt;.localhost.flextunnel.internal</code> reaches the
-                  server's own loopback.
+                  A unique DNS label (no dots).{" "}
+                  <code>&lt;name&gt;.localhost.flextunnel.internal</code>{" "}
+                  reaches the server's own loopback.
                 </>,
               ),
               key(
                 "server_node_id",
                 "string, required",
                 <>
-                  The server's endpoint ID (from <code>flextunnel show-iroh-id</code>).
+                  The server's endpoint ID (from{" "}
+                  <code>flextunnel show-iroh-id</code>).
                 </>,
               ),
               key(
                 "routed_domains",
                 "list, empty",
                 <>
-                  Names sent through this server: exact, <code>*.suffix</code> or <code>*</code>. See{" "}
-                  <a href="#routing">Routing</a>.
+                  Names sent through this server: exact, <code>*.suffix</code>{" "}
+                  or <code>*</code>. See <a href="#routing">Routing</a>.
                 </>,
               ),
-              key("routed_cidrs", "list, empty", "Networks or bare IPs sent through this server."),
-              key("auth_key_file", "path, the top-level one", "A key file for this destination only."),
+              key(
+                "routed_cidrs",
+                "list, empty",
+                "Networks or bare IPs sent through this server.",
+              ),
+              key(
+                "auth_key_file",
+                "path, the top-level one",
+                "A key file for this destination only.",
+              ),
               key(
                 "relay_urls",
                 "list, the top-level ones",
                 <>
-                  Relays for this destination only, with its own <code>relay_auth_token</code> and{" "}
-                  <code>relay_quic_addr_discovery</code>. See <a href="#relays">Per-destination relays</a>.
+                  Relays for this destination only, with its own{" "}
+                  <code>relay_auth_token</code> and{" "}
+                  <code>relay_quic_addr_discovery</code>. See{" "}
+                  <a href="#relays">Per-destination relays</a>.
                 </>,
               ),
             ]}
@@ -508,15 +678,17 @@ remote_port = 5432`}
                 "local_port",
                 "port, required",
                 <>
-                  The port to listen on, on <code>127.0.0.1</code> and <code>::1</code>.
+                  The port to listen on, on <code>127.0.0.1</code> and{" "}
+                  <code>::1</code>.
                 </>,
               ),
               key(
                 "remote_host",
                 "string, required",
                 <>
-                  A destination's <code>&lt;name&gt;.localhost.flextunnel.internal</code>, or a host a destination
-                  routes.
+                  A destination's{" "}
+                  <code>&lt;name&gt;.localhost.flextunnel.internal</code>, or a
+                  host a destination routes.
                 </>,
               ),
               key("remote_port", "port, required", "The port to connect to."),
@@ -531,20 +703,27 @@ remote_port = 5432`}
       body: (
         <>
           <p>
-            Each <code>[[forwards]]</code> table listens on <code>localhost:local_port</code> and connects to{" "}
-            <code>remote_host:remote_port</code> through the destination that routes <code>remote_host</code>. A forward
-            never connects directly, so a host no destination routes is a startup error. To change forwards, edit the
-            config and restart the client.
+            Each <code>[[forwards]]</code> table listens on{" "}
+            <code>localhost:local_port</code> and connects to{" "}
+            <code>remote_host:remote_port</code> through the destination that
+            routes <code>remote_host</code>. A forward never connects directly,
+            so a host no destination routes is a startup error. To change
+            forwards, edit the config and restart the client.
           </p>
           <p>
-            To reach a port on the server machine itself (like ssh's <code>-L 8080:localhost:80</code>), use{" "}
-            <code>remote_host = "office.localhost.flextunnel.internal"</code>: it needs no config on either side.
-            Spelling it <code>127.0.0.1</code> or <code>localhost</code> makes it an ordinary target that both the
-            destination and the server must route.
+            To reach a port on the server machine itself (like ssh's{" "}
+            <code>-L 8080:localhost:80</code>), use{" "}
+            <code>remote_host = "office.localhost.flextunnel.internal"</code>:
+            it needs no config on either side. Spelling it{" "}
+            <code>127.0.0.1</code> or <code>localhost</code> makes it an
+            ordinary target that both the destination and the server must route.
           </p>
           <p>
             Forwards bind loopback only. For another local address, see{" "}
-            <a href="/flextunnel/proxy#custom-bind-addresses">Custom bind addresses</a>.
+            <a href="/flextunnel/proxy#custom-bind-addresses">
+              Custom bind addresses
+            </a>
+            .
           </p>
         </>
       ),
@@ -573,15 +752,16 @@ routed_cidrs   = ["10.0.0.0/8"]
                 "secret_file",
                 "path, required",
                 <>
-                  The server's identity key, from <code>flextunnel generate-iroh-key</code>.
+                  The server's identity key, from{" "}
+                  <code>flextunnel generate-iroh-key</code>.
                 </>,
               ),
               key(
                 "authorized_keys_file",
                 "path",
                 <>
-                  The authorized client keys, one <code>ed25519-pub:…</code> per line. Without it no client is
-                  authorized.
+                  The authorized client keys, one <code>ed25519-pub:…</code> per
+                  line. Without it no client is authorized.
                 </>,
               ),
               key(
@@ -591,7 +771,11 @@ routed_cidrs   = ["10.0.0.0/8"]
                   Custom relays. See <a href="#relays">Relays</a>.
                 </>,
               ),
-              key("relay_auth_token", "string", "Bearer token sent to every custom relay."),
+              key(
+                "relay_auth_token",
+                "string",
+                "Bearer token sent to every custom relay.",
+              ),
               key(
                 "relay_quic_addr_discovery",
                 <>
@@ -607,7 +791,11 @@ routed_cidrs   = ["10.0.0.0/8"]
                   <a href="#server-allowlist">What a server accepts</a>.
                 </>,
               ),
-              key("routed_cidrs", "list, empty", "Networks or bare IPs clients may reach through this server."),
+              key(
+                "routed_cidrs",
+                "list, empty",
+                "Networks or bare IPs clients may reach through this server.",
+              ),
               key(
                 "[host_aliases]",
                 "table, none",
@@ -619,8 +807,9 @@ routed_cidrs   = ["10.0.0.0/8"]
           />
           <p>
             A server that finds a duplicate client or server ID records it in{" "}
-            <code>~/.config/flextunnel/blocklist.json</code> and will not start while its own ID is listed. Delete the
-            entry once the conflict is fixed.
+            <code>~/.config/flextunnel/blocklist.json</code> and will not start
+            while its own ID is listed. Delete the entry once the conflict is
+            fixed.
           </p>
         </>
       ),
@@ -631,8 +820,8 @@ routed_cidrs   = ["10.0.0.0/8"]
       body: (
         <>
           <p>
-            The client decides which server a request goes to; the server decides whether to accept it. Each side has
-            its own lists.
+            The client decides which server a request goes to; the server
+            decides whether to accept it. Each side has its own lists.
           </p>
           {routeDiagram}
           <h3 id="client-routing">The client picks the destination</h3>
@@ -652,24 +841,30 @@ routed_domains = ["*.dev.corp.example"]`}
           <p>For each request, the most specific match wins:</p>
           <ol>
             <li>
-              A destination's <code>&lt;name&gt;.localhost.flextunnel.internal</code>: that server's loopback.
+              A destination's{" "}
+              <code>&lt;name&gt;.localhost.flextunnel.internal</code>: that
+              server's loopback.
             </li>
             <li>
               The rest of <code>flextunnel.internal</code>: the client's own{" "}
               <a href="/flextunnel/cli#status-pages">status pages</a>.
             </li>
             <li>
-              An exact <code>routed_domains</code> entry, then the longest <code>*.suffix</code>, then <code>*</code>.
-              For an IP, the longest matching <code>routed_cidrs</code> prefix.
+              An exact <code>routed_domains</code> entry, then the longest{" "}
+              <code>*.suffix</code>, then <code>*</code>. For an IP, the longest
+              matching <code>routed_cidrs</code> prefix.
             </li>
             <li>
-              Nothing matches: the proxy listeners connect <strong>directly</strong> from this device, while a port
-              forward or <code>client nc</code> is refused.
+              Nothing matches: the proxy listeners connect{" "}
+              <strong>directly</strong> from this device, while a port forward
+              or <code>client nc</code> is refused.
             </li>
           </ol>
           <p>
-            So <code>api.corp.example</code> goes to office and <code>x.dev.corp.example</code> to lab. Nesting is
-            fine, but the same rule on two destinations is rejected at startup. For a full tunnel through one server:
+            So <code>api.corp.example</code> goes to office and{" "}
+            <code>x.dev.corp.example</code> to lab. Nesting is fine, but the
+            same rule on two destinations is rejected at startup. For a full
+            tunnel through one server:
           </p>
           <CodeBlock
             code={`routed_domains = ["*"]
@@ -682,28 +877,33 @@ routed_cidrs   = ["0.0.0.0/0", "::/0"]`}
 routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
           />
           <p>
-            A server rejects any target not on its lists ("connection not allowed"), so a route must be on both the
-            client's destination and the server. Its own loopback and status page are always reachable, so a server
-            with no lists is valid: clients reach just that machine. List <a href="#host-aliases">host alias</a> names
-            here too.
+            A server rejects any target not on its lists ("connection not
+            allowed"), so a route must be on both the client's destination and
+            the server. Its own loopback and status page are always reachable,
+            so a server with no lists is valid: clients reach just that machine.
+            List <a href="#host-aliases">host alias</a> names here too.
           </p>
           <h3 id="matching">How entries match</h3>
           <ul>
             <li>
-              Domain entries are exact (<code>example.com</code>), wildcard (<code>*.example.com</code>, subdomains
-              only), or <code>*</code>, case-insensitive. CIDR entries take a bare IP as a single host.
+              Domain entries are exact (<code>example.com</code>), wildcard (
+              <code>*.example.com</code>, subdomains only), or <code>*</code>,
+              case-insensitive. CIDR entries take a bare IP as a single host.
             </li>
             <li>
-              Hostnames match only <code>routed_domains</code> and IPs only <code>routed_cidrs</code>, so{" "}
-              <code>*</code> never covers an IP, and an IP in <code>routed_domains</code> is a config error.
+              Hostnames match only <code>routed_domains</code> and IPs only{" "}
+              <code>routed_cidrs</code>, so <code>*</code> never covers an IP,
+              and an IP in <code>routed_domains</code> is a config error.
             </li>
           </ul>
           <h3 id="checking-server-lists">Keeping the two sides in step</h3>
           <p>
-            Each time a destination connects, the client reads that server's lists and flags any of its rules the
-            server does not route, in the log and on its status page. The{" "}
-            <a href="/flextunnel/desktop#fetch-from-server">desktop app</a> can fill a destination's lists from the
-            server with <strong>Fetch from server</strong>.
+            Each time a destination connects, the client reads that server's
+            lists and flags any of its rules the server does not route, in the
+            log and on its status page. The{" "}
+            <a href="/flextunnel/desktop#fetch-from-server">desktop app</a> can
+            fill a destination's lists from the server with{" "}
+            <strong>Fetch from server</strong>.
           </p>
         </>
       ),
@@ -714,8 +914,8 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
       body: (
         <>
           <p>
-            A server can map hostnames to addresses on its own network, so clients reach internal hosts by a name of
-            your choosing:
+            A server can map hostnames to addresses on its own network, so
+            clients reach internal hosts by a name of your choosing:
           </p>
           <CodeBlock
             title="server.toml"
@@ -726,9 +926,11 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
 "node6.corp.example"   = "2001:db8::50"   # IPv6, written bare`}
           />
           <p>
-            The server rewrites a matching name to the value and keeps the port. Keys are exact names or{" "}
-            <code>*.suffix</code> wildcards (an exact key wins); write IPv6 values without brackets. The name must be
-            routed by the client's destination and allowed by the server, and sent unresolved (<code>socks5h://</code>
+            The server rewrites a matching name to the value and keeps the port.
+            Keys are exact names or <code>*.suffix</code> wildcards (an exact
+            key wins); write IPv6 values without brackets. The name must be
+            routed by the client's destination and allowed by the server, and
+            sent unresolved (<code>socks5h://</code>
             ).
           </p>
         </>
@@ -740,31 +942,40 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
       body: (
         <>
           <p>
-            A client holds <strong>no connection</strong> to a server until something is sent to it.
+            A client holds <strong>no connection</strong> to a server until
+            something is sent to it.
           </p>
           <ul>
             <li>
-              <strong>First use connects.</strong> A request for a destination that is not connected is held while the
-              client connects, for up to 45 seconds.
+              <strong>First use connects.</strong> A request for a destination
+              that is not connected is held while the client connects, for up to
+              45 seconds.
             </li>
             <li>
-              <strong>Idle disconnects.</strong> A connection with no open stream for <code>idle_timeout_secs</code>{" "}
-              (default 300) is closed. <code>0</code> keeps it.
+              <strong>Idle disconnects.</strong> A connection with no open
+              stream for <code>idle_timeout_secs</code> (default 300) is closed.{" "}
+              <code>0</code> keeps it.
             </li>
             <li>
-              <strong>Reconnects are on demand.</strong> A lost connection is retried with backoff only while requests
-              are waiting; otherwise the next request redials.
+              <strong>Reconnects are on demand.</strong> A lost connection is
+              retried with backoff only while requests are waiting; otherwise
+              the next request redials.
             </li>
             <li>
-              <strong>A down server is not a reason to exit.</strong> Only requests for that destination fail; the rest
-              keep working.
+              <strong>A down server is not a reason to exit.</strong> Only
+              requests for that destination fail; the rest keep working.
             </li>
           </ul>
           <p>
-            If the first request after an idle period is noticeably slow, raise <code>idle_timeout_secs</code>. The{" "}
+            If the first request after an idle period is noticeably slow, raise{" "}
+            <code>idle_timeout_secs</code>. The{" "}
             <a href="/flextunnel/cli#control-panel">control panel</a> and{" "}
-            <a href="/flextunnel/cli#status-pages">status page</a> show each destination's state and last error.
-            Details are in the <a href={repo("docs/architecture.md#connection-policy-client")}>connection policy</a>.
+            <a href="/flextunnel/cli#status-pages">status page</a> show each
+            destination's state and last error. Details are in the{" "}
+            <a href={repo("docs/architecture.md#connection-policy-client")}>
+              connection policy
+            </a>
+            .
           </p>
         </>
       ),
@@ -775,9 +986,11 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
       body: (
         <>
           <p>
-            The SOCKS5 listener supports <code>CONNECT</code> only (no UDP). The HTTP proxy handles HTTPS and any TCP
-            by <code>CONNECT</code>, and plain HTTP by forwarding. Both bind <code>127.0.0.1</code> and are
-            unauthenticated, so any local user can use them: run the client on a machine you trust.
+            The SOCKS5 listener supports <code>CONNECT</code> only (no UDP). The
+            HTTP proxy handles HTTPS and any TCP by <code>CONNECT</code>, and
+            plain HTTP by forwarding. Both bind <code>127.0.0.1</code> and are
+            unauthenticated, so any local user can use them: run the client on a
+            machine you trust.
           </p>
           <CodeBlock
             code={`flextunnel client start -c client.toml --http-port 8081
@@ -786,7 +999,10 @@ https_proxy=http://127.0.0.1:8081 curl https://wiki.corp.example/`}
           />
           <p>
             Which listener each tool needs is in{" "}
-            <a href="/flextunnel/proxy#which-listener">Use the proxy from your apps</a>.
+            <a href="/flextunnel/proxy#which-listener">
+              Use the proxy from your apps
+            </a>
+            .
           </p>
         </>
       ),
@@ -797,8 +1013,10 @@ https_proxy=http://127.0.0.1:8081 curl https://wiki.corp.example/`}
       body: (
         <>
           <p>
-            Both ends connect directly when they can and through a relay when they cannot, using the public iroh relays
-            by default. One custom relay is enough. Configure the same relay URLs on the server and all its clients.
+            Both ends connect directly when they can and through a relay when
+            they cannot, using the public iroh relays by default. One custom
+            relay is enough. Configure the same relay URLs on the server and all
+            its clients.
           </p>
           <CodeBlock
             code={`relay_urls       = ["https://relay-a.example"]
@@ -807,18 +1025,20 @@ relay_auth_token = "shared-relay-secret"   # optional`}
           <ul>
             <li>Failover requires at least two distinct relays.</li>
             <li>
-              Custom relays turn off internet discovery; clients find the server through the relays instead.
+              Custom relays turn off internet discovery; clients find the server
+              through the relays instead.
             </li>
             <li>
-              For relays behind a Cloudflare Tunnel or another HTTP-only front, set{" "}
-              <code>relay_quic_addr_discovery = false</code> on the server and its clients, or each start waits out a
-              probe timeout.
+              For relays behind a Cloudflare Tunnel or another HTTP-only front,
+              set <code>relay_quic_addr_discovery = false</code> on the server
+              and its clients, or each start waits out a probe timeout.
             </li>
           </ul>
           <h3>Per-destination relays</h3>
           <p>
-            A destination with its own <code>relay_urls</code> uses only its own token and discovery setting, so
-            servers on different relays can share one client:
+            A destination with its own <code>relay_urls</code> uses only its own
+            token and discovery setting, so servers on different relays can
+            share one client:
           </p>
           <CodeBlock
             title="client.toml"
@@ -831,8 +1051,12 @@ relay_auth_token          = "nas-relay-secret"
 relay_quic_addr_discovery = false`}
           />
           <p>
-            More in the shared docs: <a href={`${IROH_DOCS}/relays-and-address-lookup.md`}>relays and address lookup</a>
-            , <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>, and{" "}
+            More in the shared docs:{" "}
+            <a href={`${IROH_DOCS}/relays-and-address-lookup.md`}>
+              relays and address lookup
+            </a>
+            , <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>,
+            and{" "}
             <a href={`${IROH_DOCS}/relay-failover.md`}>home-relay failover</a>.
           </p>
         </>
@@ -844,8 +1068,8 @@ relay_quic_addr_discovery = false`}
       body: (
         <>
           <p>
-            Linux's default UDP buffer limit is too small for fast transfers. Raise it on both ends, then restart
-            flextunnel:
+            Linux's default UDP buffer limit is too small for fast transfers.
+            Raise it on both ends, then restart flextunnel:
           </p>
           <CodeBlock
             code={`sudo sysctl -w net.core.rmem_max=7500000 net.core.wmem_max=7500000
@@ -854,8 +1078,9 @@ relay_quic_addr_discovery = false`}
 printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /etc/sysctl.d/90-udp-buffers.conf`}
           />
           <p>
-            Where you cannot change the sysctl, granting flextunnel <code>CAP_NET_ADMIN</code> (in a systemd system
-            unit, <code>AmbientCapabilities=CAP_NET_ADMIN</code>) has the same effect.
+            Where you cannot change the sysctl, granting flextunnel{" "}
+            <code>CAP_NET_ADMIN</code> (in a systemd system unit,{" "}
+            <code>AmbientCapabilities=CAP_NET_ADMIN</code>) has the same effect.
           </p>
         </>
       ),
@@ -866,11 +1091,13 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
       body: (
         <>
           <p>
-            Logs go to stderr at <code>info</code>. Set <code>RUST_LOG</code> to change that:
+            Logs go to stderr at <code>info</code>. Set <code>RUST_LOG</code> to
+            change that:
           </p>
           <CodeBlock code="RUST_LOG=flextunnel=debug flextunnel client start -c client.toml" />
           <p>
-            Under systemd, see <a href="/flextunnel/cli#run-as-a-service">Run it as a service</a>.
+            Under systemd, see{" "}
+            <a href="/flextunnel/cli#run-as-a-service">Run it as a service</a>.
           </p>
         </>
       ),

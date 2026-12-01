@@ -26,7 +26,9 @@ export const meta: Route.MetaFunction = () =>
     path: "/flextunnel/",
   });
 
-const startGuides = flextunnelGuides.filter((guide) => guide.group === "Get started");
+const startGuides = flextunnelGuides.filter(
+  (guide) => guide.group === "Get started",
+);
 
 /**
  * flextunnel runs on whatever you're holding — a terminal, a tray app, a

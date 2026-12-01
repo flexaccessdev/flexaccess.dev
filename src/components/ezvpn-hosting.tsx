@@ -15,7 +15,8 @@ const awsRows = [
   {
     label: "What you pay",
     aws: "An hourly fee for each associated subnet and each connected client, plus traffic",
-    ezvpn: "The instance it runs on, plus traffic; no endpoint or connection fees",
+    ezvpn:
+      "The instance it runs on, plus traffic; no endpoint or connection fees",
   },
   {
     label: "Client sign-in",
@@ -25,7 +26,8 @@ const awsRows = [
   {
     label: "Reaching the VPC",
     aws: "Subnet associations, authorization rules, and endpoint routes",
-    ezvpn: "IP forwarding and NAT on the instance; the VPC route tables stay as they are",
+    ezvpn:
+      "IP forwarding and NAT on the instance; the VPC route tables stay as they are",
   },
   {
     label: "Clients",
@@ -53,11 +55,16 @@ export function EzvpnHosting() {
       </div>
       <div className="product-prose">
         <p>
-          Install the server on an always-on machine at home, such as a home server or a Raspberry Pi with a 64-bit
-          OS, and reach the home LAN from anywhere: the NAS, the router's admin page, printers and cameras, each at the
-          address it already has. Nothing changes on the router: no port forwarding and no dynamic DNS, and it works
-          behind CGNAT. Set up forwarding once with{" "}
-          <a href={guidePath("ezvpn", "site-gateway")}>Reach the whole site LAN</a>.
+          Install the server on an always-on machine at home, such as a home
+          server or a Raspberry Pi with a 64-bit OS, and reach the home LAN from
+          anywhere: the NAS, the router's admin page, printers and cameras, each
+          at the address it already has. Nothing changes on the router: no port
+          forwarding and no dynamic DNS, and it works behind CGNAT. Set up
+          forwarding once with{" "}
+          <a href={guidePath("ezvpn", "site-gateway")}>
+            Reach the whole site LAN
+          </a>
+          .
         </p>
       </div>
 
@@ -67,18 +74,28 @@ export function EzvpnHosting() {
       </div>
       <div className="product-prose">
         <p>
-          Install the ezvpn server on an EC2 instance in your VPC and clients reach the VPC's private instances and
-          services, as they would through AWS Client VPN, over IPv4 and IPv6. It is the same trade the instance-based NAT
-          projects make against NAT Gateway: instead of a managed endpoint billed by the hour for each subnet and each
-          connected client, you pay for one small instance, or nothing extra on an instance you already run. The
-          instance can sit in a private or egress-only subnet with outbound access to the configured relays and any required address
-          lookup services. It needs no public IP or inbound security-group rule for the tunnel. Set up forwarding
-          once with{" "}
-          <a href={guidePath("ezvpn", "site-gateway")}>Reach the whole site LAN</a>.
+          Install the ezvpn server on an EC2 instance in your VPC and clients
+          reach the VPC's private instances and services, as they would through
+          AWS Client VPN, over IPv4 and IPv6. It is the same trade the
+          instance-based NAT projects make against NAT Gateway: instead of a
+          managed endpoint billed by the hour for each subnet and each connected
+          client, you pay for one small instance, or nothing extra on an
+          instance you already run. The instance can sit in a private or
+          egress-only subnet with outbound access to the configured relays and
+          any required address lookup services. It needs no public IP or inbound
+          security-group rule for the tunnel. Set up forwarding once with{" "}
+          <a href={guidePath("ezvpn", "site-gateway")}>
+            Reach the whole site LAN
+          </a>
+          .
         </p>
       </div>
       <div className="compare-scroll">
-        <div className="compare-table" role="table" aria-label="AWS Client VPN compared with ezvpn on an EC2 instance">
+        <div
+          className="compare-table"
+          role="table"
+          aria-label="AWS Client VPN compared with ezvpn on an EC2 instance"
+        >
           <div className="compare-row compare-head" role="row">
             <span role="columnheader" />
             <span role="columnheader">AWS Client VPN</span>

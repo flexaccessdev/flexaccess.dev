@@ -12,7 +12,9 @@ export function QuickStart({ steps }: { steps: QuickStartStep[] }) {
           <div className="qs-body">
             <h3 className="qs-title">{step.title}</h3>
             {step.body ? <p className="qs-text">{step.body}</p> : null}
-            {step.code ? <CodeBlock code={step.code} title={step.codeTitle} /> : null}
+            {step.code ? (
+              <CodeBlock code={step.code} title={step.codeTitle} />
+            ) : null}
             {step.aside ? <p className="qs-aside">{step.aside}</p> : null}
           </div>
         </li>
