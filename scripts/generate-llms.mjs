@@ -48,6 +48,7 @@ async function page(path) {
 
 const pages = await Promise.all(routes.map(({ path }) => page(path)));
 const home = pages.find((p) => p.path === "/");
+const guides = pages.find((p) => p.path === "/guides");
 const link = (p) => `- [${p.title}](${p.url}): ${p.description}`;
 
 const sections = SECTIONS.map(({ prefix, heading }) => {
@@ -64,6 +65,7 @@ ezvpn and flextunnel are open source under the MIT license. Both authenticate cl
 ## Overview
 
 ${link(home)}
+${link(guides)}
 
 ${sections.join("\n\n")}
 

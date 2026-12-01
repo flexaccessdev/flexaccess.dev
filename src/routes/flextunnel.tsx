@@ -1,9 +1,9 @@
 import type { Route } from "./+types/flextunnel";
 import { ezvpn, flextunnel } from "../data";
-import { flextunnelGuides } from "../guides/catalog";
 import { pageMeta } from "../seo";
 import { SectionHeading } from "../components/section-heading";
 import { flextunnelFlow } from "../components/flows";
+import { GroupedGuideCards } from "../components/guide-finder";
 import {
   Band,
   ClientCards,
@@ -11,7 +11,6 @@ import {
   Demo,
   Features,
   Fit,
-  GuideCards,
   HowItWorks,
   Install,
   ProductHero,
@@ -26,20 +25,24 @@ export const meta: Route.MetaFunction = () =>
     path: "/flextunnel/",
   });
 
-const startGuides = flextunnelGuides.filter(
-  (guide) => guide.group === "Get started",
-);
-
 /**
  * flextunnel runs on whatever you're holding — a terminal, a tray app, a
- * phone — so its page leads with the recordings and then the choice of
- * client, each with its own guide.
+ * phone — so its page leads with every guide, by where you use it, then the
+ * recordings and the choice of client.
  */
 export default function FlextunnelPage() {
   const band = bands();
   return (
     <article className="product">
       <ProductHero product={flextunnel} primaryGuide="cli" />
+
+      <Band className={band()} id="guides">
+        <SectionHeading
+          title="Guides"
+          lede="Start on the command line, or go straight to your app. Every client speaks to the same servers with the same keys."
+        />
+        <GroupedGuideCards product="flextunnel" />
+      </Band>
 
       <Band className={band()}>
         <HowItWorks
@@ -54,14 +57,6 @@ export default function FlextunnelPage() {
           <Demo demo={demo} />
         </Band>
       ))}
-
-      <Band className={band()} id="guides">
-        <SectionHeading
-          title="Guides"
-          lede="Start on the command line: set up a server and a client, learn how requests find their destination, and point your apps at the proxy."
-        />
-        <GuideCards product={flextunnel} guides={startGuides} />
-      </Band>
 
       <Band className={band()} id="apps">
         <SectionHeading

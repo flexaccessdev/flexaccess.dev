@@ -644,6 +644,10 @@
 
 /* ---------- comparison ---------- */
 
+.home-guides {
+  padding: 0 0 88px;
+}
+
 .compare {
   padding: 0 0 88px;
 }
@@ -1603,6 +1607,12 @@
   border-bottom: 1px solid var(--line);
 }
 
+.guide-crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5ch;
+}
+
 .guide-crumb a {
   display: inline-flex;
   align-items: center;
@@ -1680,8 +1690,32 @@
   font-weight: 600;
 }
 
-.toc-folded {
+.toc-folded,
+.toc-folded-group {
   display: none;
+}
+
+.toc nav + nav {
+  margin-top: 28px;
+}
+
+/* This product's guides, above the contents of the one being read */
+.guide-nav-group + .guide-nav-group {
+  margin-top: 12px;
+}
+
+.guide-nav h3 {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  margin: 0 0 4px;
+}
+
+.guide-nav a[aria-current="page"] {
+  color: var(--accent-ink);
+  border-left-color: var(--accent);
+  background: var(--accent-tint);
+  font-weight: 600;
 }
 
 .guide-body {
@@ -2025,6 +2059,158 @@ ol.steps > li:not(:last-child)::after {
   color: var(--ink-soft);
 }
 
+.guide-card-surfaces {
+  margin-top: auto;
+  padding-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+/* ---------- guides: the index, and the finder on it and the home page ---------- */
+
+.finder {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.finder-row {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1.5fr;
+  gap: 16px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 0.93rem;
+}
+
+.finder-head {
+  border-top: none;
+  background: var(--surface-2);
+  padding-block: 12px;
+}
+
+.finder-head > span {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.finder-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.finder-head a:hover {
+  text-decoration: underline;
+}
+
+.finder-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.finder-label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.finder-label small {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+.finder-row ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finder-row li {
+  margin: 0;
+}
+
+.finder-row ul a {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.finder-row ul a:hover {
+  text-decoration: underline;
+}
+
+.finder-more {
+  margin-top: 18px;
+}
+
+.guides-hub-product {
+  margin-bottom: 28px;
+}
+
+.guides-hub-product a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.guides-hub-product img {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+}
+
+@media (max-width: 720px) {
+  .finder {
+    border: none;
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .finder-head {
+    display: none;
+  }
+
+  .finder-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .finder-row + .finder-row {
+    margin-top: 10px;
+  }
+
+  .finder-row [role="cell"][data-label]::before {
+    display: block;
+    margin-bottom: 4px;
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent-ink);
+  }
+}
+
 @media (max-width: 960px) {
   .guide {
     grid-template-columns: minmax(0, 1fr);
@@ -2035,9 +2221,14 @@ ol.steps > li:not(:last-child)::after {
     display: none;
   }
 
+  .toc-folded-group {
+    display: grid;
+    gap: 10px;
+    margin: 24px 0 0;
+  }
+
   .toc-folded {
     display: block;
-    margin: 24px 0 0;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
