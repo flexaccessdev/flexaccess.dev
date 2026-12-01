@@ -9,15 +9,7 @@ import {
 import type { Route } from "./+types/root";
 import indexStylesheet from "./index.css?url";
 import appStylesheet from "./app.css?url";
-import { SITE_URL } from "../site.config.mjs";
 import { GITHUB_ORG_URL, sharedRepos } from "./data";
-import { OG_IMAGE } from "./seo";
-
-const SITE_NAME = "flexaccess.dev";
-const DEFAULT_TITLE =
-  "flexaccess.dev — reach private networks through a server with no open port";
-const DEFAULT_DESCRIPTION =
-  "Open-source tunneling and VPN utilities. Clients dial the server by a stable cryptographic identity — NAT traversal and relay fallback built in — so the server needs no public IP, no inbound port, and no port forwarding.";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", type: "image/svg+xml", href: "/flexaccess.svg" },
@@ -33,34 +25,6 @@ export const links: Route.LinksFunction = () => [
   },
   { rel: "stylesheet", href: indexStylesheet },
   { rel: "stylesheet", href: appStylesheet },
-];
-
-export const meta: Route.MetaFunction = () => [
-  { title: DEFAULT_TITLE },
-  { name: "description", content: DEFAULT_DESCRIPTION },
-  {
-    name: "theme-color",
-    content: "#fbfaf8",
-    media: "(prefers-color-scheme: light)",
-  },
-  {
-    name: "theme-color",
-    content: "#15181d",
-    media: "(prefers-color-scheme: dark)",
-  },
-  { property: "og:site_name", content: SITE_NAME },
-  { property: "og:type", content: "website" },
-  { property: "og:title", content: DEFAULT_TITLE },
-  { property: "og:description", content: DEFAULT_DESCRIPTION },
-  { property: "og:url", content: `${SITE_URL}/` },
-  { property: "og:image", content: OG_IMAGE },
-  { property: "og:image:width", content: "1200" },
-  { property: "og:image:height", content: "630" },
-  { name: "twitter:card", content: "summary_large_image" },
-  { name: "twitter:title", content: DEFAULT_TITLE },
-  { name: "twitter:description", content: DEFAULT_DESCRIPTION },
-  { name: "twitter:image", content: OG_IMAGE },
-  { tagName: "link", rel: "canonical", href: `${SITE_URL}/` },
 ];
 
 function navLinkClass(currentPath: string, target: string) {

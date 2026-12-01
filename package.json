@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "react-router build && node scripts/flatten-html.mjs && node scripts/generate-sitemap.mjs",
+    "build": "react-router build && node scripts/flatten-html.mjs && node scripts/generate-sitemap.mjs && node scripts/generate-llms.mjs",
     "preview": "npx serve build/client",
     "lint": "eslint .",
     "typecheck": "react-router typegen && tsc -b",
