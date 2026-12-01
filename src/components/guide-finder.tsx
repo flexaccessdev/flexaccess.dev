@@ -20,10 +20,12 @@ export function GuideFinder() {
       <div className="finder-row finder-head" role="row">
         <span role="columnheader">Where you use it</span>
         {products.map((product) => (
-          <a key={product} href={`/${product}/`} role="columnheader">
-            <img src={`/${product}.svg`} alt="" className="finder-icon" />
-            {product}
-          </a>
+          <span key={product} role="columnheader">
+            <a href={`/${product}/`}>
+              <img src={`/${product}.svg`} alt="" className="finder-icon" />
+              {product}
+            </a>
+          </span>
         ))}
       </div>
       {surfaces.map((surface) => (
@@ -33,13 +35,15 @@ export function GuideFinder() {
             {"detail" in surface ? <small>{surface.detail}</small> : null}
           </span>
           {guidesOn(surface.id).map(({ product, guides }) => (
-            <ul key={product} role="cell" data-label={product}>
-              {guides.map((guide) => (
-                <li key={guide.slug}>
-                  <a href={guidePath(product, guide.slug)}>{guide.title}</a>
-                </li>
-              ))}
-            </ul>
+            <div key={product} role="cell" data-label={product}>
+              <ul>
+                {guides.map((guide) => (
+                  <li key={guide.slug}>
+                    <a href={guidePath(product, guide.slug)}>{guide.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       ))}

@@ -2091,19 +2091,19 @@ ol.steps > li:not(:last-child)::after {
   padding-block: 12px;
 }
 
-.finder-head > * {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+.finder-head > span {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   font-weight: 500;
-  color: var(--accent-ink);
-  text-decoration: none;
+  color: var(--ink-faint);
 }
 
-.finder-head span {
-  color: var(--ink-faint);
+.finder-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent-ink);
+  text-decoration: none;
 }
 
 .finder-head a:hover {
@@ -2201,7 +2201,9 @@ ol.steps > li:not(:last-child)::after {
     margin-top: 10px;
   }
 
-  .finder-row ul[data-label]::before {
+  .finder-row [role="cell"][data-label]::before {
+    display: block;
+    margin-bottom: 4px;
     content: attr(data-label);
     font-family: var(--font-mono);
     font-size: 0.72rem;
