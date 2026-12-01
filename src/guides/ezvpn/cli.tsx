@@ -478,9 +478,7 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
           <p>
             One custom relay is enough. Give the client the{" "}
             <strong>same relay URLs</strong> as the server and the same{" "}
-            <code>--relay-token</code> and{" "}
-            <code>--relay-quic-addr-discovery</code> settings as the server if
-            it uses them:
+            <code>--relay-token</code> if the relays require one:
           </p>
           <CodeBlock
             code={`sudo ezvpn client start -c vpn_client.toml \\
@@ -488,7 +486,11 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
           />
           <p>
             Repeat <code>--relay-url</code> for each additional relay if the
-            server is configured for failover. See{" "}
+            server is configured for failover. For relays behind a Cloudflare
+            Tunnel or another HTTP-only front, also pass{" "}
+            <code>--relay-quic-addr-discovery false</code>, or each start waits
+            out a probe timeout. The setting is the client's own and need not
+            match the server's. See{" "}
             <a href="/ezvpn/server#relays">Relays and address lookup</a>.
           </p>
         </>

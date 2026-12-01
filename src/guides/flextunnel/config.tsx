@@ -781,7 +781,7 @@ routed_cidrs   = ["10.0.0.0/8"]
                 <>
                   bool, <code>true</code>
                 </>,
-                "Whether the custom relays serve QUIC address discovery; set it the same on the clients.",
+                "Whether the custom relays serve QUIC address discovery.",
               ),
               key(
                 "routed_domains",
