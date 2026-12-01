@@ -25,13 +25,15 @@ npm run format        # rewrite files with Prettier
 npm run format:check  # report unformatted files without changing them
 ```
 
-The build runs `react-router build`, then two post-build steps:
+The build runs `react-router build`, then three post-build steps:
 
-- `scripts/flatten-html.mjs` — renames prerendered `route/index.html` files to `route.html` so GitHub Pages serves clean URLs without trailing slashes
+- `scripts/flatten-html.mjs` — renames prerendered `route/index.html` files to `route.html` so GitHub Pages serves clean URLs without trailing slashes, and deletes React Router's unused `__spa-fallback.html`
 - `scripts/generate-sitemap.mjs` — writes `sitemap.xml` from the route list in `site.config.mjs`
+- `scripts/generate-llms.mjs` — writes `llms.txt`, the site summarized for language models, from each prerendered page's title and description
 
 ## Editing content
 
+- `public/robots.txt` — lets every crawler, search engines and named AI crawlers alike, index the whole site; `src/seo.ts` gives every page its OpenGraph tags, canonical URL and schema.org JSON-LD
 - `site.config.mjs` — site URL and the list of prerendered routes (drives prerendering, the sitemap, and canonical URLs). Any new route must be added here or it won't be emitted as static HTML.
 - `src/data.ts` — all product content (taglines, features, install commands and app downloads, client apps, shared repos, comparison table)
 - `src/routes/` — page components. `ezvpn.tsx` and `flextunnel.tsx` are the product landing pages, each composing its own order from `src/components/product-sections.tsx`; every other route module is one guide

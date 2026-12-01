@@ -5,6 +5,9 @@
 // `/about` redirect to `/about/`. We prerender the former shape here to match
 // the canonical/og:url/sitemap URLs (no trailing slash).
 //
+// It also deletes React Router's `__spa-fallback.html`: GitHub Pages falls back to
+// `404.html`, so the blank page would only be found by crawlers.
+//
 // Run as part of `npm run build` (after `react-router build`).
 
 import { readdir, rename, rm } from "node:fs/promises";
@@ -35,3 +38,6 @@ async function flatten(dir, relative = "") {
 }
 
 await flatten(CLIENT_DIR);
+
+await rm(join(CLIENT_DIR, "__spa-fallback.html"));
+console.log("Removed __spa-fallback.html");
