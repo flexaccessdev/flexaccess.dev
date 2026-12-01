@@ -18,6 +18,13 @@ npm run build      # output in build/client
 npm run preview    # serve the built site locally
 ```
 
+## Formatting
+
+```sh
+npm run format        # rewrite files with Prettier
+npm run format:check  # report unformatted files without changing them
+```
+
 The build runs `react-router build`, then two post-build steps:
 
 - `scripts/flatten-html.mjs` — renames prerendered `route/index.html` files to `route.html` so GitHub Pages serves clean URLs without trailing slashes
@@ -49,12 +56,12 @@ A new guide needs its catalog entry, its content file, a route module in `src/ro
 
 Screenshots are real captures of the apps, stored as WebP in `public/images/` (never in a folder named like a route, which would stop the flattening above). Each is listed in the `STILLS` registry in `src/guides/visuals.tsx` with its pixel size and the capture's scale, so the page reserves its space and shows it at its natural size. A screenshot may show the app's version; its caption then says which version it was taken with.
 
-| Source | How they were taken |
-|---|---|
-| flextunnel iOS (`ios-*`) | The app's XCUITest run (`ci/e2e.sh` in flextunnel-ios, through `scripts/mac-ci.sh` on the Mac host), then `xcrun xcresulttool export attachments`; resized to 804 px wide |
-| ezvpn and flextunnel Android (`*-android-*`) | The emulator, with `adb exec-out screencap -p`; ezvpn's profiles come from `scripts/e2e.sh --serve`; resized to 720 px wide |
-| ezvpn Mac app, flextunnel desktop app (`ezvpn-mac-*`, `desktop-*`) | The release DMGs on the macOS VM, `screencapture -o -l <window id>`, at 1x |
-| ezvpn Windows app (`ezvpn-win-*`) | The release MSI on a Windows desktop session, window captures at 100% scale |
+| Source                                                             | How they were taken                                                                                                                                                       |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| flextunnel iOS (`ios-*`)                                           | The app's XCUITest run (`ci/e2e.sh` in flextunnel-ios, through `scripts/mac-ci.sh` on the Mac host), then `xcrun xcresulttool export attachments`; resized to 804 px wide |
+| ezvpn and flextunnel Android (`*-android-*`)                       | The emulator, with `adb exec-out screencap -p`; ezvpn's profiles come from `scripts/e2e.sh --serve`; resized to 720 px wide                                               |
+| ezvpn Mac app, flextunnel desktop app (`ezvpn-mac-*`, `desktop-*`) | The release DMGs on the macOS VM, `screencapture -o -l <window id>`, at 1x                                                                                                |
+| ezvpn Windows app (`ezvpn-win-*`)                                  | The release MSI on a Windows desktop session, window captures at 100% scale                                                                                               |
 
 Use throwaway keys, endpoint IDs and private addresses only, and check every capture for usernames, hostnames and public IPs before committing it. Convert with `magick shot.png -quality 85 -define webp:method=6 name.webp`.
 
@@ -89,3 +96,4 @@ If a recording's terminal size or length changes, update `cols`, `rows` and `pos
 
 `.github/workflows/pages.yml` builds the site on every push to `main` and publishes
 `build/client` to GitHub Pages. GitHub Pages serves `public/404.html` for unknown paths.
+`.github/workflows/format.yml` runs `npm run format:check` on every push to `main` and on pull requests.

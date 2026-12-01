@@ -1,0 +1,4 @@
+package-lock.json
+build/
+.react-router/
+tmp/
