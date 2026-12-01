@@ -5,7 +5,8 @@ import type { GuideText } from "../types";
 import { Callout, Steps, Table } from "../visuals";
 
 const REPO = "https://github.com/flexaccessdev/ezvpn";
-const IROH_DOCS = "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs";
+const IROH_DOCS =
+  "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs";
 
 const demo = {
   ...ezvpn.demos[0],
@@ -16,10 +17,12 @@ const demo = {
 const text: GuideText = {
   intro: (
     <>
-      One ezvpn server runs on one device at a site — a home LAN, an AWS VPC — and clients dial it by its
-      endpoint ID, so it needs no public IP and no open inbound port. This guide installs the CLI, gives the
-      server its identity, authorizes client keys, and starts it. With no routes, a client then reaches the
-      server host itself at its VPN address; to reach the other devices at the site, continue with{" "}
+      One ezvpn server runs on one device at a site — a home LAN, an AWS VPC —
+      and clients dial it by its endpoint ID, so it needs no public IP and no
+      open inbound port. This guide installs the CLI, gives the server its
+      identity, authorizes client keys, and starts it. With no routes, a client
+      then reaches the server host itself at its VPN address; to reach the other
+      devices at the site, continue with{" "}
       <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>.
     </>
   ),
@@ -30,32 +33,45 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            The same <code>ezvpn</code> binary is the server and the CLI client. It creates a TUN device and edits
-            routes, so it runs as root on Linux and macOS and as Administrator on Windows.
+            The same <code>ezvpn</code> binary is the server and the CLI client.
+            It creates a TUN device and edits routes, so it runs as root on
+            Linux and macOS and as Administrator on Windows.
           </p>
           <h3>Linux and macOS</h3>
-          <CodeBlock code="curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash" wrap />
+          <CodeBlock
+            code="curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash"
+            wrap
+          />
           <p>
-            The binary goes in <code>/usr/local/bin</code>. Prebuilt binaries cover Linux <code>amd64</code> and{" "}
-            <code>arm64</code> and Apple Silicon macOS; on other Macs, <a href="#from-source">build from source</a>.
+            The binary goes in <code>/usr/local/bin</code>. Prebuilt binaries
+            cover Linux <code>amd64</code> and <code>arm64</code> and Apple
+            Silicon macOS; on other Macs,{" "}
+            <a href="#from-source">build from source</a>.
           </p>
           <h3>Windows</h3>
           <p>Run this from an elevated (Administrator) PowerShell:</p>
-          <CodeBlock code="irm https://flexaccessdev.github.io/ezvpn/install.ps1 | iex" wrap />
+          <CodeBlock
+            code="irm https://flexaccessdev.github.io/ezvpn/install.ps1 | iex"
+            wrap
+          />
           <p>
-            It installs the binary in <code>%ProgramData%\ezvpn</code> and adds that directory to the machine{" "}
-            <code>PATH</code>. Windows also needs <code>wintun.dll</code> from{" "}
+            It installs the binary in <code>%ProgramData%\ezvpn</code> and adds
+            that directory to the machine <code>PATH</code>. Windows also needs{" "}
+            <code>wintun.dll</code> from{" "}
             <a href="https://www.wintun.net/">WinTun</a>:
           </p>
           <Steps>
             <li>Download and extract the WinTun zip.</li>
             <li>
-              Copy <code>wintun/bin/amd64/wintun.dll</code> next to <code>ezvpn.exe</code> (by default{" "}
-              <code>%ProgramData%\ezvpn\</code>) or into a directory on the system <code>PATH</code>.
+              Copy <code>wintun/bin/amd64/wintun.dll</code> next to{" "}
+              <code>ezvpn.exe</code> (by default{" "}
+              <code>%ProgramData%\ezvpn\</code>) or into a directory on the
+              system <code>PATH</code>.
             </li>
           </Steps>
           <p>
-            <code>Failed to create TUN device: LoadLibraryExW failed</code> means Windows cannot find the DLL.
+            <code>Failed to create TUN device: LoadLibraryExW failed</code>{" "}
+            means Windows cannot find the DLL.
           </p>
           <h3>A specific release, or a prerelease</h3>
           <CodeBlock
@@ -84,15 +100,17 @@ cargo install --path .      # or: cargo build --release`}
       body: (
         <>
           <p>
-            The server's identity is a secret key file. Its public half is the server's <strong>endpoint ID</strong>,
-            the stable address clients dial instead of an IP and port:
+            The server's identity is a secret key file. Its public half is the
+            server's <strong>endpoint ID</strong>, the stable address clients
+            dial instead of an IP and port:
           </p>
           <CodeBlock
             code={`ezvpn generate-server-key --output ./vpn-server.key
 ezvpn show-server-id --secret-file ./vpn-server.key    # print the endpoint ID`}
           />
           <p>
-            Keep the key safe: a new key means a new endpoint ID, and every client has to be given it.
+            Keep the key safe: a new key means a new endpoint ID, and every
+            client has to be given it.
           </p>
         </>
       ),
@@ -103,15 +121,19 @@ ezvpn show-server-id --secret-file ./vpn-server.key    # print the endpoint ID`}
       body: (
         <>
           <p>
-            Each client makes its own keypair, keeps the secret half, and sends you only its public entry — a line
-            like <code>ed25519-pub:… alice laptop</code>. The CLI makes it with <code>flexaccess-keys</code> (see{" "}
-            <a href="/ezvpn/cli#before-you-start">Install and make a key</a>); the{" "}
-            <a href="/ezvpn/apple">macOS and iOS</a>, <a href="/ezvpn/windows">Windows</a>, and{" "}
+            Each client makes its own keypair, keeps the secret half, and sends
+            you only its public entry — a line like{" "}
+            <code>ed25519-pub:… alice laptop</code>. The CLI makes it with{" "}
+            <code>flexaccess-keys</code> (see{" "}
+            <a href="/ezvpn/cli#before-you-start">Install and make a key</a>);
+            the <a href="/ezvpn/apple">macOS and iOS</a>,{" "}
+            <a href="/ezvpn/windows">Windows</a>, and{" "}
             <a href="/ezvpn/android">Android</a> apps generate keys themselves.
           </p>
           <p>
-            On the server, collect the entries in an <code>authorized_keys</code> file, one per line. Lines
-            starting with <code>#</code> and blank lines are ignored.
+            On the server, collect the entries in an{" "}
+            <code>authorized_keys</code> file, one per line. Lines starting with{" "}
+            <code>#</code> and blank lines are ignored.
           </p>
           <CodeBlock
             title="authorized_keys"
@@ -120,7 +142,8 @@ ed25519-pub:AAAA...  alice laptop
 ed25519-pub:BBBB...  build server`}
           />
           <p>
-            The server reads this file at startup and needs at least one key in it.{" "}
+            The server reads this file at startup and needs at least one key in
+            it.{" "}
             <strong>Restart the server after adding or removing a key.</strong>
           </p>
         </>
@@ -131,7 +154,10 @@ ed25519-pub:BBBB...  build server`}
       title: "Write the server config",
       body: (
         <>
-          <p>The smallest config sets an IPv4 address pool, the authorized keys, and the identity key:</p>
+          <p>
+            The smallest config sets an IPv4 address pool, the authorized keys,
+            and the identity key:
+          </p>
           <CodeBlock
             title="vpn_server.toml"
             code={`role = "vpnserver"
@@ -155,56 +181,73 @@ secret_file = "./vpn-server.key"`}
           <Table
             head={["Setting", "What it does"]}
             rows={[
-              [<code>role</code>, <>Always <code>"vpnserver"</code>.</>],
+              [
+                <code>role</code>,
+                <>
+                  Always <code>"vpnserver"</code>.
+                </>,
+              ],
               [
                 <code>[network] network</code>,
                 <>
-                  The IPv4 VPN prefix clients get addresses from. The server takes the first address (
-                  <code>10.0.0.1</code>) unless you set <code>server_ip</code>.
+                  The IPv4 VPN prefix clients get addresses from. The server
+                  takes the first address (<code>10.0.0.1</code>) unless you set{" "}
+                  <code>server_ip</code>.
                 </>,
               ],
               [
                 <code>[network] network6</code>,
                 <>
-                  The IPv6 VPN prefix, for dual stack or IPv6 only, for example <code>fd00::/64</code>. At least one
-                  of <code>network</code> and <code>network6</code> is required.
+                  The IPv6 VPN prefix, for dual stack or IPv6 only, for example{" "}
+                  <code>fd00::/64</code>. At least one of <code>network</code>{" "}
+                  and <code>network6</code> is required.
                 </>,
               ],
               [
                 <code>[network] ip6_strategy</code>,
                 <>
-                  <code>"sequential"</code> (default) hands out <code>fd00::2</code>, <code>fd00::3</code>, …;{" "}
-                  <code>"node-id"</code> derives each address from the peer's node ID (needs a <code>/64</code> or
-                  wider, and no <code>server_ip6</code>).
+                  <code>"sequential"</code> (default) hands out{" "}
+                  <code>fd00::2</code>, <code>fd00::3</code>, …;{" "}
+                  <code>"node-id"</code> derives each address from the peer's
+                  node ID (needs a <code>/64</code> or wider, and no{" "}
+                  <code>server_ip6</code>).
                 </>,
               ],
               [
                 <code>[auth] authorized_keys_file</code>,
                 <>The file of client public keys described above.</>,
               ],
-              [<code>[iroh] secret_file</code>, <>The server's identity key.</>],
+              [
+                <code>[iroh] secret_file</code>,
+                <>The server's identity key.</>,
+              ],
               [
                 <>
                   <code>[iroh] relay_urls</code>, <code>relay_auth_token</code>,{" "}
                   <code>relay_quic_addr_discovery</code>
                 </>,
                 <>
-                  Custom relays; see <a href="#relays">Relays and address lookup</a>.
+                  Custom relays; see{" "}
+                  <a href="#relays">Relays and address lookup</a>.
                 </>,
               ],
             ]}
           />
           <p>
-            Relative paths are resolved against the directory the server is started from, not the config file's,
-            so under a service manager use absolute paths.
+            Relative paths are resolved against the directory the server is
+            started from, not the config file's, so under a service manager use
+            absolute paths.
           </p>
           <p>
-            Pick VPN prefixes that overlap neither the networks clients need to reach nor the LANs they connect
-            from. The server caps concurrent clients at 254, and a smaller address pool can limit that further.
-            The example IPv4 <code>/24</code> has room for 253 clients after reserving the server, network, and
-            broadcast addresses.
+            Pick VPN prefixes that overlap neither the networks clients need to
+            reach nor the LANs they connect from. The server caps concurrent
+            clients at 254, and a smaller address pool can limit that further.
+            The example IPv4 <code>/24</code> has room for 253 clients after
+            reserving the server, network, and broadcast addresses.
           </p>
-          <p>An IPv6-only server leaves out <code>network</code>:</p>
+          <p>
+            An IPv6-only server leaves out <code>network</code>:
+          </p>
           <CodeBlock
             title="vpn_server.toml (IPv6 only)"
             code={`[network]
@@ -224,7 +267,8 @@ ip6_strategy = "node-id"   # or leave out for sequential`}
         <>
           <CodeBlock code="sudo ezvpn server start -c vpn_server.toml" />
           <p>
-            Or keep the config in the system config directory as <code>vpn_server.toml</code> and start with{" "}
+            Or keep the config in the system config directory as{" "}
+            <code>vpn_server.toml</code> and start with{" "}
             <code>--default-config</code>:
           </p>
           <Table
@@ -235,15 +279,19 @@ ip6_strategy = "node-id"   # or leave out for sequential`}
               ["Windows", <code>%ProgramData%\ezvpn</code>],
             ]}
           />
-          <p>On startup the server logs the command clients connect with, including its endpoint ID:</p>
+          <p>
+            On startup the server logs the command clients connect with,
+            including its endpoint ID:
+          </p>
           <CodeBlock
             code="Clients connect with: ezvpn client start --server-node-id SERVER_ENDPOINT_ID --auth-key-file <KEY FILE>"
             wrap
             noCopy
           />
           <p>
-            Give that endpoint ID to each client. From a client whose key you authorized,{" "}
-            <a href="/ezvpn/cli#connect">connect</a> and ping the server at its VPN address:
+            Give that endpoint ID to each client. From a client whose key you
+            authorized, <a href="/ezvpn/cli#connect">connect</a> and ping the
+            server at its VPN address:
           </p>
           <CodeBlock
             code={`sudo ezvpn client start \\
@@ -256,10 +304,12 @@ ping 10.0.0.1`}
           <p>The recording shows exactly this between two Linux hosts.</p>
           <TerminalDemo demo={demo} />
           <p>
-            The server runs in the foreground until <kbd>Ctrl</kbd>+<kbd>C</kbd> or <code>SIGTERM</code>; only one
-            runs per machine. To keep it running across reboots, see{" "}
-            <a href="/ezvpn/service">Run it as a service</a>. On a Windows server, also allow the VPN prefix
-            through <a href="/ezvpn/service#windows-firewall">Windows Firewall</a>.
+            The server runs in the foreground until <kbd>Ctrl</kbd>+<kbd>C</kbd>{" "}
+            or <code>SIGTERM</code>; only one runs per machine. To keep it
+            running across reboots, see{" "}
+            <a href="/ezvpn/service">Run it as a service</a>. On a Windows
+            server, also allow the VPN prefix through{" "}
+            <a href="/ezvpn/service#windows-firewall">Windows Firewall</a>.
           </p>
         </>
       ),
@@ -275,8 +325,8 @@ ezvpn server status --json
 ezvpn server list            # server instances on this host`}
           />
           <p>
-            Neither needs root or Administrator. For log levels and where output goes, see{" "}
-            <a href="/ezvpn/service#logs">Logs</a>.
+            Neither needs root or Administrator. For log levels and where output
+            goes, see <a href="/ezvpn/service#logs">Logs</a>.
           </p>
         </>
       ),
@@ -287,17 +337,22 @@ ezvpn server list            # server instances on this host`}
       body: (
         <>
           <p>
-            A client finds the server by endpoint ID, then iroh hole-punches a direct path when it can, and falls
-            back to a relay when it cannot. Traffic stays end-to-end encrypted, so a relay cannot read it. With no
-            relay settings, both ends use the public default relays and iroh's{" "}
-            <a href="https://docs.iroh.computer/concepts/address-lookup">address lookup</a>.
+            A client finds the server by endpoint ID, then iroh hole-punches a
+            direct path when it can, and falls back to a relay when it cannot.
+            Traffic stays end-to-end encrypted, so a relay cannot read it. With
+            no relay settings, both ends use the public default relays and
+            iroh's{" "}
+            <a href="https://docs.iroh.computer/concepts/address-lookup">
+              address lookup
+            </a>
+            .
           </p>
           <h3>Custom relays</h3>
           <p>
-            One custom relay is enough. Set <code>relay_urls</code> and the server uses only those relays, with public
-            address lookup off.{" "}
-            <strong>Configure every client with the same full list</strong> (<code>relay_urls</code> in its
-            config, or <code>--relay-url</code>).
+            One custom relay is enough. Set <code>relay_urls</code> and the
+            server uses only those relays, with public address lookup off.{" "}
+            <strong>Configure every client with the same full list</strong> (
+            <code>relay_urls</code> in its config, or <code>--relay-url</code>).
           </p>
           <CodeBlock
             title="vpn_server.toml"
@@ -309,21 +364,27 @@ relay_urls = ["https://relay.example.com"]
           />
           <ul>
             <li>
-              Failover requires at least two distinct relays. With a single relay, the server logs a startup warning
-              about reduced redundancy.
+              Failover requires at least two distinct relays. With a single
+              relay, the server logs a startup warning about reduced redundancy.
             </li>
             <li>
-              <code>relay_auth_token</code> is a shared bearer token for a private relay deployment; the server,
-              clients, and relays must all use the same one.
+              <code>relay_auth_token</code> is a shared bearer token for a
+              private relay deployment; the server, clients, and relays must all
+              use the same one.
             </li>
             <li>
-              Set <code>relay_quic_addr_discovery = false</code>, on the server and the clients, for relays behind
-              a Cloudflare Tunnel or another HTTP-only front.
+              Set <code>relay_quic_addr_discovery = false</code>, on the server
+              and the clients, for relays behind a Cloudflare Tunnel or another
+              HTTP-only front.
             </li>
           </ul>
           <p>
-            More in the shared docs: <a href={`${IROH_DOCS}/relays-and-address-lookup.md`}>relays and address
-            lookup</a>, and <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>.
+            More in the shared docs:{" "}
+            <a href={`${IROH_DOCS}/relays-and-address-lookup.md`}>
+              relays and address lookup
+            </a>
+            , and{" "}
+            <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>.
           </p>
         </>
       ),
@@ -334,9 +395,11 @@ relay_urls = ["https://relay.example.com"]
       body: (
         <>
           <p>
-            Clients reconnect on their own, so the server can be restarted, upgraded, or started after its clients
-            (see <a href="/ezvpn/cli#reconnects">Reconnect behavior</a>). After changing <code>network</code> or{" "}
-            <code>network6</code>, restart the clients too.
+            Clients reconnect on their own, so the server can be restarted,
+            upgraded, or started after its clients (see{" "}
+            <a href="/ezvpn/cli#reconnects">Reconnect behavior</a>). After
+            changing <code>network</code> or <code>network6</code>, restart the
+            clients too.
           </p>
         </>
       ),
@@ -347,11 +410,13 @@ relay_urls = ["https://relay.example.com"]
       body: (
         <>
           <p>
-            To reach other devices on the server's network, add <code>--route</code> for IPv4 prefixes or{" "}
-            <code>--route6</code> for IPv6 prefixes on the client. The server host needs IP forwarding, firewall
-            rules that allow forwarding, and a return path for the VPN prefix. ezvpn never touches the host's firewall
-            or NAT;{" "}
-            <a href="/ezvpn/site-gateway">Reach the whole site LAN</a> walks through it.
+            To reach other devices on the server's network, add{" "}
+            <code>--route</code> for IPv4 prefixes or <code>--route6</code> for
+            IPv6 prefixes on the client. The server host needs IP forwarding,
+            firewall rules that allow forwarding, and a return path for the VPN
+            prefix. ezvpn never touches the host's firewall or NAT;{" "}
+            <a href="/ezvpn/site-gateway">Reach the whole site LAN</a> walks
+            through it.
           </p>
         </>
       ),
@@ -362,31 +427,38 @@ relay_urls = ["https://relay.example.com"]
       body: (
         <>
           <p>
-            The server and clients must speak the same protocol version. Releases that share a protocol version can
-            connect to one another.
+            The server and clients must speak the same protocol version.
+            Releases that share a protocol version can connect to one another.
           </p>
           <p>
-            To see which protocol each end speaks, run <code>ezvpn --version</code> on the server and on any CLI
-            client. It prints the release and the protocol, as in <code>ezvpn X.Y.Z (protocol N)</code>. The Apple,
-            Android and Windows apps show the same number in their footer, after the core version:{" "}
-            <code>core X.Y.Z · protocol N</code>. Older releases may omit the protocol number. In that case,
-            check <code>VPN_PROTOCOL_VERSION</code> in <code>src/tunnel/signaling.rs</code> at the reported core
-            release tag.
+            To see which protocol each end speaks, run{" "}
+            <code>ezvpn --version</code> on the server and on any CLI client. It
+            prints the release and the protocol, as in{" "}
+            <code>ezvpn X.Y.Z (protocol N)</code>. The Apple, Android and
+            Windows apps show the same number in their footer, after the core
+            version: <code>core X.Y.Z · protocol N</code>. Older releases may
+            omit the protocol number. In that case, check{" "}
+            <code>VPN_PROTOCOL_VERSION</code> in{" "}
+            <code>src/tunnel/signaling.rs</code> at the reported core release
+            tag.
           </p>
           <p>When an upgrade changes the protocol version:</p>
           <Steps>
             <li>Upgrade the server and every client.</li>
             <li>
               Compare your configs with the current{" "}
-              <a href={`${REPO}/blob/main/vpn_server.toml.example`}>server</a> and{" "}
-              <a href={`${REPO}/blob/main/vpn_client.toml.example`}>client</a> examples, since unknown or removed
-              settings are rejected at startup.
+              <a href={`${REPO}/blob/main/vpn_server.toml.example`}>server</a>{" "}
+              and{" "}
+              <a href={`${REPO}/blob/main/vpn_client.toml.example`}>client</a>{" "}
+              examples, since unknown or removed settings are rejected at
+              startup.
             </li>
             <li>
-              Keep the server's identity key so clients can keep dialing the same endpoint ID. If a client still
-              cannot connect, check its authorized key, relay settings, and the logs on both ends. As a last resort,
-              regenerate the server's identity key. That changes the endpoint ID, so update every client profile with
-              the new one.
+              Keep the server's identity key so clients can keep dialing the
+              same endpoint ID. If a client still cannot connect, check its
+              authorized key, relay settings, and the logs on both ends. As a
+              last resort, regenerate the server's identity key. That changes
+              the endpoint ID, so update every client profile with the new one.
             </li>
           </Steps>
         </>
@@ -403,14 +475,16 @@ relay_urls = ["https://relay.example.com"]
               [
                 <code>ezvpn server start</code>,
                 <>
-                  Start the server from <code>-c, --config &lt;FILE&gt;</code>, or from{" "}
-                  <code>vpn_server.toml</code> in the system config directory with <code>--default-config</code>.
+                  Start the server from <code>-c, --config &lt;FILE&gt;</code>,
+                  or from <code>vpn_server.toml</code> in the system config
+                  directory with <code>--default-config</code>.
                 </>,
               ],
               [
                 <code>ezvpn server status</code>,
                 <>
-                  Uptime, connected clients with addresses and paths, packet counters. <code>--json</code>.
+                  Uptime, connected clients with addresses and paths, packet
+                  counters. <code>--json</code>.
                 </>,
               ],
               [
@@ -422,14 +496,16 @@ relay_urls = ["https://relay.example.com"]
               [
                 <code>ezvpn generate-server-key</code>,
                 <>
-                  <code>-o, --output &lt;PATH&gt;</code> writes a new identity key. <code>--force</code> overwrites
-                  an existing file; <code>--json</code>.
+                  <code>-o, --output &lt;PATH&gt;</code> writes a new identity
+                  key. <code>--force</code> overwrites an existing file;{" "}
+                  <code>--json</code>.
                 </>,
               ],
               [
                 <code>ezvpn show-server-id</code>,
                 <>
-                  <code>-s, --secret-file &lt;PATH&gt;</code> prints the endpoint ID of a key. <code>--json</code>.
+                  <code>-s, --secret-file &lt;PATH&gt;</code> prints the
+                  endpoint ID of a key. <code>--json</code>.
                 </>,
               ],
             ]}
@@ -448,15 +524,19 @@ relay_urls = ["https://relay.example.com"]
                 <code>EZVPN_RUNTIME_DIR</code>,
                 <>
                   Moves the runtime directory; see{" "}
-                  <a href="/ezvpn/service#runtime-directory">The runtime directory</a>.
+                  <a href="/ezvpn/service#runtime-directory">
+                    The runtime directory
+                  </a>
+                  .
                 </>,
               ],
             ]}
           />
           <h3>Testing knobs</h3>
           <p>
-            For measuring throughput, <code>server start</code> and <code>client start</code> accept two
-            command-line-only flags. Each governs only the local sender, so the two ends can differ.
+            For measuring throughput, <code>server start</code> and{" "}
+            <code>client start</code> accept two command-line-only flags. Each
+            governs only the local sender, so the two ends can differ.
           </p>
           <Table
             head={["Flag", "Effect"]}
@@ -464,18 +544,24 @@ relay_urls = ["https://relay.example.com"]
               [
                 <code>--congestion-control &lt;NAME&gt;</code>,
                 <>
-                  <code>cubic</code> (default), <code>bbr3</code>, or <code>new-reno</code>.
+                  <code>cubic</code> (default), <code>bbr3</code>, or{" "}
+                  <code>new-reno</code>.
                 </>,
               ],
               [
                 <code>--congestion-initial-window &lt;BYTES&gt;</code>,
-                <>Initial congestion window, from 2660 to 8388608. Default 12000.</>,
+                <>
+                  Initial congestion window, from 2660 to 8388608. Default
+                  12000.
+                </>,
               ],
             ]}
           />
           <p>
-            Measurements are in <a href={`${REPO}/blob/main/docs/Benchmarks.md`}>Benchmarks</a>, and the internals
-            in <a href={`${REPO}/blob/main/docs/Architecture.md`}>Architecture</a>.
+            Measurements are in{" "}
+            <a href={`${REPO}/blob/main/docs/Benchmarks.md`}>Benchmarks</a>, and
+            the internals in{" "}
+            <a href={`${REPO}/blob/main/docs/Architecture.md`}>Architecture</a>.
           </p>
         </>
       ),

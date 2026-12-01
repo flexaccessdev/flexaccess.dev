@@ -17,7 +17,9 @@ const LINE_HEIGHT_EM = 4 / 3;
  */
 export function TerminalDemo({ demo }: { demo: ProductDemo }) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<"pending" | "ready" | "failed">("pending");
+  const [status, setStatus] = useState<"pending" | "ready" | "failed">(
+    "pending",
+  );
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -76,17 +78,25 @@ export function TerminalDemo({ demo }: { demo: ProductDemo }) {
         style={
           status === "ready"
             ? undefined
-            : { aspectRatio: `${demo.cols * CELL_WIDTH_EM} / ${demo.rows * LINE_HEIGHT_EM}` }
+            : {
+                aspectRatio: `${demo.cols * CELL_WIDTH_EM} / ${demo.rows * LINE_HEIGHT_EM}`,
+              }
         }
       >
         {/* The player owns this node's children; React renders none into it. */}
-        <div ref={mountRef} className="demo-player" role="group" aria-label={demo.label} />
+        <div
+          ref={mountRef}
+          className="demo-player"
+          role="group"
+          aria-label={demo.label}
+        />
         {status === "ready" ? null : (
           <p className="demo-placeholder">
             {status === "failed" ? (
               <>
-                The player could not load. <a href={demo.src}>Download the recording</a> and play
-                it with <code>asciinema play</code>.
+                The player could not load.{" "}
+                <a href={demo.src}>Download the recording</a> and play it with{" "}
+                <code>asciinema play</code>.
               </>
             ) : (
               "Loading the recording…"

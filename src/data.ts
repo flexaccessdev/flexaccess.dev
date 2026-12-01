@@ -122,12 +122,29 @@ export const ezvpn: Product = {
     "Access control is a per-client Ed25519 keypair in the shared flexaccess-keys format: each client generates its own key, and the server keeps the public keys in an ssh-style authorized-keys file. No certificates, no PKI, no shared secret to rotate.",
   ],
   facts: [
-    { label: "Access level", value: "IP routing — whole subnets, any protocol" },
-    { label: "Privileges", value: "CLI and Windows app require root or Administrator privileges to create the network interface" },
-    { label: "Tunnel modes", value: "Split tunnel; full tunnel on CLI and Windows (experimental)" },
-    { label: "Authentication", value: "Per-client Ed25519 keys, authorized-keys style" },
+    {
+      label: "Access level",
+      value: "IP routing — whole subnets, any protocol",
+    },
+    {
+      label: "Privileges",
+      value:
+        "CLI and Windows app require root or Administrator privileges to create the network interface",
+    },
+    {
+      label: "Tunnel modes",
+      value: "Split tunnel; full tunnel on CLI and Windows (experimental)",
+    },
+    {
+      label: "Authentication",
+      value: "Per-client Ed25519 keys, authorized-keys style",
+    },
     { label: "Server exposure", value: "No public IP, no open inbound port" },
-    { label: "Topology", value: "One server per site, clients dial in — no client-to-client, no site-to-site" },
+    {
+      label: "Topology",
+      value:
+        "One server per site, clients dial in — no client-to-client, no site-to-site",
+    },
   ],
   features: [
     {
@@ -210,7 +227,8 @@ export const ezvpn: Product = {
       poster: "npt:1:30",
       title: "Watch a tunnel come up",
       lede: "Two Linux hosts, recorded as typed. The server, on the left, gets an identity key and a four-setting config. The client, on the right, dials it by endpoint ID, pings it at its VPN address through the tunnel, and disconnects. This is the simplest use: one machine reached by its VPN address, with no routes and no NAT.",
-      label: "Terminal recording: setting up an ezvpn server and connecting a client",
+      label:
+        "Terminal recording: setting up an ezvpn server and connecting a client",
       caption:
         "Real output from both hosts, nothing edited; pauses longer than two seconds are shortened on playback. The same steps are written out in the quick start below.",
     },
@@ -267,7 +285,8 @@ secret_file = "./vpn-server.key"`,
   install: {
     linux: {
       label: "Linux · CLI",
-      command: "curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash",
+      command:
+        "curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash",
     },
     apps: [
       {
@@ -286,7 +305,8 @@ secret_file = "./vpn-server.key"`,
     otherCli: [
       {
         label: "macOS",
-        command: "curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash",
+        command:
+          "curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash",
       },
       {
         label: "Windows (elevated PowerShell)",
@@ -300,7 +320,8 @@ secret_file = "./vpn-server.key"`,
     {
       platform: "CLI · client and server",
       name: "ezvpn",
-      description: "The core — command-line client and server for Linux / macOS / Windows.",
+      description:
+        "The core — command-line client and server for Linux / macOS / Windows.",
       distribution: "one-line installer, or cargo build",
       repo: `${GITHUB_ORG_URL}/ezvpn`,
       guide: "cli",
@@ -346,7 +367,10 @@ secret_file = "./vpn-server.key"`,
     {
       title: "Pre-1.0 · Match protocol versions",
       body: "The server and clients must speak the same protocol version. Check it with ezvpn --version or in the app footer. When the protocol changes, upgrade both ends together and compare your configs with the current examples. Keep the server's identity key so clients can continue using its endpoint ID; if the upgraded deployment still can't connect, regenerating it is the last resort, and every client profile then needs the new endpoint ID.",
-      link: { label: "Upgrade both ends together", href: "/ezvpn/server#upgrades" },
+      link: {
+        label: "Upgrade both ends together",
+        href: "/ezvpn/server#upgrades",
+      },
     },
   ],
 };
@@ -373,12 +397,27 @@ export const flextunnel: Product = {
     "Regular connections authenticate with per-client Ed25519 keys in the shared flexaccess-keys format. The server keeps an SSH-style authorized-keys file. For a throwaway session, --quick authenticates both ends with the endpoint IDs you exchange at the prompts.",
   ],
   facts: [
-    { label: "Access level", value: "TCP via local SOCKS5 / HTTP proxy listeners or forwarded ports" },
+    {
+      label: "Access level",
+      value: "TCP via local SOCKS5 / HTTP proxy listeners or forwarded ports",
+    },
     { label: "Privileges", value: "None — no root or admin on either end" },
-    { label: "DNS", value: "Tunneled hostnames resolve on the destination server" },
-    { label: "Authentication", value: "Per-client Ed25519 keys or endpoint IDs in --quick mode" },
-    { label: "VPN profile", value: "None — it isn't a VPN, so it sits beside one" },
-    { label: "Routing policy", value: "Client selects a destination, server enforces its own allowlist" },
+    {
+      label: "DNS",
+      value: "Tunneled hostnames resolve on the destination server",
+    },
+    {
+      label: "Authentication",
+      value: "Per-client Ed25519 keys or endpoint IDs in --quick mode",
+    },
+    {
+      label: "VPN profile",
+      value: "None — it isn't a VPN, so it sits beside one",
+    },
+    {
+      label: "Routing policy",
+      value: "Client selects a destination, server enforces its own allowlist",
+    },
   ],
   features: [
     {
@@ -456,7 +495,8 @@ export const flextunnel: Product = {
       poster: "npt:1:42",
       title: "Watch a tunnel come up",
       lede: "Two Linux hosts install flextunnel as ordinary users. On the right, the client makes an Ed25519 key pair with flexaccess-keys. On the left, the server gets an identity key, the client's public key, and a two-line config. The client names the server as a destination by its endpoint ID and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and that first request is what connects the destination.",
-      label: "Terminal recording: setting up a flextunnel server and connecting a client",
+      label:
+        "Terminal recording: setting up a flextunnel server and connecting a client",
       caption:
         "Real output from both hosts, nothing edited; pauses longer than two seconds are shortened on playback. The same steps are written out in the quick start below.",
     },
@@ -468,7 +508,8 @@ export const flextunnel: Product = {
       poster: "npt:1:11",
       title: "Or a throwaway tunnel with --quick",
       lede: "Two Linux hosts install flextunnel and run --quick as ordinary users. On the right, the client prints its endpoint ID. On the left, the server authorizes exactly that ID and prints its own. The client dials it and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and the panel shows the path went direct. Quitting the panel disconnects without saving keys or configuration.",
-      label: "Terminal recording: a flextunnel quick-mode session between a server and a client",
+      label:
+        "Terminal recording: a flextunnel quick-mode session between a server and a client",
       caption:
         "Real output from both hosts, nothing edited; pauses longer than two seconds are shortened on playback.",
     },
@@ -530,7 +571,8 @@ routed_cidrs = ["10.0.0.0/8"]`,
   install: {
     linux: {
       label: "Linux · CLI",
-      command: "curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash",
+      command:
+        "curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash",
     },
     apps: [
       {
@@ -549,11 +591,13 @@ routed_cidrs = ["10.0.0.0/8"]`,
     otherCli: [
       {
         label: "macOS",
-        command: "curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash",
+        command:
+          "curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash",
       },
       {
         label: "Windows (elevated PowerShell)",
-        command: "irm https://flexaccessdev.github.io/flextunnel/install.ps1 | iex",
+        command:
+          "irm https://flexaccessdev.github.io/flextunnel/install.ps1 | iex",
         note: "Elevation is only for the installer, which writes to Program Files. Running flextunnel needs none.",
       },
     ],
@@ -583,7 +627,8 @@ routed_cidrs = ["10.0.0.0/8"]`,
       name: "flextunnel-ios",
       description:
         "Browse private sites through the in-app browser or forward localhost ports for apps like SSH and RDP. One session can reach multiple saved destinations using their configured routes. The app keeps keys in the Keychain. Port forwarding offers an opt-in, time-limited background keep-alive. The app runs without a VPN profile.",
-      distribution: "alpha prerelease · unsigned .ipa to sign with your Apple Developer team",
+      distribution:
+        "alpha prerelease · unsigned .ipa to sign with your Apple Developer team",
       repo: `${GITHUB_ORG_URL}/flextunnel-ios`,
       guide: "ios",
     },
@@ -605,7 +650,10 @@ routed_cidrs = ["10.0.0.0/8"]`,
     {
       title: "Need UDP forwarding?",
       body: "flextunnel carries TCP only. If you need to forward UDP — WireGuard or OpenVPN over P2P, game servers, VoIP, or UDP services in Kubernetes that kubectl port-forward can't reach — use tunnel-rs: peer-to-peer TCP and UDP port forwarding for Linux, macOS, and Windows over the same encrypted QUIC transport, with the same no-open-port NAT traversal, the same flexaccess-keys Ed25519 authentication, and no root on either end.",
-      link: { label: "tunnel-rs on GitHub", href: `${GITHUB_ORG_URL}/tunnel-rs` },
+      link: {
+        label: "tunnel-rs on GitHub",
+        href: `${GITHUB_ORG_URL}/tunnel-rs`,
+      },
     },
     {
       title: "Check configs when upgrading",
@@ -636,11 +684,13 @@ export const sharedKeys = {
   install: [
     {
       label: "Linux / macOS",
-      command: "curl -sSL https://flexaccessdev.github.io/flexaccess-keys/install.sh | bash",
+      command:
+        "curl -sSL https://flexaccessdev.github.io/flexaccess-keys/install.sh | bash",
     },
     {
       label: "Windows (PowerShell)",
-      command: "irm https://flexaccessdev.github.io/flexaccess-keys/install.ps1 | iex",
+      command:
+        "irm https://flexaccessdev.github.io/flexaccess-keys/install.ps1 | iex",
     },
   ] satisfies InstallCommand[],
   example: `# on each client: generate a keypair, then print its public entry
@@ -705,17 +755,22 @@ export const comparison: CompareRow[] = [
   {
     label: "Authentication",
     ezvpn: "Per-client Ed25519 key (flexaccess-keys)",
-    flextunnel: "Per-client Ed25519 key (flexaccess-keys), or exchanged endpoint IDs in --quick mode",
+    flextunnel:
+      "Per-client Ed25519 key (flexaccess-keys), or exchanged endpoint IDs in --quick mode",
   },
   {
     label: "Desktop apps",
-    ezvpn: "macOS app as a signed .dmg, Windows app as an unsigned .msi — plus the CLI",
-    flextunnel: "macOS / Windows tray app as unsigned .dmg / .msi — plus the CLI",
+    ezvpn:
+      "macOS app as a signed .dmg, Windows app as an unsigned .msi — plus the CLI",
+    flextunnel:
+      "macOS / Windows tray app as unsigned .dmg / .msi — plus the CLI",
   },
   {
     label: "Phones",
-    ezvpn: "iOS app, built from source under your own team. Android app with split DNS and always-on VPN as an unsigned .apk.",
-    flextunnel: "iOS alpha with browser and port forwards, no VPN profile. Sign the unsigned .ipa with your Apple Developer team. Android alpha with a SOCKS5 proxy and port forwards as an unsigned .apk.",
+    ezvpn:
+      "iOS app, built from source under your own team. Android app with split DNS and always-on VPN as an unsigned .apk.",
+    flextunnel:
+      "iOS alpha with browser and port forwards, no VPN profile. Sign the unsigned .ipa with your Apple Developer team. Android alpha with a SOCKS5 proxy and port forwards as an unsigned .apk.",
   },
   {
     label: "Next to another VPN",

@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, Download, Play } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Download,
+  Play,
+} from "lucide-react";
 import type { ClientApp, Feature, Product } from "../data";
 import { GITHUB_ORG_URL, sharedKeys } from "../data";
 import { guideInfo, guidePath, type GuideInfo } from "../guides/catalog";
@@ -68,7 +74,10 @@ export function ProductHero({
               <Download aria-hidden="true" />
             </a>
             {product.demos.length > 0 ? (
-              <a href={`#${product.demos[0].id}`} className="button button-ghost">
+              <a
+                href={`#${product.demos[0].id}`}
+                className="button button-ghost"
+              >
                 Watch the demo
                 <Play aria-hidden="true" />
               </a>
@@ -104,7 +113,10 @@ export function HowItWorks({
 }) {
   return (
     <>
-      <SectionHeading title="How it works" lede="Encrypted connections by endpoint ID." />
+      <SectionHeading
+        title="How it works"
+        lede="Encrypted connections by endpoint ID."
+      />
       <FlowDiagram
         items={flow}
         footnote={footnote}
@@ -141,7 +153,10 @@ function groupFeatures(features: Feature[]) {
 export function Features({ product }: { product: Product }) {
   return (
     <>
-      <SectionHeading title="Features" lede={`What ${product.name} gives you.`} />
+      <SectionHeading
+        title="Features"
+        lede={`What ${product.name} gives you.`}
+      />
       <div className="feature-groups">
         {groupFeatures(product.features).map((group) => (
           <div key={group.name} className="feature-group">
@@ -175,9 +190,12 @@ export function QuickStartSection({
         title="Quick start"
         lede={
           <>
-            Set up a server and client: the CLI flow in brief. You'll need {product.name} on both ends and{" "}
+            Set up a server and client: the CLI flow in brief. You'll need{" "}
+            {product.name} on both ends and{" "}
             <a href="/#keys">{sharedKeys.name}</a> on each client. The{" "}
-            <a href={guidePath(product.slug, guide)}>{guideInfo(product.slug, guide).title}</a>{" "}
+            <a href={guidePath(product.slug, guide)}>
+              {guideInfo(product.slug, guide).title}
+            </a>{" "}
             guide covers every step in full.
           </>
         }
@@ -191,7 +209,10 @@ export function Install({ product }: { product: Product }) {
   return (
     <>
       <SectionHeading title="Install" lede="Get the app or the CLI." />
-      <InstallBlock commands={[product.install.linux]} downloads={product.install.apps} />
+      <InstallBlock
+        commands={[product.install.linux]}
+        downloads={product.install.apps}
+      />
       <details className="install-more">
         <summary>The CLI on macOS or Windows</summary>
         <InstallBlock commands={product.install.otherCli} />
@@ -208,7 +229,13 @@ export function Install({ product }: { product: Product }) {
 }
 
 /** A grid of guide cards, one per guide, linking to its page. */
-export function GuideCards({ product, guides }: { product: Product; guides: GuideInfo[] }) {
+export function GuideCards({
+  product,
+  guides,
+}: {
+  product: Product;
+  guides: GuideInfo[];
+}) {
   return (
     <ul className="guide-cards">
       {guides.map((guide) => (
@@ -227,7 +254,13 @@ export function GuideCards({ product, guides }: { product: Product; guides: Guid
 }
 
 /** Platform cards: what each app or the CLI is, how you get it, its guide and its repo. */
-export function ClientCards({ product, clients }: { product: Product; clients: ClientApp[] }) {
+export function ClientCards({
+  product,
+  clients,
+}: {
+  product: Product;
+  clients: ClientApp[];
+}) {
   return (
     <ul className="client-grid">
       {clients.map((client) => (
@@ -238,9 +271,14 @@ export function ClientCards({ product, clients }: { product: Product; clients: C
             <ArrowUpRight aria-hidden="true" />
           </a>
           <p>{client.description}</p>
-          {client.distribution ? <span className="client-dist">{client.distribution}</span> : null}
+          {client.distribution ? (
+            <span className="client-dist">{client.distribution}</span>
+          ) : null}
           {client.guide ? (
-            <a href={guidePath(product.slug, client.guide)} className="client-guide">
+            <a
+              href={guidePath(product.slug, client.guide)}
+              className="client-guide"
+            >
               <BookOpen aria-hidden="true" />
               {guideInfo(product.slug, client.guide).title}
             </a>

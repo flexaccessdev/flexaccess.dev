@@ -28,7 +28,9 @@ export const meta: Route.MetaFunction = () =>
     path: "/ezvpn/",
   });
 
-const serverGuides = ezvpnGuides.filter((guide) => guide.group === "Run the server");
+const serverGuides = ezvpnGuides.filter(
+  (guide) => guide.group === "Run the server",
+);
 
 /**
  * ezvpn is one gateway at a site and the clients that dial in, so its page is

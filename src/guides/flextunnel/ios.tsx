@@ -132,11 +132,13 @@ xcrun devicectl device install app \
 const text: GuideText = {
   intro: (
     <>
-      flextunnel's iOS app reaches private resources — hosts on a server's network by hostname, including names
-      that only resolve there, the server's own <code>localhost</code>, or hosts by IP — without a VPN. It has two
-      ways to use the tunnel: <strong>Browse the web</strong>, an in-app browser that sends each site through the
-      server that routes it, and <strong>Forward ports</strong>, local ports that other apps on the device, such as
-      SSH and RDP clients, connect to.
+      flextunnel's iOS app reaches private resources — hosts on a server's
+      network by hostname, including names that only resolve there, the server's
+      own <code>localhost</code>, or hosts by IP — without a VPN. It has two
+      ways to use the tunnel: <strong>Browse the web</strong>, an in-app browser
+      that sends each site through the server that routes it, and{" "}
+      <strong>Forward ports</strong>, local ports that other apps on the device,
+      such as SSH and RDP clients, connect to.
     </>
   ),
   sections: [
@@ -147,24 +149,28 @@ const text: GuideText = {
         <>
           <Callout kind="warn" title="Alpha">
             <p>
-              Every iOS release is a GitHub prerelease. The tunnel runs inside the app, so iOS suspending the app in
-              the background interrupts its connections (see <a href="#background">In the background</a>).
+              Every iOS release is a GitHub prerelease. The tunnel runs inside
+              the app, so iOS suspending the app in the background interrupts
+              its connections (see <a href="#background">In the background</a>).
             </p>
           </Callout>
           <ul>
             <li>
-              A running flextunnel server and its <strong>endpoint ID</strong>: a{" "}
-              <a href="/flextunnel/cli">CLI server</a>, or the <a href="/flextunnel/desktop#server">desktop app's</a>{" "}
-              server role.
+              A running flextunnel server and its <strong>endpoint ID</strong>:
+              a <a href="/flextunnel/cli">CLI server</a>, or the{" "}
+              <a href="/flextunnel/desktop#server">desktop app's</a> server
+              role.
             </li>
             <li>
-              The public half of this app's auth key on that server's authorized keys. You make the key in the app
-              (see <a href="#keys">Auth keys</a>).
+              The public half of this app's auth key on that server's authorized
+              keys. You make the key in the app (see{" "}
+              <a href="#keys">Auth keys</a>).
             </li>
             <li>An iPhone or iPad on iOS 26 or later.</li>
             <li>
-              To install it: a Mac with Xcode, and an Apple developer team that can sign apps for your device (see{" "}
-              <a href="#install">Install</a>).
+              To install it: a Mac with Xcode, and an Apple developer team that
+              can sign apps for your device (see <a href="#install">Install</a>
+              ).
             </li>
           </ul>
         </>
@@ -176,14 +182,18 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            Each release on the <a href={RELEASES}>releases page</a> carries <code>flextunnel-unsigned.ipa</code>{" "}
-            and <code>SHA256SUMS.txt</code>. You sign the IPA for your own Apple developer team before installing it.
-            It contains two bundles, the app <code>Flextunnel.app</code> and its widget extension{" "}
-            <code>FlextunnelWidgets.appex</code>, and each needs its own App ID and profile.
+            Each release on the <a href={RELEASES}>releases page</a> carries{" "}
+            <code>flextunnel-unsigned.ipa</code> and <code>SHA256SUMS.txt</code>
+            . You sign the IPA for your own Apple developer team before
+            installing it. It contains two bundles, the app{" "}
+            <code>Flextunnel.app</code> and its widget extension{" "}
+            <code>FlextunnelWidgets.appex</code>, and each needs its own App ID
+            and profile.
           </p>
           <Callout title="Or build it yourself">
             <p>
-              Building from source lets Xcode manage the signing and is less error-prone; see the{" "}
+              Building from source lets Xcode manage the signing and is less
+              error-prone; see the{" "}
               <a href={`${REPO}#build--run`}>repository's README</a>.
             </p>
           </Callout>
@@ -191,46 +201,65 @@ const text: GuideText = {
           <h3 id="install-requirements">Before you start</h3>
           <ul>
             <li>macOS with Xcode installed.</li>
-            <li>A valid Apple Development certificate, with its private key, in the Keychain.</li>
             <li>
-              Separate iOS development profiles for the app's and the widget's bundle IDs. Both must include the
-              signing certificate and your device.
+              A valid Apple Development certificate, with its private key, in
+              the Keychain.
             </li>
             <li>
-              Developer Mode turned on on the device, to install with <code>devicectl</code>.
+              Separate iOS development profiles for the app's and the widget's
+              bundle IDs. Both must include the signing certificate and your
+              device.
+            </li>
+            <li>
+              Developer Mode turned on on the device, to install with{" "}
+              <code>devicectl</code>.
             </li>
           </ul>
-          <p>Run every block below in the same Terminal session, so the variables carry over.</p>
+          <p>
+            Run every block below in the same Terminal session, so the variables
+            carry over.
+          </p>
 
           <h3 id="install-steps">Sign and install the IPA</h3>
           <Steps>
             <li>
               <p>
-                <strong>Download and verify.</strong> Download <code>flextunnel-unsigned.ipa</code> and{" "}
-                <code>SHA256SUMS.txt</code> from the same release, set the download folder, and check the IPA:
+                <strong>Download and verify.</strong> Download{" "}
+                <code>flextunnel-unsigned.ipa</code> and{" "}
+                <code>SHA256SUMS.txt</code> from the same release, set the
+                download folder, and check the IPA:
               </p>
               <CodeBlock title="Terminal" code={VERIFY} />
               <p>
-                Go on only if it prints <code>flextunnel-unsigned.ipa: OK</code>.
+                Go on only if it prints <code>flextunnel-unsigned.ipa: OK</code>
+                .
               </p>
             </li>
             <li>
               <p>
-                <strong>Choose bundle IDs.</strong> Register two explicit App IDs of your own, the widget's nested
-                under the app's:
+                <strong>Choose bundle IDs.</strong> Register two explicit App
+                IDs of your own, the widget's nested under the app's:
               </p>
               <CodeBlock title="Terminal" code={IDS} />
             </li>
             <li>
               <p>
-                <strong>Pick the profiles and the identity.</strong> Create a development profile for each App ID.
-                List your signing identities and copy the 40-character hash of the Apple Development one:
+                <strong>Pick the profiles and the identity.</strong> Create a
+                development profile for each App ID. List your signing
+                identities and copy the 40-character hash of the Apple
+                Development one:
               </p>
-              <CodeBlock title="Terminal" code="security find-identity -v -p codesigning" />
+              <CodeBlock
+                title="Terminal"
+                code="security find-identity -v -p codesigning"
+              />
               <CodeBlock title="Terminal" code={PROFILES} />
               <p>
                 Both profiles must list the device's hardware UDID, shown by{" "}
-                <code>xcrun devicectl device info details --device DEVICE_ID</code>.
+                <code>
+                  xcrun devicectl device info details --device DEVICE_ID
+                </code>
+                .
               </p>
             </li>
             <li>
@@ -241,25 +270,28 @@ const text: GuideText = {
             </li>
             <li>
               <p>
-                <strong>Check the profiles</strong> belong to the same team and match the bundle IDs exactly:
+                <strong>Check the profiles</strong> belong to the same team and
+                match the bundle IDs exactly:
               </p>
               <CodeBlock title="Terminal" code={CHECK_PROFILES} />
             </li>
             <li>
               <p>
-                <strong>Apply the bundle IDs</strong>, and check that the background location setting is still in
-                place:
+                <strong>Apply the bundle IDs</strong>, and check that the
+                background location setting is still in place:
               </p>
               <CodeBlock title="Terminal" code={BUNDLE_IDS} />
             </li>
             <li>
               <p>
-                <strong>Embed the profiles and sign, the widget first.</strong> Each bundle gets its own profile and
-                that profile's entitlements:
+                <strong>Embed the profiles and sign, the widget first.</strong>{" "}
+                Each bundle gets its own profile and that profile's
+                entitlements:
               </p>
               <CodeBlock title="Terminal" code={SIGN} />
               <p>
-                Don't use <code>codesign --deep</code> to sign: it can't pick the right profile for each bundle.
+                Don't use <code>codesign --deep</code> to sign: it can't pick
+                the right profile for each bundle.
               </p>
             </li>
             <li>
@@ -276,8 +308,9 @@ const text: GuideText = {
             </li>
           </Steps>
           <p>
-            If the install fails, check that both profiles match their bundle IDs, contain the signing certificate
-            and the device's UDID, belong to the same team, and haven't expired.
+            If the install fails, check that both profiles match their bundle
+            IDs, contain the signing certificate and the device's UDID, belong
+            to the same team, and haven't expired.
           </p>
         </>
       ),
@@ -288,29 +321,35 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            One auth key identifies this device to every destination. It is set under <Ui>This device</Ui> on the
-            setup screen.
+            One auth key identifies this device to every destination. It is set
+            under <Ui>This device</Ui> on the setup screen.
           </p>
           <Steps>
             <li>
-              Next to <Ui>Auth key</Ui>, tap <Ui>Manage…</Ui>. The <Ui>Auth Keys</Ui> screen opens.
+              Next to <Ui>Auth key</Ui>, tap <Ui>Manage…</Ui>. The{" "}
+              <Ui>Auth Keys</Ui> screen opens.
             </li>
             <li>
-              Tap <Ui>+</Ui>, then <Ui>Generate New Key…</Ui> and give it a name (for example{" "}
-              <code>this phone</code>); or <Ui>Enter Existing Key…</Ui> to paste an <code>ed25519-sec:…</code> secret
-              key made elsewhere.
+              Tap <Ui>+</Ui>, then <Ui>Generate New Key…</Ui> and give it a name
+              (for example <code>this phone</code>); or{" "}
+              <Ui>Enter Existing Key…</Ui> to paste an{" "}
+              <code>ed25519-sec:…</code> secret key made elsewhere.
             </li>
             <li>
-              The checked key is the one the app uses; tap another key to switch. Your first key is checked for you.
+              The checked key is the one the app uses; tap another key to
+              switch. Your first key is checked for you.
             </li>
             <li>
-              Back on the setup screen, the key's public key (<code>ed25519-pub:…</code>) is shown under{" "}
-              <Ui>Auth key</Ui>. Copy it with the copy button and put it on each server's authorized keys.
+              Back on the setup screen, the key's public key (
+              <code>ed25519-pub:…</code>) is shown under <Ui>Auth key</Ui>. Copy
+              it with the copy button and put it on each server's authorized
+              keys.
             </li>
           </Steps>
           <p>
-            Each key's <Ui>⋯</Ui> menu can export, rename or delete it. Deleting a key doesn't revoke it: take it off
-            the server's authorized keys too.
+            Each key's <Ui>⋯</Ui> menu can export, rename or delete it. Deleting
+            a key doesn't revoke it: take it off the server's authorized keys
+            too.
           </p>
         </>
       ),
@@ -321,8 +360,9 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            A destination is one server, under a name you pick. One session reaches any number of them. On the setup
-            screen, tap <Ui>Add Destination</Ui>:
+            A destination is one server, under a name you pick. One session
+            reaches any number of them. On the setup screen, tap{" "}
+            <Ui>Add Destination</Ui>:
           </p>
           <Table
             head={["Field", "What goes in it"]}
@@ -332,8 +372,9 @@ const text: GuideText = {
                   <Ui>Name</Ui> (under <Ui>Server</Ui>)
                 </>,
                 <>
-                  One word of letters, digits and hyphens, for example <code>nas</code>. <code>{LOOPBACK}</code> with
-                  a port is that port on the server itself.
+                  One word of letters, digits and hyphens, for example{" "}
+                  <code>nas</code>. <code>{LOOPBACK}</code> with a port is that
+                  port on the server itself.
                 </>,
               ],
               [
@@ -347,22 +388,25 @@ const text: GuideText = {
                   <Ui>Domains</Ui> (under <Ui>Also send through it</Ui>)
                 </>,
                 <>
-                  Optional, one rule per line: an exact name, <code>*.suffix</code> for its subdomains (for example{" "}
-                  <code>*.corp.example</code>), or <code>*</code> for every name.
+                  Optional, one rule per line: an exact name,{" "}
+                  <code>*.suffix</code> for its subdomains (for example{" "}
+                  <code>*.corp.example</code>), or <code>*</code> for every
+                  name.
                 </>,
               ],
               [
                 <Ui>IP ranges</Ui>,
                 <>
-                  Optional, one per line, such as <code>10.0.0.0/8</code>. IP ranges match IP-address targets only,
-                  never names.
+                  Optional, one per line, such as <code>10.0.0.0/8</code>. IP
+                  ranges match IP-address targets only, never names.
                 </>,
               ],
             ]}
           />
           <p>
-            Tap <Ui>Save</Ui>. Anything on no destination's list connects directly from the device. When rules
-            overlap, the most specific one wins.
+            Tap <Ui>Save</Ui>. Anything on no destination's list connects
+            directly from the device. When rules overlap, the most specific one
+            wins.
           </p>
           <Still
             name="ios-setup-destinations"
@@ -370,9 +414,11 @@ const text: GuideText = {
           />
           <h3 id="fetch-from-server">Fetch from Server</h3>
           <p>
-            To start from the server's own lists, tap <Ui>Fetch from Server</Ui> in the editor. It needs the node id
-            and a key the server already authorizes, and <strong>replaces</strong> both rule fields; review them, then
-            save. The server still enforces its own lists, so a route only chooses the server.
+            To start from the server's own lists, tap <Ui>Fetch from Server</Ui>{" "}
+            in the editor. It needs the node id and a key the server already
+            authorizes, and <strong>replaces</strong> both rule fields; review
+            them, then save. The server still enforces its own lists, so a route
+            only chooses the server.
           </p>
           <Still
             name="ios-destination-editor-fetched"
@@ -380,10 +426,12 @@ const text: GuideText = {
           />
           <h3 id="relays">Relays</h3>
           <p>
-            Under <Ui>This device</Ui>, <Ui>Relay URLs</Ui> (comma-separated) and <Ui>Relay auth token</Ui> (custom
-            relays only) are optional and apply to every destination; leave them blank for the default relays. Turn
-            off <Ui>Relays serve QUIC address discovery</Ui> for relays behind a Cloudflare Tunnel or another
-            HTTP-only front, where it can add a few seconds to each connection.
+            Under <Ui>This device</Ui>, <Ui>Relay URLs</Ui> (comma-separated)
+            and <Ui>Relay auth token</Ui> (custom relays only) are optional and
+            apply to every destination; leave them blank for the default relays.
+            Turn off <Ui>Relays serve QUIC address discovery</Ui> for relays
+            behind a Cloudflare Tunnel or another HTTP-only front, where it can
+            add a few seconds to each connection.
           </p>
           <Still
             name="ios-setup-relay-quic-addr-discovery-off"
@@ -402,13 +450,14 @@ const text: GuideText = {
               Under <Ui>Use it to</Ui>, pick <Ui>Browse the web</Ui>.
             </li>
             <li>
-              Tap <Ui>Start Browsing</Ui>. The browser opens. A destination's server is connected when something is
-              first sent to it.
+              Tap <Ui>Start Browsing</Ui>. The browser opens. A destination's
+              server is connected when something is first sent to it.
             </li>
             <li>
-              Type an address in <Ui>Search or enter address</Ui>: a routed host by its usual name, such as{" "}
-              <code>wiki.corp.example</code>, or <code>http://nas.localhost.flextunnel.internal:8080</code> for port
-              8080 on the server itself.
+              Type an address in <Ui>Search or enter address</Ui>: a routed host
+              by its usual name, such as <code>wiki.corp.example</code>, or{" "}
+              <code>http://nas.localhost.flextunnel.internal:8080</code> for
+              port 8080 on the server itself.
             </li>
           </Steps>
           <Still
@@ -416,14 +465,16 @@ const text: GuideText = {
             caption="A page on a private host, loaded through its destination in the in-app browser."
           />
           <p>
-            The site information button in the address bar shows where the page goes, such as{" "}
-            <code>Through nas</code> or <code>Direct (no destination routes it)</code>.
+            The site information button in the address bar shows where the page
+            goes, such as <code>Through nas</code> or{" "}
+            <code>Direct (no destination routes it)</code>.
           </p>
 
           <h3 id="tunnel-status">Tunnel status</h3>
           <p>
-            The tunnel status button in the toolbar opens the <Ui>Tunnel</Ui> sheet: each destination's state and
-            routes, <Ui>Restart Session</Ui>, and <Ui>Disconnect</Ui>, which returns to the setup screen.
+            The tunnel status button in the toolbar opens the <Ui>Tunnel</Ui>{" "}
+            sheet: each destination's state and routes, <Ui>Restart Session</Ui>
+            , and <Ui>Disconnect</Ui>, which returns to the setup screen.
           </p>
           <Still
             name="ios-tunnel-status-destinations"
@@ -433,32 +484,37 @@ const text: GuideText = {
           <h3 id="status-pages">Status pages</h3>
           <ul>
             <li>
-              <code>http://flextunnel.internal/</code> — the client's own page: its destinations and their state.
-              Reading it connects nothing.
+              <code>http://flextunnel.internal/</code> — the client's own page:
+              its destinations and their state. Reading it connects nothing.
             </li>
             <li>
-              <code>{SERVER_PAGE}</code> — that destination server's page: its routed set and host aliases. Opening
-              it connects the destination.
+              <code>{SERVER_PAGE}</code> — that destination server's page: its
+              routed set and host aliases. Opening it connects the destination.
             </li>
           </ul>
           <StillRow
             items={[
               {
                 name: "ios-client-status-page",
-                caption: "The client status page at flextunnel.internal: this client's listeners and its routing table.",
+                caption:
+                  "The client status page at flextunnel.internal: this client's listeners and its routing table.",
               },
               {
                 name: "ios-server-status-page",
-                caption: "A destination server's status page, opened from the Tunnel sheet.",
+                caption:
+                  "A destination server's status page, opened from the Tunnel sheet.",
               },
             ]}
           />
-          <p className="still-note">Both pages were taken with flextunnel 0.0.115, as they show.</p>
+          <p className="still-note">
+            Both pages were taken with flextunnel 0.0.115, as they show.
+          </p>
 
           <h3 id="when-a-page-fails">When a page fails</h3>
           <p>
-            The error page says how the host was routed. A page that failed because its destination wasn't reachable
-            reloads by itself once that destination connects.
+            The error page says how the host was routed. A page that failed
+            because its destination wasn't reachable reloads by itself once that
+            destination connects.
           </p>
           <Still
             name="ios-failure-outage"
@@ -466,8 +522,10 @@ const text: GuideText = {
           />
           <Callout>
             <p>
-              Only this browser uses the in-app proxy. Safari and other apps reach a server only through{" "}
-              <a href="#port-forwarding">port forwards</a>, which is why <Ui>Open in Safari</Ui> bypasses the tunnel.
+              Only this browser uses the in-app proxy. Safari and other apps
+              reach a server only through{" "}
+              <a href="#port-forwarding">port forwards</a>, which is why{" "}
+              <Ui>Open in Safari</Ui> bypasses the tunnel.
             </p>
           </Callout>
         </>
@@ -479,21 +537,25 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            The browser sends its requests through a SOCKS5 proxy inside the app, which picks the destination for
-            each one, or connects it directly. With hostname routes only, WebKit sends just the routed hosts to the
-            proxy and every other host bypasses it. With an IP range or <code>*</code> among the routes, every page
-            goes through the proxy, which still sends hosts on no route out directly.
+            The browser sends its requests through a SOCKS5 proxy inside the
+            app, which picks the destination for each one, or connects it
+            directly. With hostname routes only, WebKit sends just the routed
+            hosts to the proxy and every other host bypasses it. With an IP
+            range or <code>*</code> among the routes, every page goes through
+            the proxy, which still sends hosts on no route out directly.
           </p>
           <p>
-            Loopback IPs always bypass WebKit's proxy, so reach a server's loopback by its destination's{" "}
-            <code>{LOOPBACK}</code>, not by <code>127.0.0.1</code>. The routes are fixed for a session: disconnect to
-            change them.
+            Loopback IPs always bypass WebKit's proxy, so reach a server's
+            loopback by its destination's <code>{LOOPBACK}</code>, not by{" "}
+            <code>127.0.0.1</code>. The routes are fixed for a session:
+            disconnect to change them.
           </p>
           <h3 id="server-side-dns">Names only the server resolves</h3>
           <p>
-            A hostname that only resolves on the server's network has to be on a destination's routes in the app and
-            in that server's own routed set (<code>routed_domains</code> on a CLI server). Adding it in the app does
-            not add it on the server.
+            A hostname that only resolves on the server's network has to be on a
+            destination's routes in the app and in that server's own routed set
+            (<code>routed_domains</code> on a CLI server). Adding it in the app
+            does not add it on the server.
           </p>
         </>
       ),
@@ -504,45 +566,53 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            In this mode the app runs the tunnel without a browser. Any other app on the device — an SSH client, an
-            RDP viewer, a database app — can reach the <code>localhost</code> ports this app provides while it is
-            running.
+            In this mode the app runs the tunnel without a browser. Any other
+            app on the device — an SSH client, an RDP viewer, a database app —
+            can reach the <code>localhost</code> ports this app provides while
+            it is running.
           </p>
           <Steps>
             <li>
               Under <Ui>Use it to</Ui>, pick <Ui>Forward ports</Ui>. Decide on{" "}
-              <a href="#background">Keep alive in background</a> now: it can't be changed during a session.
+              <a href="#background">Keep alive in background</a> now: it can't
+              be changed during a session.
             </li>
             <li>
-              Tap <Ui>Start Port Forwarding</Ui>. The <Ui>Port Forwarding</Ui> screen opens; starting connects
-              nothing.
+              Tap <Ui>Start Port Forwarding</Ui>. The <Ui>Port Forwarding</Ui>{" "}
+              screen opens; starting connects nothing.
             </li>
             <li>
-              Tap <Ui>+</Ui>. Under <Ui>Local</Ui>, enter a <Ui>Local port</Ui> (for example <code>2222</code>);
-              under <Ui>Remote target</Ui>, the <Ui>Host or IP</Ui> and its <Ui>Port</Ui> (for example{" "}
-              <code>nas.localhost.flextunnel.internal</code> and <code>22</code>). Tap <Ui>Save</Ui>.
+              Tap <Ui>+</Ui>. Under <Ui>Local</Ui>, enter a <Ui>Local port</Ui>{" "}
+              (for example <code>2222</code>); under <Ui>Remote target</Ui>, the{" "}
+              <Ui>Host or IP</Ui> and its <Ui>Port</Ui> (for example{" "}
+              <code>nas.localhost.flextunnel.internal</code> and <code>22</code>
+              ). Tap <Ui>Save</Ui>.
             </li>
             <li>
-              Switch the forward on, then point the other app at <code>localhost:2222</code>.
+              Switch the forward on, then point the other app at{" "}
+              <code>localhost:2222</code>.
             </li>
           </Steps>
           <p>
-            The remote host picks the destination by the same routes as the browser, and is resolved and dialed on
-            the server. Each row says which destination carries it — <code>via nas</code> — or <code>no route</code>
-            ; a forward with no route can't be switched on.
+            The remote host picks the destination by the same routes as the
+            browser, and is resolved and dialed on the server. Each row says
+            which destination carries it — <code>via nas</code> — or{" "}
+            <code>no route</code>; a forward with no route can't be switched on.
           </p>
           <Still
             name="ios-forward-serving"
             caption="Port Forwarding: one forward listening via its destination and in use, and one marked no route because no destination routes its host."
           />
           <p>
-            Forwards are saved across launches, but every fresh session starts with them all off. Nothing is exposed
-            on the LAN.
+            Forwards are saved across launches, but every fresh session starts
+            with them all off. Nothing is exposed on the LAN.
           </p>
           <h3 id="what-forwards-suit">What forwards suit</h3>
           <p>
-            A forward is a raw TCP pipe: good for SSH, RDP, VNC and databases, poor for public websites behind a CDN,
-            which may reject the <code>127.0.0.1</code> <code>Host</code> header. Use the in-app browser for websites.
+            A forward is a raw TCP pipe: good for SSH, RDP, VNC and databases,
+            poor for public websites behind a CDN, which may reject the{" "}
+            <code>127.0.0.1</code> <code>Host</code> header. Use the in-app
+            browser for websites.
           </p>
         </>
       ),
@@ -553,29 +623,35 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            The tunnel runs inside the app, so when iOS suspends the app, its tunnel and local ports stop serving
-            other apps. Without the keep-alive, iOS gives the app about 30 seconds after you leave it; when you
-            return, the session relaunches by itself and other apps must reconnect.
+            The tunnel runs inside the app, so when iOS suspends the app, its
+            tunnel and local ports stop serving other apps. Without the
+            keep-alive, iOS gives the app about 30 seconds after you leave it;
+            when you return, the session relaunches by itself and other apps
+            must reconnect.
           </p>
           <h3 id="keep-alive">Keep alive in background</h3>
           <p>
-            In <Ui>Forward ports</Ui> mode the setup screen has <Ui>Keep alive in background</Ui>, off by default.
-            Turned on, it runs a coarse location session — nothing is stored or sent — that keeps iOS from suspending
-            the app, so forwards stay reachable while you use other apps. Browser sessions never use it.
+            In <Ui>Forward ports</Ui> mode the setup screen has{" "}
+            <Ui>Keep alive in background</Ui>, off by default. Turned on, it
+            runs a coarse location session — nothing is stored or sent — that
+            keeps iOS from suspending the app, so forwards stay reachable while
+            you use other apps. Browser sessions never use it.
           </p>
           <ul>
             <li>
-              Turning it on asks for When In Use location access. Expect the location indicator and some extra
-              battery use.
+              Turning it on asks for When In Use location access. Expect the
+              location indicator and some extra battery use.
             </li>
             <li>
-              <Ui>Time limit</Ui> (5 minutes by default) counts <em>inactivity</em>: an open forward connection,
-              moving, or the app being in front keeps it going. At the limit iOS suspends the app.
+              <Ui>Time limit</Ui> (5 minutes by default) counts{" "}
+              <em>inactivity</em>: an open forward connection, moving, or the
+              app being in front keeps it going. At the limit iOS suspends the
+              app.
             </li>
           </ul>
           <p>
-            Forwarding sessions also show a Live Activity on the Lock Screen with the tunnel's state; it gives the app
-            no background time.
+            Forwarding sessions also show a Live Activity on the Lock Screen
+            with the tunnel's state; it gives the app no background time.
           </p>
         </>
       ),
@@ -598,16 +674,21 @@ const text: GuideText = {
                 The sheet reads <code>Unreachable</code>
               </>,
               <>
-                Check the destination's server is running and its node id is current, or tap{" "}
-                <Ui>Restart Session</Ui>.
+                Check the destination's server is running and its node id is
+                current, or tap <Ui>Restart Session</Ui>.
               </>,
             ],
             [
-              <>A destination never connects, though its server runs and its node id is current</>,
               <>
-                The app and the server may speak different protocols. Compare the version line at the bottom of the
-                app's screens, such as <code>core X.Y.Z · protocol N</code>, with the server's{" "}
-                <code>flextunnel --version</code>, and upgrade the end whose protocol is older.
+                A destination never connects, though its server runs and its
+                node id is current
+              </>,
+              <>
+                The app and the server may speak different protocols. Compare
+                the version line at the bottom of the app's screens, such as{" "}
+                <code>core X.Y.Z · protocol N</code>, with the server's{" "}
+                <code>flextunnel --version</code>, and upgrade the end whose
+                protocol is older.
               </>,
             ],
             [
@@ -619,20 +700,25 @@ const text: GuideText = {
             [
               <>The other app connects, then drops at once</>,
               <>
-                The server rejected the target (it isn't in its routed set) or can't reach it. Its status page lists
-                what it routes: <UiPath parts={["Tunnel status", "Server Status Page"]} /> in a browser session.
+                The server rejected the target (it isn't in its routed set) or
+                can't reach it. Its status page lists what it routes:{" "}
+                <UiPath parts={["Tunnel status", "Server Status Page"]} /> in a
+                browser session.
               </>,
             ],
             [
               <>Forwards are dead after returning to the app</>,
               <>
-                Wait for the session to relaunch, then reconnect the other app, or turn on{" "}
-                <a href="#keep-alive">Keep alive in background</a>.
+                Wait for the session to relaunch, then reconnect the other app,
+                or turn on <a href="#keep-alive">Keep alive in background</a>.
               </>,
             ],
             [
               <>A private site loads in the in-app browser but not in Safari</>,
-              <>Safari never uses the in-app proxy. Use the in-app browser, or a port forward.</>,
+              <>
+                Safari never uses the in-app proxy. Use the in-app browser, or a
+                port forward.
+              </>,
             ],
           ]}
         />

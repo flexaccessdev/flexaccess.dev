@@ -10,7 +10,12 @@ interface CodeBlockProps {
   noCopy?: boolean;
 }
 
-export function CodeBlock({ code, wrap = false, title, noCopy = false }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  wrap = false,
+  title,
+  noCopy = false,
+}: CodeBlockProps) {
   const copy = noCopy ? null : <CopyButton text={code} />;
   return (
     <div className={`code-block${wrap ? " code-block-wrap" : ""}`}>

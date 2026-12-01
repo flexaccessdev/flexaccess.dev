@@ -58,25 +58,44 @@ const STILLS = {
 export type StillName = keyof typeof STILLS;
 
 function StillImage({ name, sizes }: { name: StillName; sizes: string }) {
-  const [width, height, scale = 2] = STILLS[name] as readonly [number, number, number?];
+  const [width, height, scale = 2] = STILLS[name] as readonly [
+    number,
+    number,
+    number?,
+  ];
   const src = `/images/${name}.webp`;
   return (
     <img
       src={src}
-      srcSet={width > 1600 ? `/images/${name}-1600.webp 1600w, ${src} ${width}w` : undefined}
+      srcSet={
+        width > 1600
+          ? `/images/${name}-1600.webp 1600w, ${src} ${width}w`
+          : undefined
+      }
       sizes={width > 1600 ? sizes : undefined}
       alt=""
       width={width}
       height={height}
       loading="lazy"
       decoding="async"
-      style={{ "--ratio": width / height, maxWidth: `min(100%, ${width / scale}px)` } as CSSProperties}
+      style={
+        {
+          "--ratio": width / height,
+          maxWidth: `min(100%, ${width / scale}px)`,
+        } as CSSProperties
+      }
     />
   );
 }
 
 /** One screenshot with a caption. */
-export function Still({ name, caption }: { name: StillName; caption: ReactNode }) {
+export function Still({
+  name,
+  caption,
+}: {
+  name: StillName;
+  caption: ReactNode;
+}) {
   return (
     <figure className="still">
       <StillImage name={name} sizes="(max-width: 960px) 100vw, 760px" />
@@ -86,12 +105,22 @@ export function Still({ name, caption }: { name: StillName; caption: ReactNode }
 }
 
 /** Two to four screenshots side by side (phone screens), each with its caption. */
-export function StillRow({ items }: { items: { name: StillName; caption: ReactNode }[] }) {
+export function StillRow({
+  items,
+}: {
+  items: { name: StillName; caption: ReactNode }[];
+}) {
   return (
-    <div className="still-row" style={{ "--count": items.length } as CSSProperties}>
+    <div
+      className="still-row"
+      style={{ "--count": items.length } as CSSProperties}
+    >
       {items.map((item) => (
         <figure className="still" key={item.name}>
-          <StillImage name={item.name} sizes="(max-width: 600px) 100vw, 360px" />
+          <StillImage
+            name={item.name}
+            sizes="(max-width: 600px) 100vw, 360px"
+          />
           <figcaption>{item.caption}</figcaption>
         </figure>
       ))}
@@ -114,7 +143,12 @@ export function UiPath({ parts }: { parts: string[] }) {
     <span className="ui-path">
       {parts.map((part, index) => (
         <span key={part}>
-          {index > 0 ? <span className="ui-path-sep" aria-hidden="true"> › </span> : null}
+          {index > 0 ? (
+            <span className="ui-path-sep" aria-hidden="true">
+              {" "}
+              ›{" "}
+            </span>
+          ) : null}
           <span className="ui-label">{part}</span>
         </span>
       ))}
@@ -146,7 +180,13 @@ export function Callout({
 }
 
 /** A table that scrolls sideways on a narrow screen. The first row is the header. */
-export function Table({ head, rows }: { head: ReactNode[]; rows: ReactNode[][] }) {
+export function Table({
+  head,
+  rows,
+}: {
+  head: ReactNode[];
+  rows: ReactNode[][];
+}) {
   return (
     <div className="table-scroll">
       <table>
@@ -162,7 +202,15 @@ export function Table({ head, rows }: { head: ReactNode[]; rows: ReactNode[][] }
         <tbody>
           {rows.map((row, rowIndex) => (
             <tr key={rowIndex}>
-              {row.map((cell, index) => (index === 0 ? <th key={index} scope="row">{cell}</th> : <td key={index}>{cell}</td>))}
+              {row.map((cell, index) =>
+                index === 0 ? (
+                  <th key={index} scope="row">
+                    {cell}
+                  </th>
+                ) : (
+                  <td key={index}>{cell}</td>
+                ),
+              )}
             </tr>
           ))}
         </tbody>

@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { guideInfo, guidePath, guidesByProduct, productPath } from "../guides/catalog";
+import {
+  guideInfo,
+  guidePath,
+  guidesByProduct,
+  productPath,
+} from "../guides/catalog";
 import type { GuideText, ProductSlug } from "../guides/types";
 
 export function GuidePage({
@@ -13,7 +18,9 @@ export function GuidePage({
   text: GuideText;
 }) {
   const info = guideInfo(product, slug);
-  const others = guidesByProduct[product].filter((guide) => guide.slug !== slug);
+  const others = guidesByProduct[product].filter(
+    (guide) => guide.slug !== slug,
+  );
 
   // The contents mark the section being read: the last whose heading has passed the top third.
   const [current, setCurrent] = useState<string>();
@@ -23,7 +30,8 @@ export function GuidePage({
       .filter((element): element is HTMLElement => element !== null);
     const onScroll = () => {
       const passed = sections.filter(
-        (section) => section.getBoundingClientRect().top < window.innerHeight / 3,
+        (section) =>
+          section.getBoundingClientRect().top < window.innerHeight / 3,
       );
       setCurrent(passed[passed.length - 1]?.id);
     };
@@ -53,7 +61,11 @@ export function GuidePage({
         <div className="container">
           <p className="kicker guide-crumb">
             <a href={productPath(product)}>
-              <img src={`/${product}.svg`} alt="" className="guide-crumb-icon" />
+              <img
+                src={`/${product}.svg`}
+                alt=""
+                className="guide-crumb-icon"
+              />
               {product}
             </a>
             <span aria-hidden="true"> / </span>

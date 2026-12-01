@@ -4,5 +4,8 @@
  */
 export function bands() {
   let count = 0;
-  return () => (count++ % 2 === 0 ? "product-section" : "product-section product-section-alt");
+  return () =>
+    count++ % 2 === 0
+      ? "product-section"
+      : "product-section product-section-alt";
 }

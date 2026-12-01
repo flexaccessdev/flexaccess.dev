@@ -13,20 +13,25 @@ export function DialDiagram() {
       aria-labelledby="dial-title"
     >
       <title id="dial-title">
-        A client behind NAT reaches a server with no open port: the relay carries
-        signalling and encrypted fallback traffic, and a hole-punched direct path
-        carries the rest.
+        A client behind NAT reaches a server with no open port: the relay
+        carries signalling and encrypted fallback traffic, and a hole-punched
+        direct path carries the rest.
       </title>
 
       {/* relay paths */}
       <path className="dial-relay-path" d="M 70 118 C 70 58, 136 46, 200 46" />
-      <path className="dial-relay-path" d="M 410 118 C 410 58, 344 46, 280 46" />
+      <path
+        className="dial-relay-path"
+        d="M 410 118 C 410 58, 344 46, 280 46"
+      />
 
       {/* relay pill */}
       <g className="dial-relay">
         <rect x="196" y="24" width="88" height="44" rx="22" />
         <Radio x="212" y="36" width="20" height="20" />
-        <text x="240" y="51">relay</text>
+        <text x="240" y="51">
+          relay
+        </text>
       </g>
       <text className="dial-caption" x="240" y="94" textAnchor="middle">
         signalling · encrypted fallback
@@ -43,12 +48,19 @@ export function DialDiagram() {
 
       {/* direct path */}
       <line className="dial-direct" x1="124" y1="169" x2="356" y2="169" />
-      <text className="dial-caption dial-accent" x="262" y="156" textAnchor="middle">
+      <text
+        className="dial-caption dial-accent"
+        x="262"
+        y="156"
+        textAnchor="middle"
+      >
         direct · hole-punched
       </text>
       <g className="dial-lock">
         <Lock x="210" y="180" width="13" height="13" />
-        <text x="228" y="191">QUIC · TLS 1.3</text>
+        <text x="228" y="191">
+          QUIC · TLS 1.3
+        </text>
       </g>
 
       {/* client node */}
@@ -86,7 +98,13 @@ export function DialDiagram() {
 /* ------------------------------------------------------------------ */
 
 export type FlowItem =
-  | { kind: "node"; icon: LucideIcon; title: string; sub?: string; accent?: boolean }
+  | {
+      kind: "node";
+      icon: LucideIcon;
+      title: string;
+      sub?: string;
+      accent?: boolean;
+    }
   | { kind: "link"; label?: string; sub?: string; style?: "tunnel" | "plain" };
 
 export function FlowDiagram({
@@ -116,14 +134,20 @@ export function FlowDiagram({
               key={index}
               className={`flow-link${item.style === "tunnel" ? " flow-link-tunnel" : ""}`}
             >
-              {item.label ? <span className="flow-link-label">{item.label}</span> : null}
+              {item.label ? (
+                <span className="flow-link-label">{item.label}</span>
+              ) : null}
               <span className="flow-line" />
-              {item.sub ? <span className="flow-link-sub">{item.sub}</span> : null}
+              {item.sub ? (
+                <span className="flow-link-sub">{item.sub}</span>
+              ) : null}
             </div>
           ),
         )}
       </div>
-      {footnote ? <figcaption className="flow-footnote">{footnote}</figcaption> : null}
+      {footnote ? (
+        <figcaption className="flow-footnote">{footnote}</figcaption>
+      ) : null}
     </figure>
   );
 }

@@ -19,11 +19,13 @@ adb install flextunnel-android.apk`;
 const text: GuideText = {
   intro: (
     <>
-      flextunnel's Android app reaches your servers' private ports and networks from the phone, without a VPN.
-      Other apps use it through a <strong>SOCKS5 proxy</strong> on a fixed loopback port (
-      <code>127.0.0.1:1080</code> by default) and through <strong>port forwards</strong>: local ports that each lead
-      to one host and port. Both run in one session, with an ongoing notification, and keep serving while the app is in the
-      background.
+      flextunnel's Android app reaches your servers' private ports and networks
+      from the phone, without a VPN. Other apps use it through a{" "}
+      <strong>SOCKS5 proxy</strong> on a fixed loopback port (
+      <code>127.0.0.1:1080</code> by default) and through{" "}
+      <strong>port forwards</strong>: local ports that each lead to one host and
+      port. Both run in one session, with an ongoing notification, and keep
+      serving while the app is in the background.
     </>
   ),
   sections: [
@@ -34,19 +36,20 @@ const text: GuideText = {
         <>
           <Callout kind="warn" title="Alpha">
             <p>
-              The app still needs more testing: so far it has run on the emulator. After an update you may have to
-              set it up again.
+              The app still needs more testing: so far it has run on the
+              emulator. After an update you may have to set it up again.
             </p>
           </Callout>
           <ul>
             <li>
-              A running flextunnel server and its <strong>endpoint ID</strong> (node id): a{" "}
-              <a href="/flextunnel/cli">CLI server</a>, or the <a href="/flextunnel/desktop#server">desktop app's</a>{" "}
-              server role.
+              A running flextunnel server and its <strong>endpoint ID</strong>{" "}
+              (node id): a <a href="/flextunnel/cli">CLI server</a>, or the{" "}
+              <a href="/flextunnel/desktop#server">desktop app's</a> server
+              role.
             </li>
             <li>
-              The public half of this app's auth key on that server's authorized keys (see{" "}
-              <a href="#setup">Set it up</a>).
+              The public half of this app's auth key on that server's authorized
+              keys (see <a href="#setup">Set it up</a>).
             </li>
             <li>A phone on Android 14 or later, arm64-v8a or x86_64.</li>
           </ul>
@@ -60,19 +63,22 @@ const text: GuideText = {
         <>
           <p>
             Releases on the <a href={`${REPO}/releases`}>releases page</a> carry{" "}
-            <code>flextunnel-android-&lt;version&gt;-unsigned.apk</code>. It is <strong>unsigned</strong>, and
-            Android does not install an unsigned APK, so sign it with a key of your own first, for example with the
+            <code>flextunnel-android-&lt;version&gt;-unsigned.apk</code>. It is{" "}
+            <strong>unsigned</strong>, and Android does not install an unsigned
+            APK, so sign it with a key of your own first, for example with the
             Android SDK's <code>apksigner</code>:
           </p>
           <CodeBlock title="Terminal" code={SIGN} />
           <p>
-            Keep the keystore and its password: Android only accepts an update signed with the same key. To build a
-            signed APK from source instead, see the <a href={REPO}>repository's README</a>.
+            Keep the keystore and its password: Android only accepts an update
+            signed with the same key. To build a signed APK from source instead,
+            see the <a href={REPO}>repository's README</a>.
           </p>
           <p>
-            The app asks to post notifications and, on Android 17 and later, for local network access. Both
-            permissions are optional. Local network access enables discovery and direct connections on the LAN.
-            The app can still reach servers through relays without it.
+            The app asks to post notifications and, on Android 17 and later, for
+            local network access. Both permissions are optional. Local network
+            access enables discovery and direct connections on the LAN. The app
+            can still reach servers through relays without it.
           </p>
         </>
       ),
@@ -82,50 +88,67 @@ const text: GuideText = {
       title: "Set it up",
       body: (
         <>
-        <Steps>
-          <li>
-            <p>
-              <strong>Auth key.</strong> Open <Ui>Settings</Ui> (the gear), and next to <Ui>Auth key</Ui> tap{" "}
-              <Ui>Manage</Ui>. Tap <Ui>+</Ui>, then <Ui>Generate new key…</Ui>, or <Ui>Enter existing key…</Ui> to
-              paste an <code>ed25519-sec:…</code> key. Go back and choose the key under <Ui>Auth key</Ui>,
-              then save.
-            </p>
-            <p>
-              Copy its public key (<code>ed25519-pub:…</code>) with <Ui>Copy public key</Ui> in the key's menu, and
-              put it in each server's authorized keys.
-            </p>
-          </li>
-          <li>
-            <strong>Destinations.</strong> Tap <Ui>+</Ui> next to <Ui>Destinations</Ui>. Enter a <Ui>Name</Ui> (one
-            DNS label, for example <code>nas</code>) and the <Ui>Server node id</Ui> the server prints (
-            <code>SERVER_ENDPOINT_ID</code>). <code>nas.localhost.flextunnel.internal:&lt;port&gt;</code> then reaches
-            that port on the server itself. Under <Ui>Routes (optional)</Ui>, domains (<code>name</code>,{" "}
-            <code>*.suffix</code> or <code>*</code>, such as <code>*.corp.example</code>) and IP ranges (such as{" "}
-            <code>10.0.0.0/8</code>) send more hosts through this server; the server must route them too.{" "}
-            <Ui>Fetch from server</Ui> fills the routes with the server's own lists. Save.
-          </li>
-          <li>
-            <strong>Port forwards</strong> (optional). Tap <Ui>+</Ui> next to <Ui>Port forwards</Ui>. For example
-            local port <code>2222</code> → remote host <code>nas.localhost.flextunnel.internal</code>, remote port{" "}
-            <code>22</code>; then any SSH app connects to <code>127.0.0.1</code> port <code>2222</code>. Its host
-            must be a server's loopback name or on a destination's routes.
-          </li>
-          <li>
-            <strong>Start.</strong> Tap <Ui>Start</Ui>. A destination connects when something is first sent to it.{" "}
-            <Ui>Stop</Ui> ends the session.
-          </li>
-        </Steps>
-        <StillRow
-          items={[
-            {
-              name: "flextunnel-android-home",
-              caption:
-                "The home screen with a destination and a port forward, before Start. Taken with the app 0.0.3 on core 0.0.115, as its footer shows.",
-            },
-            { name: "flextunnel-android-destination", caption: "Adding a destination with its routes." },
-            { name: "flextunnel-android-settings", caption: "Settings: the auth key, the SOCKS5 port and relays." },
-          ]}
-        />
+          <Steps>
+            <li>
+              <p>
+                <strong>Auth key.</strong> Open <Ui>Settings</Ui> (the gear),
+                and next to <Ui>Auth key</Ui> tap <Ui>Manage</Ui>. Tap{" "}
+                <Ui>+</Ui>, then <Ui>Generate new key…</Ui>, or{" "}
+                <Ui>Enter existing key…</Ui> to paste an{" "}
+                <code>ed25519-sec:…</code> key. Go back and choose the key under{" "}
+                <Ui>Auth key</Ui>, then save.
+              </p>
+              <p>
+                Copy its public key (<code>ed25519-pub:…</code>) with{" "}
+                <Ui>Copy public key</Ui> in the key's menu, and put it in each
+                server's authorized keys.
+              </p>
+            </li>
+            <li>
+              <strong>Destinations.</strong> Tap <Ui>+</Ui> next to{" "}
+              <Ui>Destinations</Ui>. Enter a <Ui>Name</Ui> (one DNS label, for
+              example <code>nas</code>) and the <Ui>Server node id</Ui> the
+              server prints (<code>SERVER_ENDPOINT_ID</code>).{" "}
+              <code>nas.localhost.flextunnel.internal:&lt;port&gt;</code> then
+              reaches that port on the server itself. Under{" "}
+              <Ui>Routes (optional)</Ui>, domains (<code>name</code>,{" "}
+              <code>*.suffix</code> or <code>*</code>, such as{" "}
+              <code>*.corp.example</code>) and IP ranges (such as{" "}
+              <code>10.0.0.0/8</code>) send more hosts through this server; the
+              server must route them too. <Ui>Fetch from server</Ui> fills the
+              routes with the server's own lists. Save.
+            </li>
+            <li>
+              <strong>Port forwards</strong> (optional). Tap <Ui>+</Ui> next to{" "}
+              <Ui>Port forwards</Ui>. For example local port <code>2222</code> →
+              remote host <code>nas.localhost.flextunnel.internal</code>, remote
+              port <code>22</code>; then any SSH app connects to{" "}
+              <code>127.0.0.1</code> port <code>2222</code>. Its host must be a
+              server's loopback name or on a destination's routes.
+            </li>
+            <li>
+              <strong>Start.</strong> Tap <Ui>Start</Ui>. A destination connects
+              when something is first sent to it. <Ui>Stop</Ui> ends the
+              session.
+            </li>
+          </Steps>
+          <StillRow
+            items={[
+              {
+                name: "flextunnel-android-home",
+                caption:
+                  "The home screen with a destination and a port forward, before Start. Taken with the app 0.0.3 on core 0.0.115, as its footer shows.",
+              },
+              {
+                name: "flextunnel-android-destination",
+                caption: "Adding a destination with its routes.",
+              },
+              {
+                name: "flextunnel-android-settings",
+                caption: "Settings: the auth key, the SOCKS5 port and relays.",
+              },
+            ]}
+          />
         </>
       ),
     },
@@ -135,27 +158,46 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            While the session is on, the SOCKS5 proxy listens at <code>127.0.0.1:&lt;port&gt;</code> (
-            <code>1080</code> unless changed in <Ui>Settings</Ui>), with no password.
+            While the session is on, the SOCKS5 proxy listens at{" "}
+            <code>127.0.0.1:&lt;port&gt;</code> (<code>1080</code> unless
+            changed in <Ui>Settings</Ui>), with no password.
           </p>
           <p>
-            <strong>The one rule: resolve names through the proxy.</strong> Set the client to SOCKS5 and have it send
-            hostnames to the proxy — "remote DNS", "proxy DNS" or <code>socks5h</code>. Names like{" "}
-            <code>{LOOPBACK}</code> only exist on the far side; looked up on the phone they fail with "address not
-            found". Sending everything through the proxy is fine: a host no destination routes connects directly.
+            <strong>The one rule: resolve names through the proxy.</strong> Set
+            the client to SOCKS5 and have it send hostnames to the proxy —
+            "remote DNS", "proxy DNS" or <code>socks5h</code>. Names like{" "}
+            <code>{LOOPBACK}</code> only exist on the far side; looked up on the
+            phone they fail with "address not found". Sending everything through
+            the proxy is fine: a host no destination routes connects directly.
           </p>
 
           <h3 id="firefox-foxyproxy">Firefox and FoxyProxy</h3>
-          <p>Firefox for Android has no proxy setting of its own, but it runs the FoxyProxy Standard add-on.</p>
+          <p>
+            Firefox for Android has no proxy setting of its own, but it runs the
+            FoxyProxy Standard add-on.
+          </p>
           <Steps>
             <li>
               In Firefox, open{" "}
-              <a href="https://addons.mozilla.org/android/addon/foxyproxy-standard/">FoxyProxy Standard</a> on
-              addons.mozilla.org, then <UiPath parts={["Add to Firefox", "Add"]} />.
+              <a href="https://addons.mozilla.org/android/addon/foxyproxy-standard/">
+                FoxyProxy Standard
+              </a>{" "}
+              on addons.mozilla.org, then{" "}
+              <UiPath parts={["Add to Firefox", "Add"]} />.
             </li>
             <li>
               <p>
-                <UiPath parts={["Menu (⋮)", "Extensions", "FoxyProxy", "⚙ (Settings)", "Proxies", "Add"]} />:
+                <UiPath
+                  parts={[
+                    "Menu (⋮)",
+                    "Extensions",
+                    "FoxyProxy",
+                    "⚙ (Settings)",
+                    "Proxies",
+                    "Add",
+                  ]}
+                />
+                :
               </p>
               <ul>
                 <li>
@@ -168,7 +210,8 @@ const text: GuideText = {
                   <Ui>Hostname</Ui>: <code>127.0.0.1</code>
                 </li>
                 <li>
-                  <Ui>Port</Ui>: the app's SOCKS5 port, <code>1080</code> by default
+                  <Ui>Port</Ui>: the app's SOCKS5 port, <code>1080</code> by
+                  default
                 </li>
                 <li>
                   <Ui>Proxy DNS</Ui>: on (the default) — the remote DNS above
@@ -178,38 +221,49 @@ const text: GuideText = {
                 </li>
               </ul>
               <p>
-                Then <Ui>Save</Ui>. The form is wider than the screen: scroll it sideways to reach Hostname and Port.
+                Then <Ui>Save</Ui>. The form is wider than the screen: scroll it
+                sideways to reach Hostname and Port.
               </p>
             </li>
             <li>
-              <UiPath parts={["Menu (⋮)", "Extensions", "FoxyProxy"]} /> (the row, not the ⚙) opens the popup. Pick{" "}
-              <Ui>flextunnel</Ui> to send all traffic through the proxy, or <Ui>Disable</Ui> to turn it off.
+              <UiPath parts={["Menu (⋮)", "Extensions", "FoxyProxy"]} /> (the
+              row, not the ⚙) opens the popup. Pick <Ui>flextunnel</Ui> to send
+              all traffic through the proxy, or <Ui>Disable</Ui> to turn it off.
             </li>
             <li>
-              Open <code>http://{LOOPBACK}:&lt;port&gt;/</code> for a service on a server's own loopback, or a routed
-              host by its usual name.
+              Open <code>http://{LOOPBACK}:&lt;port&gt;/</code> for a service on
+              a server's own loopback, or a routed host by its usual name.
             </li>
           </Steps>
           <p>
-            If a routed name shows "Address Not Found" right after Firefox starts, reload. If routed names keep failing
-            while public sites work, turn off Firefox's DNS over HTTPS.
+            If a routed name shows "Address Not Found" right after Firefox
+            starts, reload. If routed names keep failing while public sites
+            work, turn off Firefox's DNS over HTTPS.
           </p>
 
           <h3 id="chrome">Chrome</h3>
           <p>
-            Chrome for Android has no proxy setting and no extensions, and Android's own Wi-Fi proxy setting takes an
-            HTTP proxy or a PAC URL, not SOCKS5. Use Firefox for internal sites, or a port forward for a single host.
+            Chrome for Android has no proxy setting and no extensions, and
+            Android's own Wi-Fi proxy setting takes an HTTP proxy or a PAC URL,
+            not SOCKS5. Use Firefox for internal sites, or a port forward for a
+            single host.
           </p>
 
           <h3 id="other-apps">Other apps</h3>
           <ul>
             <li>
-              <strong>Apps with a SOCKS5 setting</strong> (SSH clients, some download managers, Termux tools):{" "}
-              <code>127.0.0.1</code>, the port, no authentication, remote DNS on if offered. In Termux:{" "}
-              <code>curl -x socks5h://127.0.0.1:1080 http://nas.localhost.flextunnel.internal:8080/</code>.
+              <strong>Apps with a SOCKS5 setting</strong> (SSH clients, some
+              download managers, Termux tools): <code>127.0.0.1</code>, the
+              port, no authentication, remote DNS on if offered. In Termux:{" "}
+              <code>
+                curl -x socks5h://127.0.0.1:1080
+                http://nas.localhost.flextunnel.internal:8080/
+              </code>
+              .
             </li>
             <li>
-              <strong>Apps without a proxy setting</strong> use a port forward, as in <a href="#setup">Set it up</a>.
+              <strong>Apps without a proxy setting</strong> use a port forward,
+              as in <a href="#setup">Set it up</a>.
             </li>
           </ul>
         </>
@@ -222,15 +276,19 @@ const text: GuideText = {
         <>
           <ul>
             <li>
-              <Ui>SOCKS5 proxy</Ui>: on or off, and the <Ui>Port on 127.0.0.1</Ui>.
+              <Ui>SOCKS5 proxy</Ui>: on or off, and the{" "}
+              <Ui>Port on 127.0.0.1</Ui>.
             </li>
             <li>
-              <Ui>Relays</Ui>: custom relay URLs, one per line (empty for the defaults), and a relay auth token. Turn{" "}
-              <Ui>QUIC address discovery</Ui> off for relays behind a Cloudflare Tunnel or another HTTP-only front.
+              <Ui>Relays</Ui>: custom relay URLs, one per line (empty for the
+              defaults), and a relay auth token. Turn{" "}
+              <Ui>QUIC address discovery</Ui> off for relays behind a Cloudflare
+              Tunnel or another HTTP-only front.
             </li>
             <li>
-              <Ui>Background</Ui>: if your phone stops the app in the background, turn battery optimization off for
-              Flextunnel with <Ui>Battery optimization settings</Ui>.
+              <Ui>Background</Ui>: if your phone stops the app in the
+              background, turn battery optimization off for Flextunnel with{" "}
+              <Ui>Battery optimization settings</Ui>.
             </li>
           </ul>
           <p>Saving settings, or a destination, restarts a running session.</p>
@@ -243,22 +301,25 @@ const text: GuideText = {
       body: (
         <ul>
           <li>
-            Any app on the phone can use the proxy and the forwards while the session is on, since they have no
-            password. Stop the session when you don't need it.
+            Any app on the phone can use the proxy and the forwards while the
+            session is on, since they have no password. Stop the session when
+            you don't need it.
           </li>
           <li>
-            If another app holds the SOCKS5 port, the session won't start: pick another port in <Ui>Settings</Ui> and
-            update the browser.
+            If another app holds the SOCKS5 port, the session won't start: pick
+            another port in <Ui>Settings</Ui> and update the browser.
           </li>
           <li>
-            A destination showing <code>Refused</code> means its server doesn't authorize the auth key: add the key's
-            public half there.
+            A destination showing <code>Refused</code> means its server doesn't
+            authorize the auth key: add the key's public half there.
           </li>
           <li>
-            A destination that never connects, though its server runs and its node id is current, may speak another
-            protocol. Compare the version line at the bottom of the home screen, such as{" "}
-            <code>core X.Y.Z · protocol N</code>, with the server's <code>flextunnel --version</code>, and
-            upgrade the end whose protocol is older.
+            A destination that never connects, though its server runs and its
+            node id is current, may speak another protocol. Compare the version
+            line at the bottom of the home screen, such as{" "}
+            <code>core X.Y.Z · protocol N</code>, with the server's{" "}
+            <code>flextunnel --version</code>, and upgrade the end whose
+            protocol is older.
           </li>
         </ul>
       ),
