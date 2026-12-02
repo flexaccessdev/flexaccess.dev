@@ -33,7 +33,7 @@ The build runs `react-router build`, then three post-build steps:
 
 ## Editing content
 
-- `public/robots.txt` — lets every crawler, search engines and named AI crawlers alike, index the whole site; `src/seo.ts` gives every page its OpenGraph tags, canonical URL and schema.org JSON-LD
+- `public/robots.txt` — lets every crawler, search engines and named AI crawlers alike, index the whole site, and declares Content Signals allowing search, AI input and AI training; `src/seo.ts` gives every page its OpenGraph tags, canonical URL and schema.org JSON-LD
 - `site.config.mjs` — site URL and the list of prerendered routes (drives prerendering, the sitemap, and canonical URLs). Any new route must be added here or it won't be emitted as static HTML.
 - `src/data.ts` — all product content (taglines, features, install commands and app downloads, client apps, shared repos, comparison table)
 - `src/routes/` — page components. `ezvpn.tsx` and `flextunnel.tsx` are the product landing pages, each composing its own order from `src/components/product-sections.tsx`; every other route module is one guide
