@@ -1,8 +1,11 @@
 # Search engines, AI assistants and the crawlers that train or ground them are all
 # welcome to the whole site. The AI agents are named so their own group allows it too.
+# Content-Signal declares that the content may be used for search, as AI input and for
+# AI training (https://contentsignals.org/); each group carries it, as groups don't inherit.
 # https://flexaccess.dev/llms.txt summarizes the site for language models.
 
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 User-agent: GPTBot
@@ -21,6 +24,7 @@ User-agent: DuckAssistBot
 User-agent: MistralAI-User
 User-agent: CCBot
 User-agent: Bytespider
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://flexaccess.dev/sitemap.xml
