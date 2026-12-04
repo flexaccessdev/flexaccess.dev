@@ -37,10 +37,16 @@ const text: GuideText = {
             <li>
               <strong>The server's endpoint ID.</strong> The server prints it
               when it starts (or see{" "}
-              <a href="https://github.com/flexaccessdev/ezvpn-apple#server-node-id">
-                Server node id
+              <a href="https://github.com/flexaccessdev/ezvpn-apple#server-node-id-and-key-fingerprint">
+                Server node id and key fingerprint
               </a>
               ). The app calls it the <Ui>Server node id</Ui>.
+            </li>
+            <li>
+              <strong>The server's key fingerprint.</strong> The server logs the
+              fingerprint of its authentication key (<code>SHA384:…</code>) when
+              it starts. The app calls it the <Ui>Server key fingerprint</Ui>{" "}
+              and connects only to a server that proves the key behind it.
             </li>
             <li>
               <strong>
@@ -52,7 +58,7 @@ const text: GuideText = {
           </ul>
           <CodeBlock
             title="authorized_keys"
-            code={`ed25519-pub:AAAA...  this mac`}
+            code={`mldsa87-pub:AAAA...  this mac`}
             noCopy
           />
           <p>
@@ -132,7 +138,7 @@ const text: GuideText = {
             </li>
             <li>
               Open the key's <Ui>…</Ui> menu and choose <Ui>Copy Public Key</Ui>
-              . Add that <code>ed25519-pub:…</code> line to the server's{" "}
+              . Add that <code>mldsa87-pub:…</code> line to the server's{" "}
               <code>authorized_keys</code> file and restart the server.
             </li>
           </Steps>
@@ -144,7 +150,7 @@ const text: GuideText = {
             To reuse a key from another device or from{" "}
             <code>flexaccess-keys generate-auth-key</code>, choose{" "}
             <Ui>Enter Existing Key…</Ui> and paste its{" "}
-            <code>ed25519-sec:…</code> secret. The key menu also has{" "}
+            <code>mldsa87-sec:…</code> secret. The key menu also has{" "}
             <Ui>Copy Secret Key…</Ui>, <Ui>Rename…</Ui> and <Ui>Delete…</Ui>.
           </p>
         </>
@@ -158,13 +164,14 @@ const text: GuideText = {
           <p>
             Click <Ui>+</Ui> (<Ui>Add profile</Ui>) on the profile list. Fill in
             a <Ui>Name</Ui> (for example "work"), the <Ui>Server node id</Ui>,
-            and the <Ui>Auth key</Ui> to connect with. Optionally add{" "}
-            <Ui>IPv4 routes</Ui> and <Ui>IPv6 routes</Ui>: comma-separated CIDRs
-            to send through the tunnel, such as <code>10.0.0.0/8</code> or{" "}
-            <code>fd00::/8</code>. The server's gateway is always routed. The
-            relay fields are only for <a href="#custom-relays">custom relays</a>
-            , and the DNS fields are for{" "}
-            <a href="#split-dns">split DNS on iOS</a>.
+            the <Ui>Server key fingerprint</Ui>, and the <Ui>Auth key</Ui> to
+            connect with. The editor shows that key's public key with a{" "}
+            <Ui>Copy</Ui> button. Optionally add <Ui>IPv4 routes</Ui> and{" "}
+            <Ui>IPv6 routes</Ui>: comma-separated CIDRs to send through the
+            tunnel, such as <code>10.0.0.0/8</code> or <code>fd00::/8</code>.
+            The server's gateway is always routed. The relay fields are only for{" "}
+            <a href="#custom-relays">custom relays</a>, and the DNS fields are
+            for <a href="#split-dns">split DNS on iOS</a>.
           </p>
           <StillRow
             items={[
@@ -356,6 +363,14 @@ const text: GuideText = {
                   Check the <Ui>Server node id</Ui>, that the server is running,
                   and that this key's public line is in its{" "}
                   <code>authorized_keys</code>.
+                </>,
+              ],
+              [
+                "connect failed: Authentication failed: server key not proven: …",
+                <>
+                  The server did not prove the key the profile's{" "}
+                  <Ui>Server key fingerprint</Ui> names. Edit the profile and
+                  check it against the fingerprint the server logs at startup.
                 </>,
               ],
               [
