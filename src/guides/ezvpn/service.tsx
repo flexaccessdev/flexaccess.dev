@@ -162,7 +162,7 @@ WantedBy=multi-user.target`}
             code={`sudo systemctl daemon-reload
 sudo systemctl enable --now ezvpn-server
 sudo journalctl -u ezvpn-server -f
-ezvpn server status    # includes the endpoint ID clients connect to`}
+ezvpn server status    # the endpoint ID clients dial; the key fingerprint they pin is in the startup log`}
           />
         </>
       ),
@@ -289,7 +289,7 @@ sudo launchctl print     system/com.ezvpn.server     # inspect
 sudo launchctl kickstart -k system/com.ezvpn.server  # restart
 sudo launchctl bootout   system/com.ezvpn.server     # stop and unload
 
-ezvpn server status   # includes the endpoint ID clients connect to
+ezvpn server status   # the endpoint ID clients dial; the key fingerprint they pin is in the startup log
 ezvpn server list`}
           />
           <p>
