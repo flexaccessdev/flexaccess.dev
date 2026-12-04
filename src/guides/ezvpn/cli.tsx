@@ -10,8 +10,9 @@ const text: GuideText = {
       The <code>ezvpn</code> CLI is the client on Linux, macOS, and Windows.
       This guide connects it to a server, chooses what goes through the tunnel,
       keeps it connected, and resolves the site's private names. You need the
-      server's endpoint ID and a key the server has authorized; setting up the
-      other end is in <a href="/ezvpn/server">Set up a server</a>.
+      server's endpoint ID and key fingerprint, and a key the server has
+      authorized; setting up the other end is in{" "}
+      <a href="/ezvpn/server">Set up a server</a>.
     </>
   ),
   sections: [
@@ -37,12 +38,12 @@ const text: GuideText = {
               <CodeBlock
                 code={`flexaccess-keys generate-auth-key "alice laptop" -o client.key
 flexaccess-keys show-auth-key --private-key-file client.key
-#   → ed25519-pub:… alice laptop`}
+#   → mldsa87-pub:… alice laptop`}
               />
             </li>
             <li>
               <p>
-                Send the <code>ed25519-pub:…</code> line to the server operator,
+                Send the <code>mldsa87-pub:…</code> line to the server operator,
                 who adds it to the server's <code>authorized_keys</code> and
                 restarts the server. Keep <code>client.key</code> to yourself;
                 it never leaves this machine.
@@ -50,8 +51,14 @@ flexaccess-keys show-auth-key --private-key-file client.key
             </li>
             <li>
               <p>
-                Get the server's endpoint ID from the operator. It is printed
-                when the server starts, and by <code>ezvpn server status</code>.
+                Get two values from the operator: the server's{" "}
+                <strong>endpoint ID</strong>, which says where to dial, and the{" "}
+                <strong>fingerprint</strong> of its authentication key (
+                <code>SHA384:…</code>), which says who must answer. The server
+                logs both when it starts. Get the fingerprint from the operator
+                rather than from the connection: the client sends neither its
+                public key and proof nor any traffic until the server has proven
+                the key it names.
               </p>
             </li>
           </Steps>
@@ -66,6 +73,7 @@ flexaccess-keys show-auth-key --private-key-file client.key
           <CodeBlock
             code={`sudo ezvpn client start \\
   --server-node-id SERVER_ENDPOINT_ID \\
+  --server-fingerprint SERVER_KEY_FINGERPRINT \\
   --auth-key-file ./client.key`}
           />
           <p>
@@ -74,7 +82,7 @@ flexaccess-keys show-auth-key --private-key-file client.key
           </p>
           <CodeBlock
             title="PowerShell (Administrator)"
-            code={`ezvpn client start --server-node-id SERVER_ENDPOINT_ID --auth-key-file .\\client.key`}
+            code={`ezvpn client start --server-node-id SERVER_ENDPOINT_ID --server-fingerprint SERVER_KEY_FINGERPRINT --auth-key-file .\\client.key`}
           />
           <p>
             The client connects, gets its VPN address from the server, and stays
@@ -111,6 +119,7 @@ flexaccess-keys show-auth-key --private-key-file client.key
 # max_reconnect_attempts = 5
 
 [auth]
+server_fingerprint = "SERVER_KEY_FINGERPRINT"
 auth_key_file = "/etc/ezvpn/client.key"
 
 [network]
@@ -129,11 +138,11 @@ sudo ezvpn client start --default-config     # vpn_client.toml in the system con
           <p>
             The system config directory is <code>/etc/ezvpn</code> on Linux,{" "}
             <code>/usr/local/etc/ezvpn</code> on macOS, and{" "}
-            <code>%ProgramData%\ezvpn</code> on Windows. <code>role</code> and{" "}
-            <code>server_node_id</code> are required, and unknown keys are an
-            error. Command-line options take precedence, and a repeatable one
-            replaces the file's list: one <code>--route</code> drops the file's{" "}
-            <code>routes</code>.
+            <code>%ProgramData%\ezvpn</code> on Windows. <code>role</code>,{" "}
+            <code>server_node_id</code> and <code>server_fingerprint</code> are
+            required, and unknown keys are an error. Command-line options take
+            precedence, and a repeatable one replaces the file's list: one{" "}
+            <code>--route</code> drops the file's <code>routes</code>.
           </p>
         </>
       ),
@@ -169,6 +178,7 @@ sudo ezvpn client start --default-config     # vpn_client.toml in the system con
           <CodeBlock
             code={`sudo ezvpn client start \\
   --server-node-id SERVER_ENDPOINT_ID \\
+  --server-fingerprint SERVER_KEY_FINGERPRINT \\
   --auth-key-file ./client.key \\
   --route 192.168.1.0/24 \\
   --route 172.16.0.0/12`}
@@ -200,6 +210,7 @@ routes6 = ["64:ff9b::/96"]`}
           <CodeBlock
             code={`sudo ezvpn client start \\
   --server-node-id SERVER_ENDPOINT_ID \\
+  --server-fingerprint SERVER_KEY_FINGERPRINT \\
   --auth-key-file ./client.key \\
   --route 0.0.0.0/0 \\
   --route6 ::/0`}
@@ -300,7 +311,8 @@ exclude_direct_paths = ["100.64.0.0/10", "fd7a:115c:a1e0::/48"]  # Tailscale`}
             <strong>the first one included</strong> — or a lost connection is
             retried with backoff from 1 second up to one attempt a minute, so
             the client waits out a server that is down or not up yet. A
-            permanent error — a rejected key, a bad config, a{" "}
+            permanent error — a rejected key, a server that does not prove the
+            pinned fingerprint, a bad config, a{" "}
             <a href="#overlap">route that overlaps your network</a> — is not
             retried. While it is down, <code>ezvpn client status</code> shows
             the last error and the next attempt.
@@ -526,6 +538,16 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
                 "The server's endpoint ID. Required.",
               ],
               [
+                <code>--server-fingerprint &lt;FINGERPRINT&gt;</code>,
+                <code>[auth] server_fingerprint</code>,
+                <>
+                  The fingerprint of the server's authentication key (
+                  <code>SHA384:…</code>), which the server logs at startup. The
+                  server must prove that key before the client sends its own
+                  key, its proof or any traffic. Required.
+                </>,
+              ],
+              [
                 <code>--auth-key-file &lt;PATH&gt;</code>,
                 <code>[auth] auth_key_file</code>,
                 <>
@@ -537,7 +559,7 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
                 <code>--auth-key &lt;SECRET&gt;</code>,
                 "—",
                 <>
-                  Inline secret (<code>ed25519-sec:…</code>), instead of a file;
+                  Inline secret (<code>mldsa87-sec:…</code>), instead of a file;
                   visible in the process list.
                 </>,
               ],

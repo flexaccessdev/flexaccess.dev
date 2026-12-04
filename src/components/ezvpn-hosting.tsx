@@ -5,7 +5,7 @@ import { SectionHeading } from "./section-heading";
 /** ezvpn-only: how little the server needs, and the AWS Client VPN comparison. */
 
 const easyToHost = [
-  "One binary, one config file, and one server key",
+  "One binary, one config file, and two server key files",
   "No public IP and no inbound port: clients dial the server's endpoint ID",
   "No certificates or PKI: each client's public key is one line in an authorized-keys file",
   "No client address plan: the server hands out client addresses itself",
@@ -21,7 +21,8 @@ const awsRows = [
   {
     label: "Client sign-in",
     aws: "Mutual TLS certificates, Active Directory, or SAML",
-    ezvpn: "A per-client Ed25519 key",
+    ezvpn:
+      "A per-client post-quantum (ML-DSA-87) key, and a server key every client pins",
   },
   {
     label: "Reaching the VPC",

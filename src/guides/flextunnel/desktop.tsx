@@ -1,6 +1,16 @@
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Steps, Still, Table, Ui, UiPath } from "../visuals";
+import { Steps, Table, Ui, UiPath } from "../visuals";
+import {
+  ClientMock,
+  DestinationEditorMock,
+  DestinationMock,
+  ForwardEditorMock,
+  KeysMock,
+  ServerIntroMock,
+  ServerMock,
+  TrayMock,
+} from "./desktop-mockups";
 
 const LOOPBACK = "<name>.localhost.flextunnel.internal";
 const SERVER_PAGE = "http://flextunnel.internal/servers/<name>/";
@@ -26,9 +36,11 @@ const text: GuideText = {
           <p>To use the app as a client:</p>
           <ul>
             <li>
-              A running flextunnel server, and its <strong>endpoint ID</strong>.
-              The server can be a <a href="/flextunnel/cli">CLI server</a> or
-              another computer running this app in its server role (see{" "}
+              A running flextunnel server, its <strong>endpoint ID</strong>, and
+              the <strong>fingerprint</strong> of its authentication key (
+              <code>SHA384:…</code>), which its operator gives you. The server
+              can be a <a href="/flextunnel/cli">CLI server</a> or another
+              computer running this app in its server role (see{" "}
               <a href="#server">The server</a>).
             </li>
             <li>
@@ -118,10 +130,7 @@ const text: GuideText = {
             computer. <Ui>Proxy & forwards</Ui> holds the client's switch,
             proxies and port forwards.
           </p>
-          <Still
-            name="desktop-client"
-            caption="The client running with two connected destinations, the SOCKS5 proxy and a port forward. Screenshots on this page were taken on macOS with flextunnel 0.0.115, as the sidebar shows."
-          />
+          <ClientMock caption="The client running with two connected destinations, the SOCKS5 proxy and a port forward. The pictures on this page are drawings of the macOS app; on Windows it looks the same in its own window." />
         </>
       ),
     },
@@ -134,10 +143,7 @@ const text: GuideText = {
             An auth key is how a server knows this computer. Any number of
             destinations can use the same key.
           </p>
-          <Still
-            name="desktop-keys"
-            caption="The Keys pane: one key, its public half, and the destinations that use it."
-          />
+          <KeysMock caption="The Keys pane: one key, its public half, and the destinations that use it." />
           <Steps>
             <li>
               Select <Ui>Keys</Ui> in the sidebar and click <Ui>+ Add key</Ui>.
@@ -145,14 +151,14 @@ const text: GuideText = {
             <li>
               Give it a <Ui>Name</Ui> (for example <code>work laptop</code>),
               click <Ui>Generate</Ui> (or paste an existing{" "}
-              <code>ed25519-sec:…</code> key into <Ui>Secret key</Ui>), and
+              <code>mldsa87-sec:…</code> key into <Ui>Secret key</Ui>), and
               click <Ui>Save</Ui>.
             </li>
             <li>
-              Copy the key's <Ui>Public key</Ui> (<code>ed25519-pub:…</code>) to
-              each server that should accept it: into a CLI server's
-              authorized-keys file, or under <Ui>Authorized clients</Ui> on a
-              desktop server.
+              Copy the key's <Ui>Public key</Ui> (<code>mldsa87-pub:…</code>,
+              about 3.5 KB of text, so use the copy button) to each server that
+              should accept it: into a CLI server's authorized-keys file, or
+              under <Ui>Authorized clients</Ui> on a desktop server.
             </li>
           </Steps>
           <p>
@@ -186,7 +192,17 @@ const text: GuideText = {
               [
                 <Ui>Server node id</Ui>,
                 <>
-                  The server's endpoint ID (<code>SERVER_ENDPOINT_ID</code>).
+                  The server's endpoint ID (<code>SERVER_ENDPOINT_ID</code>):
+                  where to dial.
+                </>,
+              ],
+              [
+                <Ui>Server key</Ui>,
+                <>
+                  The fingerprint of the server's authentication key (
+                  <code>SHA384:…</code>), as its operator gave it. The server
+                  must prove that key before this app sends it its own key, its
+                  proof or any traffic. Required.
                 </>,
               ],
               [
@@ -223,10 +239,7 @@ const text: GuideText = {
             Click <Ui>Save</Ui>. The server must authorize the key's public
             half.
           </p>
-          <Still
-            name="desktop-destination-editor"
-            caption="Adding the destination nas: its server node id, the domains and CIDRs to send through it, and the auth key."
-          />
+          <DestinationEditorMock caption="Adding the destination nas: its server node id and server key fingerprint, the domains and CIDRs to send through it, and the auth key." />
 
           <p>
             Select a destination in the sidebar to see its state, its routes,
@@ -234,19 +247,16 @@ const text: GuideText = {
             server doesn't fully route is marked <code>server: partial</code> or{" "}
             <code>server: none</code>.
           </p>
-          <Still
-            name="desktop-destination"
-            caption="A connected destination: its settings, the server's own loopback name, its routes, and its server's status page."
-          />
+          <DestinationMock caption="A connected destination: its settings with the pinned server key, the server's own loopback name, its routes, and its server's status page." />
 
           <h3 id="fetch-from-server">Fetch from server</h3>
           <p>
             A route only helps if the server allows it too. To start from what
             the server allows, click <Ui>Fetch from server</Ui> under the two
-            route fields. It needs the <Ui>Server node id</Ui> and an auth key
-            the server already authorizes, and its answer{" "}
-            <strong>replaces</strong> what both fields held. Review it, then
-            save.
+            route fields. It needs the <Ui>Server node id</Ui>, the{" "}
+            <Ui>Server key</Ui>, and an auth key the server already authorizes,
+            and its answer <strong>replaces</strong> what both fields held.
+            Review it, then save.
           </p>
 
           <h3 id="overlaps">When destinations overlap</h3>
@@ -323,10 +333,7 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             on one of its routes. Each forward's row shows which destination
             carries it (<code>via nas</code>), or <code>no route</code>.
           </p>
-          <Still
-            name="desktop-forward-editor"
-            caption="Adding a port forward: local port 5432 to db.home.example:5432, reached through whichever destination routes it."
-          />
+          <ForwardEditorMock caption="Adding a port forward: local port 5432 to db.home.example:5432, reached through whichever destination routes it." />
         </>
       ),
     },
@@ -371,10 +378,7 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             computer, and the network it is on, from anywhere. Nothing needs
             opening on your router.
           </p>
-          <Still
-            name="desktop-server-intro"
-            caption="Set up server… opens this page first: what a server needs, in three steps."
-          />
+          <ServerIntroMock caption="Set up server… opens this page first: what a server needs, in three steps." />
           <h3 id="server-setup">Set it up</h3>
           <Steps>
             <li>
@@ -385,26 +389,28 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               Under <Ui>Identity</Ui>, choose <Ui>New identity</Ui>, or{" "}
               <Ui>Import existing key</Ui> to move a server here with its
               endpoint ID (then stop the old one). Click <Ui>Create server</Ui>.
+              A new server also gets an authentication key, shown by its
+              fingerprint under <Ui>KEY FINGERPRINT</Ui>; a server moved here
+              imports its old one there with <Ui>Replace key…</Ui>, so its
+              clients keep the fingerprint too.
             </li>
             <li>
               Under <Ui>AUTHORIZED CLIENTS</Ui>, click{" "}
               <Ui>+ Authorize client</Ui>. Paste the client's public key (
-              <code>ed25519-pub:…</code>), or pick{" "}
+              <code>mldsa87-pub:…</code>), or pick{" "}
               <Ui>or use one of my keys…</Ui>. Give it a <Ui>Name</Ui> (for
               example <code>alice laptop</code>) and click <Ui>Authorize</Ui>.
               For CLI clients' keys, see <a href="/#keys">flexaccess-keys</a>.
             </li>
             <li>
-              Copy the <Ui>ENDPOINT ID</Ui> at the top of the server pane, or{" "}
-              <Ui>Copy Endpoint ID</Ui> in the tray, and enter it on each client
-              as the server node id.
+              Copy the <Ui>ENDPOINT ID</Ui> and the <Ui>KEY FINGERPRINT</Ui> at
+              the top of the server pane, or <Ui>Copy Endpoint ID</Ui> and{" "}
+              <Ui>Copy Key Fingerprint</Ui> in the tray, and enter them on each
+              client as the server node id and the server key.
             </li>
           </Steps>
           <p>The server starts with its first authorized client.</p>
-          <Still
-            name="desktop-server"
-            caption="This computer's server, running with one authorized client: its endpoint ID, the authorized clients, and the tunnel set."
-          />
+          <ServerMock caption="This computer's server, running with one authorized client: its endpoint ID and key fingerprint, the authorized clients, and the tunnel set." />
 
           <h3 id="server-reach">What clients reach</h3>
           <p>
@@ -437,7 +443,10 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             when next used. <Ui>Remove…</Ui> takes a client off;{" "}
             <Ui>Delete server…</Ui> removes the server and its identity for
             good. <Ui>Export key…</Ui> under the endpoint ID copies the identity
-            key, to move the server to another computer.
+            key, and the one under the key fingerprint the authentication key,
+            to move the server to another computer. <Ui>Replace key…</Ui> makes
+            or imports another authentication key; its clients then need the new
+            fingerprint, and refuse this server until they have it.
           </p>
         </>
       ),
@@ -450,13 +459,10 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
           <p>
             The menu bar or tray icon's menu opens the window, shows the
             client's and the server's status with their enable and disable
-            items, and has <Ui>Copy Endpoint ID</Ui> and{" "}
-            <Ui>Quit flextunnel</Ui>.
+            items, and has <Ui>Copy Endpoint ID</Ui>,{" "}
+            <Ui>Copy Key Fingerprint</Ui> and <Ui>Quit flextunnel</Ui>.
           </p>
-          <Still
-            name="desktop-tray"
-            caption="The menu bar menu with the client and the server both running."
-          />
+          <TrayMock caption="The menu bar menu with the client and the server both running." />
         </>
       ),
     },
@@ -502,8 +508,10 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
                 A destination shows <code>refused</code>
               </>,
               <>
-                The server doesn't authorize its key. Add the key's public half
-                on the server.
+                Read the destination's last error. Either the server doesn't
+                authorize its key — add the key's public half on the server — or
+                the server didn't prove the key its <Ui>Server key</Ui> names:
+                check that fingerprint against the one the server shows.
               </>,
             ],
             [

@@ -1,63 +1,24 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /* ------------------------------------------------------------------ */
-/* Screenshots: WebP files in public/images/, captured from the real   */
-/* apps (see README.md, "Guide screenshots"). Each is listed here with */
-/* its pixel size so the page reserves its space; an image wider than  */
-/* 1600 px also has a `<name>-1600.webp` copy for narrow screens.      */
+/* Screenshots: only for the operating system's own UI a reader must   */
+/* recognise, such as a permission dialog. The apps' own screens are   */
+/* mockups (mockups.tsx). Each is a WebP file in public/images/, listed */
+/* here with its pixel size and capture scale so the page reserves its */
+/* space.                                                               */
 /* ------------------------------------------------------------------ */
 
 const STILLS = {
-  // flextunnel iOS: frames from the app's XCUITest run (BrowserE2ETests), at 2x.
-  "ios-setup-destinations": [804, 1748, 2.6],
-  "ios-destination-editor-fetched": [804, 1748, 2.6],
-  "ios-forward-serving": [804, 1748, 2.6],
-  "ios-page": [804, 1748, 2.6],
-  "ios-tunnel-status-destinations": [804, 1748, 2.6],
-  "ios-setup-relay-quic-addr-discovery-off": [804, 1748, 2.6],
-  "ios-client-status-page": [804, 1748, 2.6],
-  "ios-server-status-page": [804, 1748, 2.6],
-  "ios-failure-outage": [804, 1748, 2.6],
-  // ezvpn Windows app: window captures at 100% scale.
-  "ezvpn-win-welcome": [946, 673, 1],
-  "ezvpn-win-keys": [946, 673, 1],
-  "ezvpn-win-profile-editor": [946, 673, 1],
-  "ezvpn-win-profile-editor-advanced": [946, 673, 1],
-  "ezvpn-win-detail": [946, 673, 1],
-  "ezvpn-win-connection-path": [946, 673, 1],
-  "ezvpn-win-tray": [226, 152, 1],
-  // macOS captures at 1x: the ezvpn Mac app and the flextunnel desktop app.
-  "desktop-client": [860, 672, 1],
-  "desktop-destination-editor": [860, 672, 1],
-  "desktop-destination": [860, 672, 1],
-  "desktop-forward-editor": [860, 672, 1],
-  "desktop-server": [860, 672, 1],
-  "desktop-keys": [860, 672, 1],
-  "desktop-tray": [320, 306, 1],
-  "desktop-server-intro": [860, 672, 1],
-  "ezvpn-mac-vpn-prompt": [496, 700, 1],
-  "ezvpn-mac-detail-connected": [480, 600, 1],
-  "ezvpn-mac-connection-path": [480, 600, 1],
-  "ezvpn-mac-menubar-connected": [350, 168, 1],
-  "ezvpn-mac-extension": [520, 640, 1],
-  "ezvpn-mac-keys": [480, 600, 1],
-  "ezvpn-mac-profile-editor": [480, 685, 1],
-  "ezvpn-mac-profile-editor-routes": [480, 685, 1],
-  // Android: emulator captures (Pixel 9 profile), at 2x.
-  "ezvpn-android-list": [720, 1616, 2.4],
-  "ezvpn-android-profile-editor": [720, 1616, 2.4],
-  "ezvpn-android-profile-editor-routes": [720, 1616, 2.4],
-  "ezvpn-android-detail": [720, 1616, 2.4],
-  "flextunnel-android-home": [720, 1616, 2.4],
-  "flextunnel-android-destination": [720, 1616, 2.4],
-  "flextunnel-android-settings": [720, 1616, 2.4],
+  // macOS system dialogs, captured at 1x and cropped to the dialog.
+  "ezvpn-mac-vpn-prompt": [300, 290, 1],
+  "ezvpn-mac-extension": [300, 350, 1],
 } as const satisfies Record<string, readonly [number, number, number?]>;
 // Entries are `name: [width, height]` or `name: [width, height, scale]`; scale is the
 // capture's device-pixel ratio (default 2) and caps the image at its natural size.
 
 export type StillName = keyof typeof STILLS;
 
-function StillImage({ name, sizes }: { name: StillName; sizes: string }) {
+function StillImage({ name }: { name: StillName }) {
   const [width, height, scale = 2] = STILLS[name] as readonly [
     number,
     number,
@@ -67,12 +28,6 @@ function StillImage({ name, sizes }: { name: StillName; sizes: string }) {
   return (
     <img
       src={src}
-      srcSet={
-        width > 1600
-          ? `/images/${name}-1600.webp 1600w, ${src} ${width}w`
-          : undefined
-      }
-      sizes={width > 1600 ? sizes : undefined}
       alt=""
       width={width}
       height={height}
@@ -98,33 +53,9 @@ export function Still({
 }) {
   return (
     <figure className="still">
-      <StillImage name={name} sizes="(max-width: 960px) 100vw, 760px" />
+      <StillImage name={name} />
       <figcaption>{caption}</figcaption>
     </figure>
-  );
-}
-
-/** Two to four screenshots side by side (phone screens), each with its caption. */
-export function StillRow({
-  items,
-}: {
-  items: { name: StillName; caption: ReactNode }[];
-}) {
-  return (
-    <div
-      className="still-row"
-      style={{ "--count": items.length } as CSSProperties}
-    >
-      {items.map((item) => (
-        <figure className="still" key={item.name}>
-          <StillImage
-            name={item.name}
-            sizes="(max-width: 600px) 100vw, 360px"
-          />
-          <figcaption>{item.caption}</figcaption>
-        </figure>
-      ))}
-    </div>
   );
 }
 

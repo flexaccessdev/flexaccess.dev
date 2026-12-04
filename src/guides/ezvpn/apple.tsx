@@ -1,6 +1,12 @@
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Steps, Still, StillRow, Table, Ui, UiPath } from "../visuals";
+import { Steps, Still, Table, Ui, UiPath } from "../visuals";
+import {
+  KeysMock,
+  MenuBarMock,
+  ProfileEditorMocks,
+  StatusMocks,
+} from "./apple-mockups";
 
 const RELEASES = "https://github.com/flexaccessdev/ezvpn-apple/releases/latest";
 const BUILDING =
@@ -98,7 +104,7 @@ const text: GuideText = {
           </Steps>
           <Still
             name="ezvpn-mac-extension"
-            caption="First launch on macOS: the request to use a network extension, over the in-app banner. Screenshots on this page were taken with the Mac app 0.0.22 on core 0.0.76, as its footer shows."
+            caption="First launch on macOS: macOS asks to allow the network extension. This is a screenshot of macOS itself; the app's own screens on this page are drawings of the Mac app."
           />
           <p>To update, install a newer release the same way.</p>
         </>
@@ -142,10 +148,7 @@ const text: GuideText = {
               <code>authorized_keys</code> file and restart the server.
             </li>
           </Steps>
-          <Still
-            name="ezvpn-mac-keys"
-            caption="Auth Keys with one key and its public key line."
-          />
+          <KeysMock caption="Auth Keys with one key and its public key line." />
           <p>
             To reuse a key from another device or from{" "}
             <code>flexaccess-keys generate-auth-key</code>, choose{" "}
@@ -173,17 +176,10 @@ const text: GuideText = {
             <a href="#custom-relays">custom relays</a>, and the DNS fields are
             for <a href="#split-dns">split DNS on iOS</a>.
           </p>
-          <StillRow
-            items={[
-              {
-                name: "ezvpn-mac-profile-editor",
-                caption:
-                  "New Profile: name, server node id, auth key and its public key.",
-              },
-              {
-                name: "ezvpn-mac-profile-editor-routes",
-                caption: "Further down: custom relays and the IPv4 routes.",
-              },
+          <ProfileEditorMocks
+            captions={[
+              "New Profile: name, server node id, server key fingerprint, auth key and its public key.",
+              "Further down: custom relays and the IPv4 routes.",
             ]}
           />
           <p>
@@ -231,10 +227,7 @@ const text: GuideText = {
             Closing the main window keeps the menu bar and any connected tunnel
             running; <Ui>Open ezvpn</Ui> brings the window back.
           </p>
-          <Still
-            name="ezvpn-mac-menubar-connected"
-            caption="The menu bar menu while home is connected."
-          />
+          <MenuBarMock caption="The menu bar menu while home is connected." />
         </>
       ),
     },
@@ -252,18 +245,10 @@ const text: GuideText = {
             reached directly or through a relay, and the health of any custom
             relays.
           </p>
-          <StillRow
-            items={[
-              {
-                name: "ezvpn-mac-detail-connected",
-                caption:
-                  "A connected profile: status, assigned address and routes.",
-              },
-              {
-                name: "ezvpn-mac-connection-path",
-                caption:
-                  "Connection path…: the relay and the direct path in use.",
-              },
+          <StatusMocks
+            captions={[
+              "A connected profile: status, assigned address and routes.",
+              "Connection path…: the relay and the direct path in use.",
             ]}
           />
         </>

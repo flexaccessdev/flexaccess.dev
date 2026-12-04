@@ -2,6 +2,7 @@ import { CodeBlock } from "../../components/code-block";
 import { TerminalDemo } from "../../components/terminal-demo";
 import { ezvpn } from "../../data";
 import type { GuideText } from "../types";
+import { ConnectionSecurity, RelayTlsNote } from "../security";
 import { Callout, Steps, Table } from "../visuals";
 
 const REPO = "https://github.com/flexaccessdev/ezvpn";
@@ -11,7 +12,7 @@ const IROH_DOCS =
 const demo = {
   ...ezvpn.demos[0],
   caption:
-    "Real output from both hosts, nothing edited; pauses longer than two seconds are shortened on playback. The server's config is the four-setting one above.",
+    "Real output from both hosts, nothing edited; pauses longer than two seconds are shortened on playback. The server's config is the five-setting one above.",
 };
 
 const text: GuideText = {
@@ -20,9 +21,9 @@ const text: GuideText = {
       One ezvpn server runs on one device at a site — a home LAN, an AWS VPC —
       and clients dial it by its endpoint ID, so it needs no public IP and no
       open inbound port. This guide installs the CLI, gives the server its
-      identity, authorizes client keys, and starts it. With no routes, a client
-      then reaches the server host itself at its VPN address; to reach the other
-      devices at the site, continue with{" "}
+      identity and its authentication key, authorizes client keys, and starts
+      it. With no routes, a client then reaches the server host itself at its
+      VPN address; to reach the other devices at the site, continue with{" "}
       <a href="/ezvpn/site-gateway">Reach the whole site LAN</a>.
     </>
   ),
@@ -96,21 +97,37 @@ cargo install --path .      # or: cargo build --release`}
     },
     {
       id: "server-key",
-      title: "Give the server its identity",
+      title: "Give the server its keys",
       body: (
         <>
+          <p>The server has two secret key files, with different jobs.</p>
           <p>
-            The server's identity is a secret key file. Its public half is the
-            server's <strong>endpoint ID</strong>, the stable address clients
-            dial instead of an IP and port:
+            The <strong>identity key</strong> says where the server is. Its
+            public half is the server's <strong>endpoint ID</strong>, the stable
+            address clients dial instead of an IP and port:
           </p>
           <CodeBlock
             code={`ezvpn generate-server-key --output ./vpn-server.key
 ezvpn show-server-id --secret-file ./vpn-server.key    # print the endpoint ID`}
           />
           <p>
-            Keep the key safe: a new key means a new endpoint ID, and every
-            client has to be given it.
+            The <strong>authentication key</strong> proves the server is the one
+            clients expect. It is an ML-DSA-87 key made with{" "}
+            <a href="/#keys">flexaccess-keys</a>, the same tool clients use, so
+            install that on the server too. Every client pins the key's{" "}
+            <strong>fingerprint</strong> (<code>SHA384:…</code>), and on every
+            connection the server has to prove the key before a client sends it
+            its own key or any traffic:
+          </p>
+          <CodeBlock
+            code={`flexaccess-keys generate-auth-key "vpn server" -o ./vpn-server-auth.key
+flexaccess-keys show-auth-key --private-key-file ./vpn-server-auth.key --fingerprint
+#   → SHA384:…`}
+          />
+          <p>
+            Keep both keys safe. A new identity key means a new endpoint ID, and
+            a new authentication key a new fingerprint; either way every client
+            has to be given the new value.
           </p>
         </>
       ),
@@ -123,7 +140,7 @@ ezvpn show-server-id --secret-file ./vpn-server.key    # print the endpoint ID`}
           <p>
             Each client makes its own keypair, keeps the secret half, and sends
             you only its public entry — a line like{" "}
-            <code>ed25519-pub:… alice laptop</code>. The CLI makes it with{" "}
+            <code>mldsa87-pub:… alice laptop</code>. The CLI makes it with{" "}
             <code>flexaccess-keys</code> (see{" "}
             <a href="/ezvpn/cli#before-you-start">Install and make a key</a>);
             the <a href="/ezvpn/apple">macOS and iOS</a>,{" "}
@@ -138,12 +155,13 @@ ezvpn show-server-id --secret-file ./vpn-server.key    # print the endpoint ID`}
           <CodeBlock
             title="authorized_keys"
             code={`# who may connect
-ed25519-pub:AAAA...  alice laptop
-ed25519-pub:BBBB...  build server`}
+mldsa87-pub:AAAA...  alice laptop
+mldsa87-pub:BBBB...  build server`}
           />
           <p>
-            The server reads this file at startup and needs at least one key in
-            it.{" "}
+            An ML-DSA-87 public key is long — about 3.5 KB of text on one line —
+            so copy it whole rather than retyping it. The server reads this file
+            at startup and needs at least one key in it.{" "}
             <strong>Restart the server after adding or removing a key.</strong>
           </p>
         </>
@@ -155,8 +173,8 @@ ed25519-pub:BBBB...  build server`}
       body: (
         <>
           <p>
-            The smallest config sets an IPv4 address pool, the authorized keys,
-            and the identity key:
+            The smallest config sets an IPv4 address pool, the authentication
+            key, the authorized keys, and the identity key:
           </p>
           <CodeBlock
             title="vpn_server.toml"
@@ -166,6 +184,7 @@ ed25519-pub:BBBB...  build server`}
 network = "10.0.0.0/24"
 
 [auth]
+auth_key_file = "./vpn-server-auth.key"
 authorized_keys_file = "./authorized_keys"
 
 [iroh]
@@ -211,6 +230,13 @@ secret_file = "./vpn-server.key"`}
                   <code>"node-id"</code> derives each address from the peer's
                   node ID (needs a <code>/64</code> or wider, and no{" "}
                   <code>server_ip6</code>).
+                </>,
+              ],
+              [
+                <code>[auth] auth_key_file</code>,
+                <>
+                  The server's authentication key, whose fingerprint clients
+                  pin. Required.
                 </>,
               ],
               [
@@ -280,22 +306,27 @@ ip6_strategy = "node-id"   # or leave out for sequential`}
             ]}
           />
           <p>
-            On startup the server logs the command clients connect with,
-            including its endpoint ID:
+            On startup the server logs its key fingerprint and the command
+            clients connect with, including its endpoint ID:
           </p>
           <CodeBlock
-            code="Clients connect with: ezvpn client start --server-node-id SERVER_ENDPOINT_ID --auth-key-file <KEY FILE>"
+            code={`Server key fingerprint: SHA384:…
+Clients connect with: ezvpn client start --server-node-id SERVER_ENDPOINT_ID --server-fingerprint SHA384:… --auth-key-file <KEY FILE>`}
             wrap
             noCopy
           />
           <p>
-            Give that endpoint ID to each client. From a client whose key you
-            authorized, <a href="/ezvpn/cli#connect">connect</a> and ping the
-            server at its VPN address:
+            Give the endpoint ID and the fingerprint to each client, over a
+            channel you trust: a client checks the server against the
+            fingerprint it was given, never against one the connection offers.
+            From a client whose key you authorized,{" "}
+            <a href="/ezvpn/cli#connect">connect</a> and ping the server at its
+            VPN address:
           </p>
           <CodeBlock
             code={`sudo ezvpn client start \\
   --server-node-id SERVER_ENDPOINT_ID \\
+  --server-fingerprint SERVER_KEY_FINGERPRINT \\
   --auth-key-file ./client.key
 
 # in a second terminal
@@ -377,6 +408,9 @@ relay_urls = ["https://relay.example.com"]
               and the clients, for relays behind a Cloudflare Tunnel or another
               HTTP-only front.
             </li>
+            <li>
+              <RelayTlsNote />
+            </li>
           </ul>
           <p>
             More in the shared docs:{" "}
@@ -387,6 +421,13 @@ relay_urls = ["https://relay.example.com"]
             <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>.
           </p>
         </>
+      ),
+    },
+    {
+      id: "security",
+      title: "What protects the connection",
+      body: (
+        <ConnectionSecurity authorizedKeys={<code>authorized_keys</code>} />
       ),
     },
     {
@@ -454,6 +495,14 @@ relay_urls = ["https://relay.example.com"]
               startup.
             </li>
             <li>
+              Coming from a release that used Ed25519 keys (
+              <code>ed25519-pub:…</code>)? Those keys are no longer accepted.
+              Give the server an <a href="#server-key">authentication key</a>,
+              have every client make a new key and rebuild{" "}
+              <code>authorized_keys</code> from their public entries, and give
+              every client the server's fingerprint.
+            </li>
+            <li>
               Keep the server's identity key so clients can keep dialing the
               same endpoint ID. If a client still cannot connect, check its
               authorized key, relay settings, and the logs on both ends. As a
@@ -506,6 +555,14 @@ relay_urls = ["https://relay.example.com"]
                 <>
                   <code>-s, --secret-file &lt;PATH&gt;</code> prints the
                   endpoint ID of a key. <code>--json</code>.
+                </>,
+              ],
+              [
+                <code>flexaccess-keys show-auth-key</code>,
+                <>
+                  <code>--private-key-file &lt;PATH&gt; --fingerprint</code>{" "}
+                  prints the fingerprint of the server's authentication key,
+                  which the server also logs at startup.
                 </>,
               ],
             ]}

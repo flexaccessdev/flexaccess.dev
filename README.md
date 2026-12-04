@@ -49,31 +49,27 @@ The user guides for both tools and their apps live here, not in the product repo
 
 - `src/guides/catalog.ts` — every guide's slug, title, one-line description and group; the landing pages, the guide footers and the page titles read it
 - `src/guides/<product>/<slug>.tsx` — one guide each, a `GuideText`: an intro and sections with stable `id`s (the product repos link to them)
-- `src/guides/visuals.tsx` — `Steps`, `Ui`, `UiPath`, `Callout`, `Table`, and `Still` / `StillRow` for screenshots
+- `src/guides/visuals.tsx` — `Steps`, `Ui`, `UiPath`, `Callout`, `Table`, and `Still` for the few screenshots
+- `src/guides/mockups.tsx` — the kit the apps' screens are drawn with; each guide with pictures has its own `<slug>-mockups.tsx`
 - `src/components/guide.tsx` — the guide layout: title, the sticky "On this page" contents, the sections, and the product's other guides
 
 A new guide needs its catalog entry, its content file, a route module in `src/routes/` (copy an existing one), and its path in `src/routes.ts` and `site.config.mjs`.
 
-### Guide screenshots
+### Guide pictures: mockups, not screenshots
 
-Screenshots are real captures of the apps, stored as WebP in `public/images/` (never in a folder named like a route, which would stop the flattening above). Each is listed in the `STILLS` registry in `src/guides/visuals.tsx` with its pixel size and the capture's scale, so the page reserves its space and shows it at its natural size. A screenshot may show the app's version; its caption then says which version it was taken with.
+The apps' screens in the guides are drawn in HTML with the kit in `src/guides/mockups.tsx`: window, phone and menu frames, fields, buttons, switches, rows. They follow the site's light and dark themes and are edited along with the text, so they don't go stale the way captures do. Each guide keeps its mockups in a sibling file, such as `src/guides/ezvpn/windows-mockups.tsx`, one component per picture.
 
-| Source                                                             | How they were taken                                                                                                                                                       |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| flextunnel iOS (`ios-*`)                                           | The app's XCUITest run (`ci/e2e.sh` in flextunnel-ios, through `scripts/mac-ci.sh` on the Mac host), then `xcrun xcresulttool export attachments`; resized to 804 px wide |
-| ezvpn and flextunnel Android (`*-android-*`)                       | The emulator, with `adb exec-out screencap -p`; ezvpn's profiles come from `scripts/e2e.sh --serve`; resized to 720 px wide                                               |
-| ezvpn Mac app, flextunnel desktop app (`ezvpn-mac-*`, `desktop-*`) | The release DMGs on the macOS VM, `screencapture -o -l <window id>`, at 1x                                                                                                |
-| ezvpn Windows app (`ezvpn-win-*`)                                  | The release MSI on a Windows desktop session, window captures at 100% scale                                                                                               |
+A mockup draws what the guide talks about, not a pixel copy. Take its labels, section names, field order and placeholders from the app's current source (the XAML, SwiftUI, Compose or iced views in the sibling repos), and keep the values short and fake: truncated endpoint IDs and keys, private addresses, `example` names, `vX.Y.Z` for a version line. When an app's UI changes, update its mockup the same way.
 
-Use throwaway keys, endpoint IDs and private addresses only, and check every capture for usernames, hostnames and public IPs before committing it. Convert with `magick shot.png -quality 85 -define webp:method=6 name.webp`.
+A real screenshot is used only for the operating system's own UI a reader must recognise, today the two macOS dialogs on the Mac app guide. It is a WebP in `public/images/` (never in a folder named like a route, which would stop the flattening above), cropped to the dialog, and listed in the `STILLS` registry in `src/guides/visuals.tsx` with its pixel size and capture scale. Check a capture for usernames, hostnames and public IPs before committing it, and convert it with `magick shot.png -quality 85 -define webp:method=6 name.webp`.
 
 ## The demo recordings
 
 The product pages play [asciicast recordings](https://docs.asciinema.org/manual/asciicast/v2/) from `public/demos/`. Each shows a real session on two Linux hosts in a tmux window with the server on the left and the client on the right.
 
-- `ezvpn.cast` — key generation, a four-setting server config, a client connecting by endpoint ID, a ping through the tunnel, and a disconnect
-- `flextunnel.cast` — the same keyed setup as ezvpn's: a flexaccess-keys key pair on the client, a two-line server config, the server as a destination in the client's config, and a second shell on the client fetching a page served only on the server's loopback through the SOCKS5 port
-- `flextunnel-quick.cast` — a `--quick` session, the second demo on the flextunnel page: each side enters the other's endpoint ID, and the second shell fetches the same page while the client's live panel runs above it
+- `ezvpn.cast` — key generation (the server's identity and authentication keys, the client's key), a five-setting server config, a client connecting by endpoint ID and key fingerprint, a ping through the tunnel, and a disconnect
+- `flextunnel.cast` — the same keyed setup as ezvpn's: a flexaccess-keys key pair on the client, an authentication key and a three-line config on the server, the server as a destination in the client's config by endpoint ID and key fingerprint, and a second shell on the client fetching a page served only on the server's loopback through the SOCKS5 port
+- `flextunnel-quick.cast` — a `--quick` session, the second demo on the flextunnel page: the client prints its session key's fingerprint, the server admits it and prints its endpoint ID and key fingerprint for the client's prompts, and the second shell fetches the same page while the client's live panel runs above it
 
 They are played by a self-hosted [asciinema-player](https://docs.asciinema.org/manual/player/), loaded only when the demo scrolls into view (`src/components/terminal-demo.tsx`); its colours are the `flexaccess` theme in `src/app.css`.
 

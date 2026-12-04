@@ -35,9 +35,10 @@ http_port     = 8081
 auth_key_file = "~/.config/flextunnel/client.key"
 
 [[destinations]]
-name           = "office"
-server_node_id = "SERVER_ENDPOINT_ID"
-routed_domains = ["*.corp.example"]`}
+name               = "office"
+server_node_id     = "SERVER_ENDPOINT_ID"
+server_fingerprint = "SERVER_KEY_FINGERPRINT"
+routed_domains     = ["*.corp.example"]`}
           />
           <p>
             So your tool must send the <strong>hostname</strong> to the proxy,

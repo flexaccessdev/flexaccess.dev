@@ -1,6 +1,7 @@
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Callout, Steps, StillRow, Ui, UiPath } from "../visuals";
+import { Callout, Steps, Ui, UiPath } from "../visuals";
+import { AndroidMocks } from "./android-mockups";
 
 const LOOPBACK = "<name>.localhost.flextunnel.internal";
 const REPO = "https://github.com/flexaccessdev/flextunnel-android";
@@ -138,21 +139,11 @@ const text: GuideText = {
               session.
             </li>
           </Steps>
-          <StillRow
-            items={[
-              {
-                name: "flextunnel-android-home",
-                caption:
-                  "The home screen with a destination and a port forward, before Start. Taken with the app 0.0.3 on core 0.0.115, as its footer shows.",
-              },
-              {
-                name: "flextunnel-android-destination",
-                caption: "Adding a destination with its routes.",
-              },
-              {
-                name: "flextunnel-android-settings",
-                caption: "Settings: the auth key, the SOCKS5 port and relays.",
-              },
+          <AndroidMocks
+            captions={[
+              "The home screen with a destination and a port forward, before Start.",
+              "Adding a destination: its server node id and key fingerprint, and its routes.",
+              "Settings: the auth key, the SOCKS5 port and relays.",
             ]}
           />
         </>

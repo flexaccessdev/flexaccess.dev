@@ -28,7 +28,7 @@ const sharedIdea: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: DoorClosed,
     title: "No inbound ports",
-    body: "The server needs no public IP, no open port, and no port forwarding. Clients dial a stable endpoint ID — itself an Ed25519 public key — instead of an address.",
+    body: "The server needs no public IP, no open port, and no port forwarding. Clients dial a stable endpoint ID instead of an address.",
   },
   {
     icon: Waypoints,
@@ -37,13 +37,13 @@ const sharedIdea: { icon: LucideIcon; title: string; body: string }[] = [
   },
   {
     icon: Lock,
-    title: "End-to-end encrypted",
-    body: "Traffic rides QUIC with TLS 1.3 from client to server. Relays that forward it see only ciphertext and connection metadata — never plaintext.",
+    title: "End-to-end, post-quantum",
+    body: "Traffic rides QUIC with TLS 1.3 and an ML-KEM-1024 key exchange, a post-quantum algorithm, from client to server. Relays that forward it see only ciphertext and connection metadata — never plaintext.",
   },
   {
     icon: KeyRound,
-    title: "Key-authenticated",
-    body: "The server checks each regular client's Ed25519 public key against its authorized-keys file. In flextunnel's quick mode, peers authenticate using the endpoint IDs they exchange.",
+    title: "Mutually authenticated",
+    body: "Both ends prove ML-DSA-87 keys, a post-quantum signature, bound to the connection. The server proves the key a client pinned before the client sends its own key, its proof or any traffic; then the server checks the client's key against its authorized-keys file.",
   },
 ];
 
@@ -68,7 +68,7 @@ export default function Home() {
               Tunneling and VPN utilities built on iroh. Clients dial the server
               by a stable cryptographic identity, so it needs no public IP, no
               inbound port, and no port forwarding — NAT traversal, relay
-              fallback, and per-client keys are built in.
+              fallback, and post-quantum encryption and keys are built in.
             </p>
             <div className="hero-availability">
               <span className="hero-availability-label">Available on</span>

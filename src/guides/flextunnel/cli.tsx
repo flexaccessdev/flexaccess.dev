@@ -11,11 +11,11 @@ const text: GuideText = {
   intro: (
     <>
       Install the <code>flextunnel</code> command, give a server its identity
-      and a client its key, start both, and reach what is behind the server
-      through the client's local SOCKS5 proxy. Then the throwaway{" "}
-      <code>--quick</code> tunnel, the status pages, the control panel, and
-      keeping a client running under systemd. Every flag and setting is in{" "}
-      <a href="/flextunnel/config">Configuration and routing</a>.
+      and authentication keys and a client its key, start both, and reach what
+      is behind the server through the client's local SOCKS5 proxy. Then the
+      throwaway <code>--quick</code> tunnel, the status pages, the control
+      panel, and keeping a client running under systemd. Every flag and setting
+      is in <a href="/flextunnel/config">Configuration and routing</a>.
     </>
   ),
   sections: [
@@ -129,12 +129,13 @@ const text: GuideText = {
 flextunnel show-iroh-id --secret-file server.key     # prints it again later`}
           />
           <p>
-            Each client has its own <strong>auth key</strong>, made with the
+            The server and each client also have an{" "}
+            <strong>authentication key</strong>, an ML-DSA-87 key made with the
             separate{" "}
             <a href={KEYS}>
               <code>flexaccess-keys</code>
             </a>{" "}
-            command. Install it the same way:
+            command. Install it on the server and on each client the same way:
           </p>
           <CodeBlock
             title="Linux and macOS"
@@ -147,6 +148,18 @@ flextunnel show-iroh-id --secret-file server.key     # prints it again later`}
             wrap
           />
           <p>
+            On the server, make its authentication key and print its{" "}
+            <strong>fingerprint</strong>. Clients pin it: on every connection
+            the server has to prove this key before a client sends it its own
+            ML-DSA-87 key, its proof or any traffic.
+          </p>
+          <CodeBlock
+            title="On the server"
+            code={`flexaccess-keys generate-auth-key "office server" -o server-auth.key
+flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
+#   → SHA384:…`}
+          />
+          <p>
             Then, on each client machine, make its key and print the public
             entry the server will need:
           </p>
@@ -154,18 +167,20 @@ flextunnel show-iroh-id --secret-file server.key     # prints it again later`}
             title="On each client"
             code={`flexaccess-keys generate-auth-key "alice laptop" -o client.key
 flexaccess-keys show-auth-key --private-key-file client.key
-#   → ed25519-pub:… alice laptop`}
+#   → mldsa87-pub:… alice laptop`}
           />
           <p>
-            Keep <code>server.key</code> and every <code>client.key</code>{" "}
-            private. Give the server's endpoint ID to the clients, and put each
-            client's <code>ed25519-pub:…</code> entry in the server's{" "}
-            <strong>authorized keys file</strong>, one per line:
+            Keep <code>server.key</code>, <code>server-auth.key</code> and every{" "}
+            <code>client.key</code> private. Give the clients the server's
+            endpoint ID and key fingerprint, over a channel you trust, and put
+            each client's <code>mldsa87-pub:…</code> entry in the server's{" "}
+            <strong>authorized keys file</strong>, one per line. The entries are
+            long, about 3.5 KB each, so copy them whole:
           </p>
           <CodeBlock
             title="authorized_keys"
-            code={`ed25519-pub:XXXXXXXX alice laptop
-ed25519-pub:YYYYYYYY build server`}
+            code={`mldsa87-pub:XXXXXXXX alice laptop
+mldsa87-pub:YYYYYYYY build server`}
           />
         </>
       ),
@@ -176,14 +191,15 @@ ed25519-pub:YYYYYYYY build server`}
       body: (
         <>
           <p>
-            A server needs its identity and the clients it authorizes. That
-            alone lets clients reach the machine it runs on: its own{" "}
-            <code>localhost</code>, on any port. The two routed lists are
-            optional and say what else clients may reach through it.
+            A server needs its identity, its authentication key, and the clients
+            it authorizes. That alone lets clients reach the machine it runs on:
+            its own <code>localhost</code>, on any port. The two routed lists
+            are optional and say what else clients may reach through it.
           </p>
           <CodeBlock
             title="server.toml"
             code={`secret_file = "./server.key"
+auth_key_file = "./server-auth.key"
 authorized_keys_file = "./authorized_keys"
 
 # Optional: what else clients may reach through this server.
@@ -197,8 +213,9 @@ routed_cidrs   = ["10.0.0.0/8"]`}
           </p>
           <p>
             No root is needed. On startup it logs{" "}
-            <code>flextunnel server Node ID: &lt;ENDPOINT_ID&gt;</code>: that is
-            the ID to give clients. To let clients reach everything the server
+            <code>flextunnel server Node ID: &lt;ENDPOINT_ID&gt;</code> and{" "}
+            <code>flextunnel server key fingerprint: SHA384:…</code>: the two
+            values to give clients. To let clients reach everything the server
             can, use <code>routed_domains = ["*"]</code> and{" "}
             <code>routed_cidrs = ["0.0.0.0/0", "::/0"]</code>; see{" "}
             <a href="/flextunnel/config#routing">Routing</a>.
@@ -222,8 +239,9 @@ routed_cidrs   = ["10.0.0.0/8"]`}
 auth_key_file = "./client.key"
 
 [[destinations]]
-name           = "office"
-server_node_id = "SERVER_ENDPOINT_ID"
+name               = "office"
+server_node_id     = "SERVER_ENDPOINT_ID"
+server_fingerprint = "SERVER_KEY_FINGERPRINT"
 # Optional: send more than the server machine itself through this server.
 # The server must allow these too (its own routed_domains / routed_cidrs).
 routed_domains = ["*.corp.example"]
@@ -291,41 +309,45 @@ curl -x socks5h://127.0.0.1:1080 https://example.com`}
           <p>
             For a "route everything through this box for a few minutes" session,{" "}
             <code>--quick</code> skips all of the above: no key files and no
-            config. Each side enters the{" "}
-            <strong>other side's endpoint ID</strong>, and the server allows
-            that one client only.
+            config. Each side makes keys for the session and never stores them,
+            and the two sides exchange <strong>key fingerprints</strong> at the
+            prompts. The check is the same as with saved keys: the server proves
+            its key first, and admits the one client key whose fingerprint was
+            entered.
           </p>
           <TerminalDemo demo={flextunnel.demos[1]} />
           <Steps>
             <li>
               <p>
                 On the client, run <code>flextunnel client start --quick</code>.
-                It prints this client's endpoint ID and waits for the server's.
+                It prints this client's key fingerprint and waits for the
+                server's details.
               </p>
             </li>
             <li>
               <p>
                 On the server, run <code>flextunnel server start --quick</code>.
-                It asks for the client's endpoint ID and prints its own.
+                It asks for the client's key fingerprint, then prints its
+                endpoint ID and its own key fingerprint.
               </p>
             </li>
             <li>
               <p>
-                Enter the server's ID at the client's prompt, then a SOCKS5 and
-                an HTTP proxy port; leave one blank to keep that proxy off. The
-                client connects and shows the live control panel in that
-                terminal.
+                Enter the server's endpoint ID and key fingerprint at the
+                client's prompts, then a SOCKS5 and an HTTP proxy port; leave
+                one blank to keep that proxy off. The client connects and shows
+                the live control panel in that terminal.
               </p>
             </li>
           </Steps>
           <p>
-            Both sides need an interactive terminal, and either can start first.
-            The quick server routes everything and exits if the client does not
-            connect within five minutes. The client's one destination is named{" "}
-            <code>quick</code>, so{" "}
-            <code>quick.localhost.flextunnel.internal:&lt;port&gt;</code> is the
-            server's own loopback. Quitting the panel (<kbd>q</kbd>) disconnects
-            and exits.
+            Both sides need an interactive terminal. Start the client first: the
+            server asks for the fingerprint it prints. The quick server routes
+            everything and exits if the client does not connect within five
+            minutes. The client's one destination is named <code>quick</code>,
+            so <code>quick.localhost.flextunnel.internal:&lt;port&gt;</code> is
+            the server's own loopback. Quitting the panel (<kbd>q</kbd>)
+            disconnects and exits.
           </p>
         </>
       ),

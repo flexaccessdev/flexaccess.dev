@@ -1,6 +1,16 @@
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Callout, Steps, Still, StillRow, Table, Ui, UiPath } from "../visuals";
+import { Callout, Steps, Table, Ui, UiPath } from "../visuals";
+import {
+  DestinationEditorMock,
+  FailureMock,
+  PageMock,
+  PortForwardingMock,
+  RelaysMock,
+  SetupMock,
+  StatusPageMocks,
+  TunnelSheetMock,
+} from "./ios-mockups";
 
 const LOOPBACK = "<name>.localhost.flextunnel.internal";
 const SERVER_PAGE = "http://flextunnel.internal/servers/<name>/";
@@ -416,10 +426,7 @@ const text: GuideText = {
             directly from the device. When rules overlap, the most specific one
             wins.
           </p>
-          <Still
-            name="ios-setup-destinations"
-            caption="The setup screen: each destination with its server node id and a summary of what it routes."
-          />
+          <SetupMock caption="The setup screen: each destination with its server node id and a summary of what it routes." />
           <h3 id="fetch-from-server">Fetch from Server</h3>
           <p>
             To start from the server's own lists, tap <Ui>Fetch from Server</Ui>{" "}
@@ -428,10 +435,7 @@ const text: GuideText = {
             both rule fields; review them, then save. The server still enforces
             its own lists, so a route only chooses the server.
           </p>
-          <Still
-            name="ios-destination-editor-fetched"
-            caption="Fetch from Server filled the IP ranges with the server's own list; the destination still needs a name before Save."
-          />
+          <DestinationEditorMock caption="Fetch from Server filled the IP ranges with the server's own list, using the node id and the server key fingerprint; the destination still needs a name before Save." />
           <h3 id="relays">Relays</h3>
           <p>
             Under <Ui>This device</Ui>, <Ui>Relay URLs</Ui> (comma-separated)
@@ -441,10 +445,7 @@ const text: GuideText = {
             behind a Cloudflare Tunnel or another HTTP-only front, where it can
             add a few seconds to each connection.
           </p>
-          <Still
-            name="ios-setup-relay-quic-addr-discovery-off"
-            caption="This device with a custom relay URL and Relays serve QUIC address discovery turned off."
-          />
+          <RelaysMock caption="This device: the auth key and its public key, a custom relay URL, and Relays serve QUIC address discovery turned off." />
         </>
       ),
     },
@@ -468,10 +469,7 @@ const text: GuideText = {
               port 8080 on the server itself.
             </li>
           </Steps>
-          <Still
-            name="ios-page"
-            caption="A page on a private host, loaded through its destination in the in-app browser."
-          />
+          <PageMock caption="A page on a private host, loaded through its destination in the in-app browser." />
           <p>
             The site information button in the address bar shows where the page
             goes, such as <code>Through nas</code> or{" "}
@@ -484,10 +482,7 @@ const text: GuideText = {
             sheet: each destination's state and routes, <Ui>Restart Session</Ui>
             , and <Ui>Disconnect</Ui>, which returns to the setup screen.
           </p>
-          <Still
-            name="ios-tunnel-status-destinations"
-            caption="The Tunnel sheet: each destination with what it reaches, its connection path and its server's status page."
-          />
+          <TunnelSheetMock caption="The Tunnel sheet: each destination with what it reaches, its connection path and its server's status page." />
 
           <h3 id="status-pages">Status pages</h3>
           <ul>
@@ -500,23 +495,12 @@ const text: GuideText = {
               routed set and host aliases. Opening it connects the destination.
             </li>
           </ul>
-          <StillRow
-            items={[
-              {
-                name: "ios-client-status-page",
-                caption:
-                  "The client status page at flextunnel.internal: this client's listeners and its routing table.",
-              },
-              {
-                name: "ios-server-status-page",
-                caption:
-                  "A destination server's status page, opened from the Tunnel sheet.",
-              },
+          <StatusPageMocks
+            captions={[
+              "The client status page at flextunnel.internal: this client's listeners and its routing table.",
+              "A destination server's status page, opened from the Tunnel sheet.",
             ]}
           />
-          <p className="still-note">
-            Both pages were taken with flextunnel 0.0.115, as they show.
-          </p>
 
           <h3 id="when-a-page-fails">When a page fails</h3>
           <p>
@@ -524,10 +508,7 @@ const text: GuideText = {
             because its destination wasn't reachable reloads by itself once that
             destination connects.
           </p>
-          <Still
-            name="ios-failure-outage"
-            caption="A routed site whose server isn't connected: Try Again, or open Tunnel Status to see why."
-          />
+          <FailureMock caption="A routed site whose server isn't connected: Try Again, or open Tunnel Status to see why." />
           <Callout>
             <p>
               Only this browser uses the in-app proxy. Safari and other apps
@@ -607,10 +588,7 @@ const text: GuideText = {
             which destination carries it — <code>via nas</code> — or{" "}
             <code>no route</code>; a forward with no route can't be switched on.
           </p>
-          <Still
-            name="ios-forward-serving"
-            caption="Port Forwarding: one forward listening via its destination and in use, and one marked no route because no destination routes its host."
-          />
+          <PortForwardingMock caption="Port Forwarding: one forward listening via its destination and in use, and one marked no route because no destination routes its host." />
           <p>
             Forwards are saved across launches, but every fresh session starts
             with them all off. Nothing is exposed on the LAN.

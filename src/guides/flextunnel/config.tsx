@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
+import { ConnectionSecurity, RelayTlsNote } from "../security";
 import { Table } from "../visuals";
 
 const REPO = "https://github.com/flexaccessdev/flextunnel";
@@ -321,12 +322,15 @@ const text: GuideText = {
             ]}
           />
           <p>
-            Client auth keys come from the separate{" "}
+            Authentication keys, the server's and the clients', come from the
+            separate{" "}
             <a href="https://github.com/flexaccessdev/flexaccess-keys">
               <code>flexaccess-keys</code>
             </a>{" "}
-            command (<code>generate-auth-key</code>, <code>show-auth-key</code>
-            ).
+            command: <code>generate-auth-key</code> makes one,{" "}
+            <code>show-auth-key</code> prints its public entry, and{" "}
+            <code>show-auth-key --fingerprint</code> the fingerprint clients
+            pin.
           </p>
         </>
       ),
@@ -351,10 +355,17 @@ const text: GuideText = {
               ],
               [<code>--secret-file FILE</code>, "The server's identity key."],
               [
+                <code>--auth-key-file FILE</code>,
+                <>
+                  The server's authentication key, whose fingerprint clients
+                  pin.
+                </>,
+              ],
+              [
                 <code>--authorized-keys-file FILE</code>,
                 <>
                   The authorized client public keys, one{" "}
-                  <code>ed25519-pub:…</code> per line.
+                  <code>mldsa87-pub:…</code> per line.
                 </>,
               ],
               [
@@ -525,14 +536,16 @@ flextunnel client start --socks-port 1080    # loads ~/.config/flextunnel/client
 auth_key_file = "~/.config/flextunnel/client.key"
 
 [[destinations]]
-name           = "office"
-server_node_id = "SERVER_ENDPOINT_ID"
-routed_domains = ["*.corp.example"]
-routed_cidrs   = ["10.0.0.0/8"]
+name               = "office"
+server_node_id     = "SERVER_ENDPOINT_ID"
+server_fingerprint = "SERVER_KEY_FINGERPRINT"
+routed_domains     = ["*.corp.example"]
+routed_cidrs       = ["10.0.0.0/8"]
 
 [[destinations]]
-name           = "nas"
-server_node_id = "NAS_ENDPOINT_ID"
+name               = "nas"
+server_node_id     = "NAS_ENDPOINT_ID"
+server_fingerprint = "NAS_KEY_FINGERPRINT"
 
 [[forwards]]
 label       = "db"
@@ -636,7 +649,18 @@ remote_port = 5432`}
                 "string, required",
                 <>
                   The server's endpoint ID (from{" "}
-                  <code>flextunnel show-iroh-id</code>).
+                  <code>flextunnel show-iroh-id</code>): where to dial.
+                </>,
+              ),
+              key(
+                "server_fingerprint",
+                "string, required",
+                <>
+                  The fingerprint of the server's authentication key (
+                  <code>SHA384:…</code>), which the server logs at startup. The
+                  server must prove that key before the client sends it its own
+                  key, its proof or any traffic. Get it from the server's
+                  operator, not from the connection.
                 </>,
               ),
               key(
@@ -736,6 +760,7 @@ remote_port = 5432`}
           <CodeBlock
             title="server.toml"
             code={`secret_file          = "./server.key"
+auth_key_file        = "./server-auth.key"
 authorized_keys_file = "./authorized_keys"
 
 # Top-level keys must come before the [host_aliases] table.
@@ -757,10 +782,19 @@ routed_cidrs   = ["10.0.0.0/8"]
                 </>,
               ),
               key(
+                "auth_key_file",
+                "path, required",
+                <>
+                  The server's authentication key, from{" "}
+                  <code>flexaccess-keys generate-auth-key</code>. Clients pin
+                  its fingerprint.
+                </>,
+              ),
+              key(
                 "authorized_keys_file",
                 "path",
                 <>
-                  The authorized client keys, one <code>ed25519-pub:…</code> per
+                  The authorized client keys, one <code>mldsa87-pub:…</code> per
                   line. Without it no client is authorized.
                 </>,
               ),
@@ -828,15 +862,17 @@ routed_cidrs   = ["10.0.0.0/8"]
           <CodeBlock
             title="client.toml"
             code={`[[destinations]]
-name           = "office"
-server_node_id = "SERVER_ENDPOINT_ID"
-routed_domains = ["*.corp.example", "httpbin.org"]
-routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]
+name               = "office"
+server_node_id     = "SERVER_ENDPOINT_ID"
+server_fingerprint = "SERVER_KEY_FINGERPRINT"
+routed_domains     = ["*.corp.example", "httpbin.org"]
+routed_cidrs       = ["10.0.0.0/8", "192.168.1.5"]
 
 [[destinations]]
-name           = "lab"
-server_node_id = "LAB_ENDPOINT_ID"
-routed_domains = ["*.dev.corp.example"]`}
+name               = "lab"
+server_node_id     = "LAB_ENDPOINT_ID"
+server_fingerprint = "LAB_KEY_FINGERPRINT"
+routed_domains     = ["*.dev.corp.example"]`}
           />
           <p>For each request, the most specific match wins:</p>
           <ol>
@@ -981,6 +1017,25 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
       ),
     },
     {
+      id: "security",
+      title: "What protects the connection",
+      body: (
+        <ConnectionSecurity
+          authorizedKeys={
+            <>
+              its <code>authorized_keys_file</code>
+            </>
+          }
+          quick={
+            <>
+              A <code>--quick</code> session runs the same exchange with keys
+              made for the session and never stored.
+            </>
+          }
+        />
+      ),
+    },
+    {
       id: "proxy-listeners",
       title: "The proxy listeners",
       body: (
@@ -1033,6 +1088,9 @@ relay_auth_token = "shared-relay-secret"   # optional`}
               set <code>relay_quic_addr_discovery = false</code> on the server
               and its clients, or each start waits out a probe timeout.
             </li>
+            <li>
+              <RelayTlsNote />
+            </li>
           </ul>
           <h3>Per-destination relays</h3>
           <p>
@@ -1045,6 +1103,7 @@ relay_auth_token = "shared-relay-secret"   # optional`}
             code={`[[destinations]]
 name                      = "nas"
 server_node_id            = "NAS_ENDPOINT_ID"
+server_fingerprint        = "NAS_KEY_FINGERPRINT"
 auth_key_file             = "~/.config/flextunnel/nas.key"
 relay_urls                = ["https://relay-c.example"]
 relay_auth_token          = "nas-relay-secret"
