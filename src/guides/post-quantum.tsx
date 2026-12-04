@@ -1,0 +1,330 @@
+import { Callout, Table } from "./visuals";
+import type { GuideText } from "./types";
+import { GITHUB_ORG_URL } from "../data";
+
+const CRYPTO_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/cryptography.md`;
+const LOOKUP_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/relays-and-address-lookup.md`;
+
+/**
+ * The date this page was last checked against the releases it names. Update
+ * it, the release table and the text together, from flexaccess-iroh's
+ * docs/cryptography.md, whenever a release changes what is covered.
+ */
+export const REVIEWED = "4 December 2026";
+
+/** What is post-quantum and what is not, in the releases named on the page. */
+const text: GuideText = {
+  intro: (
+    <>
+      <p>
+        What the post-quantum cryptography in ezvpn, flextunnel and tunnel-rs
+        covers, and what it leaves classical or unencrypted. In short: your
+        traffic and both ends' authentication are post-quantum, on a direct path
+        and through a relay alike. The connection to a relay, iroh's endpoint
+        IDs, and mDNS on the local network are not; they carry metadata, not
+        your traffic.
+      </p>
+      <p className="pq-asof">
+        As of ezvpn v0.0.79, flextunnel v0.0.117 and tunnel-rs v0.7.0, all on
+        flexaccess-iroh v0.0.31. Reviewed {REVIEWED}.
+      </p>
+    </>
+  ),
+  sections: [
+    {
+      id: "summary",
+      title: "At a glance",
+      body: (
+        <Table
+          head={["Layer", "Protected by", "Post-quantum"]}
+          rows={[
+            [
+              "Your traffic, direct or relayed",
+              <>
+                ML-KEM-1024 key exchange, AES-256-GCM, end to end from client to
+                server
+              </>,
+              "Yes",
+            ],
+            [
+              "Server authentication",
+              <>
+                ML-DSA-87 proof bound to the session, checked against a pinned{" "}
+                <code>SHA384:</code> fingerprint
+              </>,
+              "Yes",
+            ],
+            [
+              "Client authentication",
+              <>
+                ML-DSA-87 proof bound to the session, checked against the
+                server's authorized keys
+              </>,
+              "Yes",
+            ],
+            [
+              "Keys at rest",
+              "ML-DSA-87 key files in the flexaccess-keys format",
+              "Yes",
+            ],
+            [
+              "Connections to relays and lookup servers",
+              "TLS with X25519 and classical certificates",
+              <strong>No</strong>,
+            ],
+            [
+              "Endpoint IDs",
+              "Ed25519, iroh's only identity algorithm",
+              <strong>No</strong>,
+            ],
+            [
+              "mDNS on the local network",
+              "Nothing: plaintext multicast",
+              <strong>No, not encrypted at all</strong>,
+            ],
+          ]}
+        />
+      ),
+    },
+    {
+      id: "releases",
+      title: "Releases this page describes",
+      body: (
+        <>
+          <p>
+            Post-quantum cryptography arrived in these releases, published on 3
+            and 4 December 2026. This page was checked against them on{" "}
+            {REVIEWED}; a later release may change what it covers, and the{" "}
+            <a href={CRYPTO_DOC}>cryptography inventory</a> is always current.
+          </p>
+          <Table
+            head={["Tool", "First post-quantum release", "Its apps"]}
+            rows={[
+              [
+                "ezvpn",
+                "v0.0.79",
+                <>macOS and iOS v0.0.24, Windows v0.0.23, Android v0.0.5</>,
+              ],
+              [
+                "flextunnel",
+                "v0.0.117",
+                <>
+                  macOS and Windows tray app v0.0.117, iOS v0.0.24, Android
+                  v0.0.5
+                </>,
+              ],
+              ["tunnel-rs", "v0.7.0", "none: command line only"],
+              [
+                "flexaccess-keys",
+                "v0.0.5",
+                <>
+                  ML-DSA-87 keys and <code>SHA384:</code> fingerprints
+                </>,
+              ],
+            ]}
+          />
+          <Callout kind="warn" title="Earlier releases are classical">
+            <p>
+              ezvpn up to v0.0.78, flextunnel up to v0.0.116 and tunnel-rs up to
+              v0.6.19 use an X25519 key exchange and Ed25519 keys. They cannot
+              connect to the releases above, whose servers accept only
+              ML-KEM-1024, and their Ed25519 keys are not accepted. Upgrade both
+              ends and make new keys with <code>flexaccess-keys</code> or the
+              apps.
+            </p>
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "covered",
+      title: "Covered: your traffic and authentication",
+      body: (
+        <>
+          <p>
+            Every connection between a client and a server is QUIC with TLS 1.3.
+            The algorithms are the ones NSA's CNSA 2.0 suite names:
+          </p>
+          <ul>
+            <li>
+              <strong>Key exchange: ML-KEM-1024, required.</strong> A server
+              answers no other key exchange, and a client sends its proof and
+              its data only once it has checked that the connection negotiated
+              ML-KEM-1024. Traffic recorded today stays unreadable to a future
+              quantum computer.
+            </li>
+            <li>
+              <strong>Traffic: AES-256-GCM.</strong>
+            </li>
+            <li>
+              <strong>Authentication: ML-DSA-87, both ways.</strong> The server
+              proves its key first, and the client checks it against the{" "}
+              <code>SHA384:</code> fingerprint it pinned. Only then does the
+              client prove its own key, which the server checks against its
+              authorized keys. Each proof signs the connection's own TLS
+              session, so a captured handshake proves nothing on another
+              connection.
+            </li>
+          </ul>
+          <p>
+            <strong>
+              The end-to-end data path is the same through a relay.
+            </strong>{" "}
+            A relayed connection is the same QUIC connection as a direct one:
+            the relay forwards packets that are already encrypted, and never
+            holds a key that could decrypt them. Nor does it matter how the
+            client found the server: DNS, pkarr and mDNS only find addresses,
+            and the connection to an address found any of these ways is the same
+            session.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "relays",
+      title: "Not covered: metadata on iroh relays",
+      body: (
+        <>
+          <p>
+            Each endpoint keeps its own TLS connection to its relay, separate
+            from the end-to-end connection it relays. That TLS, and the TLS to
+            n0's address lookup servers when you use the default relays, falls
+            back to X25519, because neither n0's public relays nor the stock{" "}
+            <code>iroh-relay</code> speak ML-KEM. The relays' certificates are
+            classical (ECDSA or RSA) too.
+          </p>
+          <p>It carries no traffic, but it does carry metadata:</p>
+          <ul>
+            <li>which endpoint IDs use which relay;</li>
+            <li>
+              with custom relays that require one, the shared relay token, sent
+              on each connection to the relay.
+            </li>
+          </ul>
+          <p>
+            Someone who records these connections today and breaks X25519 later
+            could read that metadata and the token; rotating the token limits
+            how long a recovered one is useful. Someone with a quantum computer
+            at connection time could pose as a relay, through its classical
+            certificate, and receive the token. Neither gives them your traffic
+            or lets them pass either end's authentication.
+          </p>
+          <p>
+            Separately from any cryptography, a relay sees what every relay
+            sees: the IP addresses of the endpoints using it, and when and how
+            much they send.
+          </p>
+          <p>
+            Closing this needs a relay that speaks ML-KEM-1024 and presents an
+            ML-DSA-87 certificate. It is not implemented, as it means building
+            and maintaining a relay of our own for metadata only; the{" "}
+            <a href={`${CRYPTO_DOC}#not-implemented-closing-the-relay-tls-too`}>
+              inventory
+            </a>{" "}
+            lays out the path.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "endpoint-ids",
+      title: "Not covered: endpoint IDs",
+      body: (
+        <>
+          <p>
+            An endpoint ID, what a client dials, is an Ed25519 key, because iroh
+            has no other kind and does not plan to change it before a new major
+            version. It only says where to dial; no authentication rests on it.
+          </p>
+          <p>
+            Someone able to forge Ed25519 could claim a server's endpoint ID and
+            take its connections, which is denial of service and shows who dials
+            whom. They could not complete the server's ML-DSA-87 proof, so a
+            client would send them neither its own key and proof nor any
+            traffic. iroh's handshake does show the client's endpoint ID before
+            any proof, so connections from one long-lived client ID can be
+            linked.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "mdns",
+      title: "Not covered: mDNS on the local network",
+      body: (
+        <>
+          <p>
+            mDNS finds peers on the same local network without a relay. It is
+            plain multicast DNS, not encrypted at all, so the question of
+            post-quantum does not arise: anyone on the same network segment can
+            read it today. Where it runs, each endpoint, client or server,
+            announces its endpoint ID, its local addresses and its home relay.
+            It sends no keys, no proofs and no traffic.
+          </p>
+          <Table
+            head={["Tool", "mDNS"]}
+            rows={[
+              ["ezvpn", "Never: built without it, on every platform"],
+              [
+                "flextunnel",
+                "On, in both relay modes; left out of the iOS app, which has no multicast entitlement",
+              ],
+              [
+                "tunnel-rs",
+                <>
+                  On, in both relay modes; off under <code>--relay-only</code>
+                </>,
+              ],
+            ]}
+          />
+          <p>
+            More in <a href={`${LOOKUP_DOC}#mdns`}>relays and address lookup</a>
+            .
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "edges",
+      title: "Edges that need a foreign peer",
+      body: (
+        <>
+          <p>
+            Two classical outcomes are possible only when one end is not one of
+            these tools:
+          </p>
+          <ul>
+            <li>
+              A client dialing a program that picks X25519 can complete that
+              handshake, but refuses the server's proof on it, so it closes the
+              connection before sending its key, its proof or any data.
+            </li>
+            <li>
+              A dialer that offers only AES-128-GCM can get it, because iroh
+              needs that suite for QUIC's first packets. Between the tools
+              themselves the traffic cipher is always AES-256-GCM.
+            </li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      id: "caveat",
+      title: "How to read this",
+      body: (
+        <>
+          <p>
+            Post-quantum cryptography is young: read this page as resistance to
+            the attacks known today, not a guarantee. It describes the releases
+            above as of {REVIEWED}. Every algorithm, where it is set, and what
+            remains classical is in{" "}
+            <a href={CRYPTO_DOC}>flexaccess-iroh's cryptography inventory</a>,
+            which changes with the code.
+          </p>
+        </>
+      ),
+    },
+  ],
+};
+
+export default text;

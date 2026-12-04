@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import {
   groupedGuides,
@@ -8,6 +7,7 @@ import {
   productPath,
 } from "../guides/catalog";
 import type { GuideText, ProductSlug } from "../guides/types";
+import { useContents } from "./use-contents";
 
 export function GuidePage({
   product,
@@ -22,39 +22,7 @@ export function GuidePage({
   const others = guidesByProduct[product].filter(
     (guide) => guide.slug !== slug,
   );
-
-  // The contents mark the section being read: the last whose heading has passed the top third.
-  const [current, setCurrent] = useState<string>();
-  useEffect(() => {
-    const sections = text.sections
-      .map((section) => document.getElementById(section.id))
-      .filter((element): element is HTMLElement => element !== null);
-    const onScroll = () => {
-      const passed = sections.filter(
-        (section) =>
-          section.getBoundingClientRect().top < window.innerHeight / 3,
-      );
-      setCurrent(passed[passed.length - 1]?.id);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [text]);
-
-  const contents = (
-    <ol>
-      {text.sections.map((section) => (
-        <li key={section.id}>
-          <a
-            href={`#${section.id}`}
-            aria-current={section.id === current ? "location" : undefined}
-          >
-            {section.title}
-          </a>
-        </li>
-      ))}
-    </ol>
-  );
+  const contents = useContents(text);
 
   // Every guide of this product, grouped, with this one marked.
   const guideList = groupedGuides(product).map((group) => (
