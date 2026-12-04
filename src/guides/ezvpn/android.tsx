@@ -28,6 +28,12 @@ const text: GuideText = {
               <Ui>Server node id</Ui>.
             </li>
             <li>
+              The fingerprint of the server's authentication key (
+              <code>SHA384:…</code>), which the server logs when it starts. The
+              app calls it the <Ui>Server key fingerprint</Ui> and connects only
+              to a server that proves the key behind it.
+            </li>
+            <li>
               Access to the server's <code>authorized_keys</code> file. The app
               makes its own key; its public line goes in that file, and the
               server reads the file when it starts:
@@ -35,7 +41,7 @@ const text: GuideText = {
           </ul>
           <CodeBlock
             title="authorized_keys"
-            code={`ed25519-pub:AAAA...  my phone`}
+            code={`mldsa87-pub:AAAA...  my phone`}
             noCopy
           />
         </>
@@ -75,19 +81,24 @@ adb install ezvpn.apk`}
               Tap the key icon (<Ui>Auth keys</Ui>), then <Ui>+</Ui> ›{" "}
               <Ui>Generate new key…</Ui>, and name it. Or{" "}
               <Ui>Enter existing key…</Ui> to paste an{" "}
-              <code>ed25519-sec:…</code> secret from another device.
+              <code>mldsa87-sec:…</code> secret from another device.
             </li>
             <li>
-              From the key's menu, <Ui>Copy public key</Ui>, add the{" "}
-              <code>ed25519-pub:…</code> line to the server's{" "}
+              The list shows each key by its fingerprint, the name the server's
+              log uses for it. From the key's menu, <Ui>Copy public key</Ui> (or{" "}
+              <Ui>Share public key…</Ui> to send it to another app), add the{" "}
+              <code>mldsa87-pub:…</code> line to the server's{" "}
               <code>authorized_keys</code>, and restart the server.
             </li>
             <li>
               Back on the list, tap <Ui>+</Ui> (<Ui>Add profile</Ui>). Fill in{" "}
-              <Ui>Name</Ui>, <Ui>Server node id</Ui> and <Ui>Auth key</Ui>, and
-              optionally <Ui>IPv4 routes</Ui> and <Ui>IPv6 routes</Ui>{" "}
-              (comma-separated CIDRs, for example <code>10.0.0.0/8</code>; the
-              server's gateway is always routed). Tap <Ui>Save</Ui>.
+              <Ui>Name</Ui>, <Ui>Server node id</Ui>,{" "}
+              <Ui>Server key fingerprint</Ui> and <Ui>Auth key</Ui> (the editor
+              shows the picked key's fingerprint, with copy and share buttons
+              for its public key), and optionally <Ui>IPv4 routes</Ui> and{" "}
+              <Ui>IPv6 routes</Ui> (comma-separated CIDRs, for example{" "}
+              <code>10.0.0.0/8</code>; the server's gateway is always routed).
+              Tap <Ui>Save</Ui>.
             </li>
             <li>
               Turn on the profile's switch, or open it and tap <Ui>Connect</Ui>.
@@ -104,7 +115,8 @@ adb install ezvpn.apk`}
               },
               {
                 name: "ezvpn-android-profile-editor",
-                caption: "A new profile: name, server node id and auth key.",
+                caption:
+                  "A new profile: name, server node id, server key fingerprint and auth key.",
               },
               {
                 name: "ezvpn-android-detail",
@@ -126,6 +138,17 @@ adb install ezvpn.apk`}
               for the default relays. Otherwise list every relay the server is
               configured with, and turn <Ui>QUIC address discovery</Ui> off for
               relays behind a Cloudflare Tunnel or another HTTP-only front.
+            </li>
+            <li>
+              <strong>"server key not proven: …".</strong> The server did not
+              prove the key the profile's <Ui>Server key fingerprint</Ui> names.
+              Edit the profile and check it against the fingerprint the server
+              logs at startup.
+            </li>
+            <li>
+              <strong>"No server key fingerprint".</strong> The profile was
+              saved without one, so it can't connect. Edit it and enter the
+              fingerprint.
             </li>
             <li>
               <strong>Network changes.</strong> A change of the phone's network
