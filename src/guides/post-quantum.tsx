@@ -39,9 +39,9 @@ const text: GuideText = {
         <>
           <h3>Your data: post-quantum</h3>
           <p>
-            What you send through the tunnel, and who is allowed to connect at
-            all, is protected end to end with post-quantum algorithms, on a
-            direct path and through a relay alike.
+            What you send through the tunnel, which server you are talking to,
+            and who is allowed to connect at all are protected end to end with
+            post-quantum algorithms, on a direct path and through a relay alike.
           </p>
           <Table
             head={["What", "Protected by"]}
@@ -54,11 +54,18 @@ const text: GuideText = {
                 </>,
               ],
               [
-                "Who may connect",
+                "Server identity, like an SSH host key",
                 <>
-                  ML-DSA-87 proofs both ways, bound to the session: the server's
-                  against a pinned <code>SHA384:</code> fingerprint, the
-                  client's against the server's authorized keys
+                  The server's ML-DSA-87 key, proved on every connection against
+                  the <code>SHA384:</code> fingerprint the client was given in
+                  advance
+                </>,
+              ],
+              [
+                "Client access, like SSH authorized keys",
+                <>
+                  Each client's ML-DSA-87 key, proved after the server's,
+                  against the server's authorized keys
                 </>,
               ],
               ["Keys", "ML-DSA-87 key files in the flexaccess-keys format"],
@@ -85,7 +92,7 @@ const text: GuideText = {
               ],
               [
                 <a href="#endpoint-ids">Endpoint IDs</a>,
-                "Who dials whom; a long-lived client's connections can be linked",
+                "Who dials whom; a long-lived client's connections can be linked. It is an address, not the server's identity",
                 "Ed25519, iroh's only identity algorithm",
               ],
               [
@@ -169,15 +176,30 @@ const text: GuideText = {
               <strong>Traffic: AES-256-GCM.</strong>
             </li>
             <li>
-              <strong>Authentication: ML-DSA-87, both ways.</strong> The server
-              proves its key first, and the client checks it against the{" "}
-              <code>SHA384:</code> fingerprint it pinned. Only then does the
-              client prove its own key, which the server checks against its
-              authorized keys. Each proof signs the connection's own TLS
-              session, so a captured handshake proves nothing on another
-              connection.
+              <strong>Server identity: ML-DSA-87, like an SSH host key.</strong>{" "}
+              The server's authentication key does the job of an SSH host key,
+              and the <code>SHA384:</code> fingerprint a client pins does the
+              job of its <code>known_hosts</code> entry. Unlike SSH, there is no
+              trust on first use: a client is given the fingerprint before it
+              connects (in its config, its app profile, or at flextunnel's{" "}
+              <code>--quick</code> prompt), and none of the tools connects
+              without one. The server proves its key first, on every connection,
+              and a client that gets no valid proof closes the connection before
+              it sends its own key, its proof or any data.
+            </li>
+            <li>
+              <strong>
+                Client access: ML-DSA-87, like SSH authorized keys.
+              </strong>{" "}
+              Only then does the client prove its own key, which the server
+              checks against its ssh-style authorized-keys list.
             </li>
           </ul>
+          <p>
+            Each proof signs the connection's own TLS session, so a captured
+            handshake proves nothing on another connection, and a relay or
+            anyone else in the middle cannot pass one on.
+          </p>
           <p>
             <strong>
               The end-to-end data path is the same through a relay.
@@ -246,7 +268,10 @@ const text: GuideText = {
           <p>
             An endpoint ID, what a client dials, is an Ed25519 key, because iroh
             has no other kind and does not plan to change it before a new major
-            version. It only says where to dial; no authentication rests on it.
+            version. It is an address, not an identity: it says where to dial,
+            the way a host name does in SSH, and no authentication rests on it.
+            What identifies the server is its ML-DSA-87 key, checked against the
+            pinned fingerprint (see <a href="#covered">Your data: covered</a>).
           </p>
           <p>
             Someone able to forge Ed25519 could claim a server's endpoint ID and
