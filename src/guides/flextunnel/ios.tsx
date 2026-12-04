@@ -333,7 +333,7 @@ const text: GuideText = {
               Tap <Ui>+</Ui>, then <Ui>Generate New Key…</Ui> and give it a name
               (for example <code>this phone</code>); or{" "}
               <Ui>Enter Existing Key…</Ui> to paste an{" "}
-              <code>ed25519-sec:…</code> secret key made elsewhere.
+              <code>mldsa87-sec:…</code> secret key made elsewhere.
             </li>
             <li>
               The checked key is the one the app uses; tap another key to
@@ -341,7 +341,7 @@ const text: GuideText = {
             </li>
             <li>
               Back on the setup screen, the key's public key (
-              <code>ed25519-pub:…</code>) is shown under <Ui>Auth key</Ui>. Copy
+              <code>mldsa87-pub:…</code>) is shown under <Ui>Auth key</Ui>. Copy
               it with the copy button and put it on each server's authorized
               keys.
             </li>
@@ -384,6 +384,14 @@ const text: GuideText = {
                 </>,
               ],
               [
+                <Ui>Server key fingerprint</Ui>,
+                <>
+                  The fingerprint of the server's authentication key (
+                  <code>SHA384:…</code>), which the server logs at startup. The
+                  app connects only to a server that proves the key behind it.
+                </>,
+              ],
+              [
                 <>
                   <Ui>Domains</Ui> (under <Ui>Also send through it</Ui>)
                 </>,
@@ -415,10 +423,10 @@ const text: GuideText = {
           <h3 id="fetch-from-server">Fetch from Server</h3>
           <p>
             To start from the server's own lists, tap <Ui>Fetch from Server</Ui>{" "}
-            in the editor. It needs the node id and a key the server already
-            authorizes, and <strong>replaces</strong> both rule fields; review
-            them, then save. The server still enforces its own lists, so a route
-            only chooses the server.
+            in the editor. It needs the node id, the server key fingerprint and
+            a key the server already authorizes, and <strong>replaces</strong>{" "}
+            both rule fields; review them, then save. The server still enforces
+            its own lists, so a route only chooses the server.
           </p>
           <Still
             name="ios-destination-editor-fetched"
@@ -667,7 +675,19 @@ const text: GuideText = {
               <>
                 A destination shows <code>Refused</code>
               </>,
-              <>Put the key's public half on the server's authorized keys.</>,
+              <>
+                Put the key's public half on the server's authorized keys, and
+                check the destination's <Ui>Server key fingerprint</Ui> against
+                the one the server logs.
+              </>,
+            ],
+            [
+              <>
+                A destination reads{" "}
+                <code>No server key fingerprint — tap to enter it</code> and the
+                start button is disabled
+              </>,
+              <>Tap the destination and enter its server's key fingerprint.</>,
             ],
             [
               <>
