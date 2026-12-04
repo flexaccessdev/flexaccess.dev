@@ -49,7 +49,10 @@ export function ConnectionSecurity({
           other kind. They only say where to dial; no authentication rests on
           them. Someone able to forge Ed25519 could take over a server's
           connections — denying service and seeing who dials whom — but could
-          not complete the server's proof, so a client would send it nothing.
+          not complete the server's proof, so a client would send it neither its
+          ML-DSA-87 key and proof nor any traffic. iroh's handshake does show
+          the client's endpoint ID before any proof, so connections from one
+          long-lived client ID can be linked.
         </li>
         <li>
           <strong>The TLS to relays and address lookup services</strong> uses
@@ -74,10 +77,11 @@ export function RelayTlsNote() {
   return (
     <>
       A relay reached over HTTPS, or the proxy or CDN in front of it, must offer
-      TLS 1.3 with X25519 or ML-KEM-1024 key exchange. A front limited to TLS
-      1.2, or to P-256 / P-384, fails the handshake even though the relay is up.
-      Upstream <code>iroh-relay</code> and Cloudflare work as configured by
-      default.
+      TLS 1.3 with X25519 or ML-KEM-1024 key exchange and the cipher suite{" "}
+      <code>TLS_AES_256_GCM_SHA384</code> or <code>TLS_AES_128_GCM_SHA256</code>
+      . A front limited to TLS 1.2, or to P-256 / P-384, or to ChaCha20, fails
+      the handshake even though the relay is up. Upstream{" "}
+      <code>iroh-relay</code> and Cloudflare work as configured by default.
     </>
   );
 }

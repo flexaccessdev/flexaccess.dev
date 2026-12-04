@@ -465,7 +465,7 @@ export const flextunnel: Product = {
     {
       group: "Security",
       title: "Mutual keys",
-      body: "The server proves its key against the fingerprint each destination pins before the client sends anything; then every client proves its own keypair. Both proofs sign the connection's TLS session, so a captured handshake can't be replayed, and whoever runs the server decides which public keys get in.",
+      body: "The server proves its key against the fingerprint each destination pins before a client sends its own public key, its proof or any traffic; then every client proves its own keypair. Both proofs sign the connection's TLS session, so a captured handshake can't be replayed, and whoever runs the server decides which public keys get in.",
     },
     {
       group: "Security",

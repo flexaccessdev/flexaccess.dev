@@ -658,9 +658,9 @@ remote_port = 5432`}
                 <>
                   The fingerprint of the server's authentication key (
                   <code>SHA384:…</code>), which the server logs at startup. The
-                  server must prove that key before the client sends it
-                  anything. Get it from the server's operator, not from the
-                  connection.
+                  server must prove that key before the client sends it its own
+                  key, its proof or any traffic. Get it from the server's
+                  operator, not from the connection.
                 </>,
               ),
               key(

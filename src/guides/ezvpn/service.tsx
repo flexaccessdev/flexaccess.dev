@@ -358,14 +358,23 @@ nssm remove  ezvpn-work confirm   # uninstall`}
           <Steps>
             <li>
               <p>
-                <strong>Files.</strong> Keep the config, both server keys, and{" "}
+                <strong>Files.</strong> Keep the config and{" "}
                 <code>authorized_keys</code> in <code>%ProgramData%\ezvpn</code>
-                , and create the log directory, which NSSM does not:
+                , which other local users can read. Put both server keys in a{" "}
+                <code>keys</code> directory that only SYSTEM and Administrators
+                can open, restricted before any key is written to it, since
+                neither key tool sets a key file's permissions on Windows. Then
+                create the log directory, which NSSM does not:
               </p>
               <CodeBlock
                 code={String.raw`$dir = "$env:ProgramData\ezvpn"
-ezvpn generate-server-key --output "$dir\vpn-server.key"
-flexaccess-keys generate-auth-key "vpn server" -o "$dir\vpn-server-auth.key"
+$keys = "$dir\keys"
+New-Item -ItemType Directory -Force $keys | Out-Null
+# S-1-5-18 = SYSTEM, S-1-5-32-544 = Administrators (SIDs, so this also
+# works on a non-English Windows); files created inside inherit this
+icacls $keys /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"
+ezvpn generate-server-key --output "$keys\vpn-server.key"
+flexaccess-keys generate-auth-key "vpn server" -o "$keys\vpn-server-auth.key"
 # then put vpn_server.toml and authorized_keys in $dir
 New-Item -ItemType Directory -Force "$dir\logs" | Out-Null`}
               />
@@ -377,24 +386,11 @@ New-Item -ItemType Directory -Force "$dir\logs" | Out-Null`}
               <CodeBlock
                 title="vpn_server.toml"
                 code={String.raw`[auth]
-auth_key_file = 'C:\ProgramData\ezvpn\vpn-server-auth.key'
+auth_key_file = 'C:\ProgramData\ezvpn\keys\vpn-server-auth.key'
 authorized_keys_file = 'C:\ProgramData\ezvpn\authorized_keys'
 
 [iroh]
-secret_file = 'C:\ProgramData\ezvpn\vpn-server.key'`}
-              />
-            </li>
-            <li>
-              <p>
-                <strong>Permissions.</strong> Other local users can read{" "}
-                <code>%ProgramData%\ezvpn</code>; take both server keys out of
-                their reach:
-              </p>
-              <CodeBlock
-                code={String.raw`# S-1-5-18 = SYSTEM, S-1-5-32-544 = Administrators
-# (SIDs, so the command also works on a non-English Windows)
-icacls "$dir\vpn-server.key" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"
-icacls "$dir\vpn-server-auth.key" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"`}
+secret_file = 'C:\ProgramData\ezvpn\keys\vpn-server.key'`}
               />
             </li>
             <li>

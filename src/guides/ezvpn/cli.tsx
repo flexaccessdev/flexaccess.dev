@@ -56,8 +56,9 @@ flexaccess-keys show-auth-key --private-key-file client.key
                 <strong>fingerprint</strong> of its authentication key (
                 <code>SHA384:…</code>), which says who must answer. The server
                 logs both when it starts. Get the fingerprint from the operator
-                rather than from the connection: the client sends nothing about
-                itself until the server has proven the key it names.
+                rather than from the connection: the client sends neither its
+                public key and proof nor any traffic until the server has proven
+                the key it names.
               </p>
             </li>
           </Steps>
@@ -542,8 +543,8 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
                 <>
                   The fingerprint of the server's authentication key (
                   <code>SHA384:…</code>), which the server logs at startup. The
-                  server must prove that key before the client sends anything
-                  else. Required.
+                  server must prove that key before the client sends its own
+                  key, its proof or any traffic. Required.
                 </>,
               ],
               [

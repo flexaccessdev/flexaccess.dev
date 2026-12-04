@@ -43,7 +43,7 @@ const sharedIdea: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: KeyRound,
     title: "Mutually authenticated",
-    body: "Both ends prove ML-DSA-87 keys, a post-quantum signature, bound to the connection. The server proves the key a client pinned before the client sends anything; then the server checks the client's key against its authorized-keys file.",
+    body: "Both ends prove ML-DSA-87 keys, a post-quantum signature, bound to the connection. The server proves the key a client pinned before the client sends its own key, its proof or any traffic; then the server checks the client's key against its authorized-keys file.",
   },
 ];
 
