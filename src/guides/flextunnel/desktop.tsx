@@ -201,8 +201,8 @@ const text: GuideText = {
                 <>
                   The fingerprint of the server's authentication key (
                   <code>SHA384:…</code>), as its operator gave it. The server
-                  must prove that key before this app sends it anything.
-                  Required.
+                  must prove that key before this app sends it its own key, its
+                  proof or any traffic. Required.
                 </>,
               ],
               [

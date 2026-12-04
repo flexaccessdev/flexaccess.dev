@@ -150,8 +150,8 @@ flextunnel show-iroh-id --secret-file server.key     # prints it again later`}
           <p>
             On the server, make its authentication key and print its{" "}
             <strong>fingerprint</strong>. Clients pin it: on every connection
-            the server has to prove this key before a client sends it anything,
-            the client's own key included.
+            the server has to prove this key before a client sends it its own
+            ML-DSA-87 key, its proof or any traffic.
           </p>
           <CodeBlock
             title="On the server"
