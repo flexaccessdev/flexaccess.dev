@@ -159,8 +159,8 @@ reset_hosts
 # With --install IPv6 stays on until the installers have run: a host whose
 # resolver is reached over IPv6 cannot download anything without it.
 [ "$INSTALL" = 1 ] || set_ipv6 1
-on_server 'mkdir -p ~/demo'
-on_client 'mkdir -p ~/demo'
+on_server 'mkdir -p ~/demo ~/.local/bin'
+on_client 'mkdir -p ~/demo ~/.local/bin'
 if [ "$INSTALL" = 0 ]; then
   tools="command -v flextunnel"
   [ "$QUICK" = 1 ] || tools+=" && command -v flexaccess-keys"
@@ -278,7 +278,8 @@ keyed_demo() {
   wait_prompt "$CLIENT_PANE"
   pause 0.8
   run "$CLIENT_PANE" "flexaccess-keys show-auth-key --private-key-file client.key"
-  wait_for "$CLIENT_PANE" '^mldsa87-pub:'
+  # The key wraps past the top of the pane: wait for its end, the comment.
+  wait_for "$CLIENT_PANE" "[A-Za-z0-9_-]{40,} $CLIENT_HOST\$"
   wait_prompt "$CLIENT_PANE"
   local client_pub
   client_pub="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"

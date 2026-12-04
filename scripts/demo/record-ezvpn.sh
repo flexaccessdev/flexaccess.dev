@@ -105,8 +105,8 @@ reset_hosts
 # With --install IPv6 stays on until the installers have run: a host whose
 # resolver is reached over IPv6 cannot download anything without it.
 [ "$INSTALL" = 1 ] || set_ipv6 1
-on_server 'mkdir -p ~/demo'
-on_client 'mkdir -p ~/demo'
+on_server 'mkdir -p ~/demo ~/.local/bin'
+on_client 'mkdir -p ~/demo ~/.local/bin'
 if [ "$INSTALL" = 0 ]; then
   on_server 'command -v ezvpn >/dev/null && bash -lc "command -v flexaccess-keys" >/dev/null' \
     || { echo "ezvpn or flexaccess-keys missing on server (or pass --install)" >&2; exit 1; }
@@ -189,7 +189,8 @@ run "$CLIENT_PANE" "flexaccess-keys generate-auth-key \"$CLIENT_HOST\" -o client
 wait_prompt "$CLIENT_PANE"
 pause 0.8
 run "$CLIENT_PANE" "flexaccess-keys show-auth-key --private-key-file client.key"
-wait_for "$CLIENT_PANE" '^mldsa87-pub:'
+# The key wraps past the top of the pane: wait for its end, the comment.
+wait_for "$CLIENT_PANE" "[A-Za-z0-9_-]{40,} $CLIENT_HOST\$"
 wait_prompt "$CLIENT_PANE"
 CLIENT_PUB="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
 [[ "$CLIENT_PUB" == mldsa87-pub:* ]] || { echo "could not read the client public key" >&2; exit 1; }
