@@ -18,11 +18,12 @@ const text: GuideText = {
     <>
       <p>
         What the post-quantum cryptography in ezvpn, flextunnel and tunnel-rs
-        covers, and what it leaves classical or unencrypted. In short: your
-        traffic and both ends' authentication are post-quantum, on a direct path
-        and through a relay alike. The connection to a relay, iroh's endpoint
-        IDs, and mDNS on the local network are not; they carry metadata, not
-        your traffic.
+        covers, and what it leaves classical or unencrypted. In short: your data
+        is post-quantum. Your traffic and both ends' authentication are
+        protected end to end, on a direct path and through a relay alike. Only
+        metadata is not: the connection to a relay, iroh's endpoint IDs, and
+        mDNS on the local network can show who connects to whom, never what they
+        send.
       </p>
       <p className="pq-asof">
         As of ezvpn v0.0.79, flextunnel v0.0.117 and tunnel-rs v0.7.0, all on
@@ -35,55 +36,66 @@ const text: GuideText = {
       id: "summary",
       title: "At a glance",
       body: (
-        <Table
-          head={["Layer", "Protected by", "Post-quantum"]}
-          rows={[
-            [
-              "Your traffic, direct or relayed",
-              <>
-                ML-KEM-1024 key exchange, AES-256-GCM, end to end from client to
-                server
-              </>,
-              "Yes",
-            ],
-            [
-              "Server authentication",
-              <>
-                ML-DSA-87 proof bound to the session, checked against a pinned{" "}
-                <code>SHA384:</code> fingerprint
-              </>,
-              "Yes",
-            ],
-            [
-              "Client authentication",
-              <>
-                ML-DSA-87 proof bound to the session, checked against the
-                server's authorized keys
-              </>,
-              "Yes",
-            ],
-            [
-              "Keys at rest",
-              "ML-DSA-87 key files in the flexaccess-keys format",
-              "Yes",
-            ],
-            [
-              "Connections to relays and lookup servers",
-              "TLS with X25519 and classical certificates",
-              <strong>No</strong>,
-            ],
-            [
-              "Endpoint IDs",
-              "Ed25519, iroh's only identity algorithm",
-              <strong>No</strong>,
-            ],
-            [
-              "mDNS on the local network",
-              "Nothing: plaintext multicast",
-              <strong>No, not encrypted at all</strong>,
-            ],
-          ]}
-        />
+        <>
+          <h3>Your data: post-quantum</h3>
+          <p>
+            What you send through the tunnel, and who is allowed to connect at
+            all, is protected end to end with post-quantum algorithms, on a
+            direct path and through a relay alike.
+          </p>
+          <Table
+            head={["What", "Protected by"]}
+            rows={[
+              [
+                "Your traffic, direct or relayed",
+                <>
+                  ML-KEM-1024 key exchange and AES-256-GCM, end to end from
+                  client to server
+                </>,
+              ],
+              [
+                "Who may connect",
+                <>
+                  ML-DSA-87 proofs both ways, bound to the session: the server's
+                  against a pinned <code>SHA384:</code> fingerprint, the
+                  client's against the server's authorized keys
+                </>,
+              ],
+              ["Keys", "ML-DSA-87 key files in the flexaccess-keys format"],
+            ]}
+          />
+          <h3>Metadata: not post-quantum</h3>
+          <p>
+            Some of what it takes to find and reach a peer is classical, and
+            mDNS is not encrypted at all. None of it carries your traffic, a key
+            or a proof; it can show who connects to whom, through which relay,
+            and when. For typical use that is not a concern; it matters only if
+            that pattern is itself sensitive to you.
+          </p>
+          <Table
+            head={["What", "What it shows", "Protected by"]}
+            rows={[
+              [
+                <a href="#relays">Connections to relays and lookup servers</a>,
+                <>
+                  Which endpoint IDs use which relay; with custom relays, the
+                  relay token, which grants use of the relay, not of your server
+                </>,
+                "TLS with X25519 and classical certificates",
+              ],
+              [
+                <a href="#endpoint-ids">Endpoint IDs</a>,
+                "Who dials whom; a long-lived client's connections can be linked",
+                "Ed25519, iroh's only identity algorithm",
+              ],
+              [
+                <a href="#mdns">mDNS on the local network</a>,
+                "Endpoint ID, local addresses and home relay, to anyone on the same network",
+                "Nothing: plaintext multicast",
+              ],
+            ]}
+          />
+        </>
       ),
     },
     {
@@ -138,7 +150,7 @@ const text: GuideText = {
     },
     {
       id: "covered",
-      title: "Covered: your traffic and authentication",
+      title: "Your data: covered",
       body: (
         <>
           <p>
@@ -182,7 +194,7 @@ const text: GuideText = {
     },
     {
       id: "relays",
-      title: "Not covered: metadata on iroh relays",
+      title: "Metadata: connections to iroh relays",
       body: (
         <>
           <p>
@@ -228,7 +240,7 @@ const text: GuideText = {
     },
     {
       id: "endpoint-ids",
-      title: "Not covered: endpoint IDs",
+      title: "Metadata: endpoint IDs",
       body: (
         <>
           <p>
@@ -250,7 +262,7 @@ const text: GuideText = {
     },
     {
       id: "mdns",
-      title: "Not covered: mDNS on the local network",
+      title: "Metadata: mDNS on the local network",
       body: (
         <>
           <p>
