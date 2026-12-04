@@ -42,8 +42,10 @@ const text: GuideText = {
           </Callout>
           <ul>
             <li>
-              A running flextunnel server and its <strong>endpoint ID</strong>{" "}
-              (node id): a <a href="/flextunnel/cli">CLI server</a>, or the{" "}
+              A running flextunnel server, its <strong>endpoint ID</strong>{" "}
+              (node id) and its <strong>key fingerprint</strong> (
+              <code>SHA384:…</code>), both of which it shows at startup: a{" "}
+              <a href="/flextunnel/cli">CLI server</a>, or the{" "}
               <a href="/flextunnel/desktop#server">desktop app's</a> server
               role.
             </li>
@@ -95,11 +97,11 @@ const text: GuideText = {
                 and next to <Ui>Auth key</Ui> tap <Ui>Manage</Ui>. Tap{" "}
                 <Ui>+</Ui>, then <Ui>Generate new key…</Ui>, or{" "}
                 <Ui>Enter existing key…</Ui> to paste an{" "}
-                <code>ed25519-sec:…</code> key. Go back and choose the key under{" "}
+                <code>mldsa87-sec:…</code> key. Go back and choose the key under{" "}
                 <Ui>Auth key</Ui>, then save.
               </p>
               <p>
-                Copy its public key (<code>ed25519-pub:…</code>) with{" "}
+                Copy its public key (<code>mldsa87-pub:…</code>) with{" "}
                 <Ui>Copy public key</Ui> in the key's menu, and put it in each
                 server's authorized keys.
               </p>
@@ -108,15 +110,19 @@ const text: GuideText = {
               <strong>Destinations.</strong> Tap <Ui>+</Ui> next to{" "}
               <Ui>Destinations</Ui>. Enter a <Ui>Name</Ui> (one DNS label, for
               example <code>nas</code>) and the <Ui>Server node id</Ui> the
-              server prints (<code>SERVER_ENDPOINT_ID</code>).{" "}
+              server prints (<code>SERVER_ENDPOINT_ID</code>), and the{" "}
+              <Ui>Server key fingerprint</Ui> (<code>SHA384:…</code>) it shows
+              at startup: the app connects only to a server that proves the key
+              behind it.{" "}
               <code>nas.localhost.flextunnel.internal:&lt;port&gt;</code> then
               reaches that port on the server itself. Under{" "}
               <Ui>Routes (optional)</Ui>, domains (<code>name</code>,{" "}
               <code>*.suffix</code> or <code>*</code>, such as{" "}
               <code>*.corp.example</code>) and IP ranges (such as{" "}
               <code>10.0.0.0/8</code>) send more hosts through this server; the
-              server must route them too. <Ui>Fetch from server</Ui> fills the
-              routes with the server's own lists. Save.
+              server must route them too. <Ui>Fetch from server</Ui>, once the
+              node id and the fingerprint are in, fills the routes with the
+              server's own lists. Save.
             </li>
             <li>
               <strong>Port forwards</strong> (optional). Tap <Ui>+</Ui> next to{" "}
@@ -311,7 +317,9 @@ const text: GuideText = {
           </li>
           <li>
             A destination showing <code>Refused</code> means its server doesn't
-            authorize the auth key: add the key's public half there.
+            authorize the auth key, or doesn't prove the key its{" "}
+            <Ui>Server key fingerprint</Ui> names: add the key's public half
+            there, and check the fingerprint against the one the server shows.
           </li>
           <li>
             A destination that never connects, though its server runs and its
