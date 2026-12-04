@@ -1,6 +1,16 @@
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Steps, Still, Table, Ui, UiPath } from "../visuals";
+import { Steps, Table, Ui, UiPath } from "../visuals";
+import {
+  ClientMock,
+  DestinationEditorMock,
+  DestinationMock,
+  ForwardEditorMock,
+  KeysMock,
+  ServerIntroMock,
+  ServerMock,
+  TrayMock,
+} from "./desktop-mockups";
 
 const LOOPBACK = "<name>.localhost.flextunnel.internal";
 const SERVER_PAGE = "http://flextunnel.internal/servers/<name>/";
@@ -120,10 +130,7 @@ const text: GuideText = {
             computer. <Ui>Proxy & forwards</Ui> holds the client's switch,
             proxies and port forwards.
           </p>
-          <Still
-            name="desktop-client"
-            caption="The client running with two connected destinations, the SOCKS5 proxy and a port forward. Screenshots on this page were taken on macOS with flextunnel 0.0.115, as the sidebar shows."
-          />
+          <ClientMock caption="The client running with two connected destinations, the SOCKS5 proxy and a port forward. The pictures on this page are drawings of the macOS app; on Windows it looks the same in its own window." />
         </>
       ),
     },
@@ -136,10 +143,7 @@ const text: GuideText = {
             An auth key is how a server knows this computer. Any number of
             destinations can use the same key.
           </p>
-          <Still
-            name="desktop-keys"
-            caption="The Keys pane: one key, its public half, and the destinations that use it."
-          />
+          <KeysMock caption="The Keys pane: one key, its public half, and the destinations that use it." />
           <Steps>
             <li>
               Select <Ui>Keys</Ui> in the sidebar and click <Ui>+ Add key</Ui>.
@@ -235,10 +239,7 @@ const text: GuideText = {
             Click <Ui>Save</Ui>. The server must authorize the key's public
             half.
           </p>
-          <Still
-            name="desktop-destination-editor"
-            caption="Adding the destination nas: its server node id, the domains and CIDRs to send through it, and the auth key."
-          />
+          <DestinationEditorMock caption="Adding the destination nas: its server node id and server key fingerprint, the domains and CIDRs to send through it, and the auth key." />
 
           <p>
             Select a destination in the sidebar to see its state, its routes,
@@ -246,10 +247,7 @@ const text: GuideText = {
             server doesn't fully route is marked <code>server: partial</code> or{" "}
             <code>server: none</code>.
           </p>
-          <Still
-            name="desktop-destination"
-            caption="A connected destination: its settings, the server's own loopback name, its routes, and its server's status page."
-          />
+          <DestinationMock caption="A connected destination: its settings with the pinned server key, the server's own loopback name, its routes, and its server's status page." />
 
           <h3 id="fetch-from-server">Fetch from server</h3>
           <p>
@@ -335,10 +333,7 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             on one of its routes. Each forward's row shows which destination
             carries it (<code>via nas</code>), or <code>no route</code>.
           </p>
-          <Still
-            name="desktop-forward-editor"
-            caption="Adding a port forward: local port 5432 to db.home.example:5432, reached through whichever destination routes it."
-          />
+          <ForwardEditorMock caption="Adding a port forward: local port 5432 to db.home.example:5432, reached through whichever destination routes it." />
         </>
       ),
     },
@@ -383,10 +378,7 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             computer, and the network it is on, from anywhere. Nothing needs
             opening on your router.
           </p>
-          <Still
-            name="desktop-server-intro"
-            caption="Set up server… opens this page first: what a server needs, in three steps."
-          />
+          <ServerIntroMock caption="Set up server… opens this page first: what a server needs, in three steps." />
           <h3 id="server-setup">Set it up</h3>
           <Steps>
             <li>
@@ -418,10 +410,7 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             </li>
           </Steps>
           <p>The server starts with its first authorized client.</p>
-          <Still
-            name="desktop-server"
-            caption="This computer's server, running with one authorized client: its endpoint ID, the authorized clients, and the tunnel set."
-          />
+          <ServerMock caption="This computer's server, running with one authorized client: its endpoint ID and key fingerprint, the authorized clients, and the tunnel set." />
 
           <h3 id="server-reach">What clients reach</h3>
           <p>
@@ -473,10 +462,7 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             items, and has <Ui>Copy Endpoint ID</Ui>,{" "}
             <Ui>Copy Key Fingerprint</Ui> and <Ui>Quit flextunnel</Ui>.
           </p>
-          <Still
-            name="desktop-tray"
-            caption="The menu bar menu with the client and the server both running."
-          />
+          <TrayMock caption="The menu bar menu with the client and the server both running." />
         </>
       ),
     },

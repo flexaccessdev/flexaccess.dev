@@ -1,6 +1,15 @@
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Steps, Still, Ui } from "../visuals";
+import { Steps, Ui } from "../visuals";
+import {
+  ConnectionPathMock,
+  DetailMock,
+  KeysMock,
+  ProfileAdvancedMock,
+  ProfileEditorMock,
+  TrayMock,
+  WelcomeMock,
+} from "./windows-mockups";
 
 const RELEASES =
   "https://github.com/flexaccessdev/ezvpn-windows/releases/latest";
@@ -99,10 +108,7 @@ const text: GuideText = {
             the two steps below: <Ui>Create an auth key</Ui> and{" "}
             <Ui>Add profile</Ui>.
           </p>
-          <Still
-            name="ezvpn-win-welcome"
-            caption="First launch. Screenshots on this page were taken with the app 0.0.21 on core 0.0.76, as its left pane shows."
-          />
+          <WelcomeMock caption="First launch. The pictures on this page are drawings of the app; its left pane shows the app's, the core's and the protocol's versions." />
         </>
       ),
     },
@@ -131,10 +137,7 @@ const text: GuideText = {
               <code>authorized_keys</code> file and restart the server.
             </li>
           </Steps>
-          <Still
-            name="ezvpn-win-keys"
-            caption="Auth keys with one key, its public half below its name, and the form to add another."
-          />
+          <KeysMock caption="Auth keys with one key, its public half below its name, and the form to add another." />
           <p>
             To reuse a key from another device or from{" "}
             <code>flexaccess-keys generate-auth-key</code>, paste its{" "}
@@ -163,10 +166,7 @@ const text: GuideText = {
             address family through the tunnel. See{" "}
             <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
           </p>
-          <Still
-            name="ezvpn-win-profile-editor"
-            caption="A new profile: name, the server's node id and key fingerprint, the auth key with its public key, and the routes to send through the tunnel."
-          />
+          <ProfileEditorMock caption="A new profile: name, the server's node id and key fingerprint, the auth key with its public key, and the routes to send through the tunnel." />
           <p>
             Click <Ui>Save</Ui>. Custom relays and reconnect settings are under{" "}
             <Ui>Advanced</Ui>; see <a href="#advanced">Advanced settings</a>. A
@@ -193,18 +193,12 @@ const text: GuideText = {
             </a>
             .
           </p>
-          <Still
-            name="ezvpn-win-detail"
-            caption="Connected: the status card, the Connection card, and the profile's settings below."
-          />
+          <DetailMock caption="Connected: the status card, the Connection card, and the profile's settings below, with the pinned server key fingerprint." />
           <p>
             <Ui>Connection path…</Ui> shows whether the server is reached
             directly or through a relay, and the health of any custom relays.
           </p>
-          <Still
-            name="ezvpn-win-connection-path"
-            caption="Connection path…: the relay and the direct path, with the one in use marked active."
-          />
+          <ConnectionPathMock caption="Connection path…: the relay and the direct path, with the one in use marked active." />
         </>
       ),
     },
@@ -231,10 +225,7 @@ const text: GuideText = {
             tunnel keep running. Right-click the icon to connect a profile,{" "}
             <Ui>Disconnect</Ui>, <Ui>Show ezvpn</Ui>, or <Ui>Quit ezvpn</Ui>.
           </p>
-          <Still
-            name="ezvpn-win-tray"
-            caption="The tray menu while connected."
-          />
+          <TrayMock caption="The tray menu while connected." />
         </>
       ),
     },
@@ -243,10 +234,7 @@ const text: GuideText = {
       title: "Advanced settings",
       body: (
         <>
-          <Still
-            name="ezvpn-win-profile-editor-advanced"
-            caption="The profile editor scrolled to Advanced."
-          />
+          <ProfileAdvancedMock caption="The profile editor scrolled to Advanced." />
           <ul>
             <li>
               <Ui>Custom relay URLs</Ui>: leave blank for the default relays. If

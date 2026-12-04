@@ -1,6 +1,7 @@
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Steps, Still, StillRow, Ui, UiPath } from "../visuals";
+import { Steps, Ui, UiPath } from "../visuals";
+import { SetupMocks, SplitDnsMock } from "./android-mockups";
 
 const RELEASES =
   "https://github.com/flexaccessdev/ezvpn-android/releases/latest";
@@ -106,22 +107,11 @@ adb install ezvpn.apk`}
               connection; allow it.
             </li>
           </Steps>
-          <StillRow
-            items={[
-              {
-                name: "ezvpn-android-list",
-                caption:
-                  "Profiles, one connected. Taken with the app 0.0.3 on core 0.0.77, as its footer shows.",
-              },
-              {
-                name: "ezvpn-android-profile-editor",
-                caption:
-                  "A new profile: name, server node id, server key fingerprint and auth key.",
-              },
-              {
-                name: "ezvpn-android-detail",
-                caption: "A connected profile with its addresses and routes.",
-              },
+          <SetupMocks
+            captions={[
+              "Profiles, one connected.",
+              "A new profile: name, server node id, server key fingerprint and auth key.",
+              "A connected profile with its addresses and routes.",
             ]}
           />
         </>
@@ -180,10 +170,7 @@ adb install ezvpn.apk`}
             tunnel; everything else keeps the network's normal DNS. With servers
             but no match domains, the servers answer every name.
           </p>
-          <Still
-            name="ezvpn-android-profile-editor-routes"
-            caption="Further down the profile: an IPv4 route, and split DNS for home.example through 192.168.50.1."
-          />
+          <SplitDnsMock caption="Further down the profile: an IPv4 route, and split DNS for home.example through 192.168.50.1." />
           <p>
             The app does this through a DNS forwarder inside the tunnel, listed
             as <Ui>DNS forwarder (in-tunnel)</Ui> on the detail screen.
