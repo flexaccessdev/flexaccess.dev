@@ -422,6 +422,7 @@ sudo iptables -A FORWARD -d 10.0.0.0/24 -m conntrack --ctstate RELATED,ESTABLISH
           <CodeBlock
             code={`sudo ezvpn client start \\
   --server-node-id SERVER_ENDPOINT_ID \\
+  --server-fingerprint SERVER_KEY_FINGERPRINT \\
   --auth-key-file ./client.key \\
   --route 192.168.1.0/24 \\
   --route6 <SITE_IPV6_PREFIX>`}

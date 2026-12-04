@@ -9,7 +9,7 @@
 #
 # Needs tmux, node and asciinema (3.x) here, and on both hosts: Linux, passwordless
 # sudo, and ssh access from this machine. Without --install the hosts must
-# already have `ezvpn` (both) and `flexaccess-keys` (client) installed, which is
+# already have `ezvpn` and `flexaccess-keys` installed (both), which is
 # how to record against an unreleased build; with --install the recording
 # starts with the install one-liners and so shows the latest release.
 #
@@ -108,7 +108,8 @@ reset_hosts
 on_server 'mkdir -p ~/demo'
 on_client 'mkdir -p ~/demo'
 if [ "$INSTALL" = 0 ]; then
-  on_server 'command -v ezvpn >/dev/null' || { echo "ezvpn missing on server (or pass --install)" >&2; exit 1; }
+  on_server 'command -v ezvpn >/dev/null && bash -lc "command -v flexaccess-keys" >/dev/null' \
+    || { echo "ezvpn or flexaccess-keys missing on server (or pass --install)" >&2; exit 1; }
   on_client 'command -v ezvpn >/dev/null && bash -lc "command -v flexaccess-keys" >/dev/null' \
     || { echo "ezvpn or flexaccess-keys missing on client (or pass --install)" >&2; exit 1; }
 fi
@@ -161,9 +162,17 @@ if [ "$INSTALL" = 1 ]; then
   wait_for "$SERVER_PANE" 'Installation completed' 120
   wait_for "$CLIENT_PANE" 'Installation completed' 120
   wait_prompt "$CLIENT_PANE"
+  wait_prompt "$SERVER_PANE"
   pause 1.5
-  run "$CLIENT_PANE" "$KEYS_INSTALL"
+  # Both hosts make keys with flexaccess-keys: the server its own, the client
+  # its own.
+  tm set-window-option -t demo synchronize-panes on
+  type_text "$SERVER_PANE" "$KEYS_INSTALL"
+  enter "$SERVER_PANE"
+  tm set-window-option -t demo synchronize-panes off
+  wait_for "$SERVER_PANE" 'flexaccess-keys.*from your terminal' 120
   wait_for "$CLIENT_PANE" 'flexaccess-keys.*from your terminal' 120
+  wait_prompt "$SERVER_PANE"
   wait_prompt "$CLIENT_PANE"
   pause 2.5
   clear_pane "$SERVER_PANE"
@@ -180,33 +189,46 @@ run "$CLIENT_PANE" "flexaccess-keys generate-auth-key \"$CLIENT_HOST\" -o client
 wait_prompt "$CLIENT_PANE"
 pause 0.8
 run "$CLIENT_PANE" "flexaccess-keys show-auth-key --private-key-file client.key"
-wait_for "$CLIENT_PANE" '^ed25519-pub:'
+wait_for "$CLIENT_PANE" '^mldsa87-pub:'
 wait_prompt "$CLIENT_PANE"
-CLIENT_PUB="$(on_client '~/.local/bin/flexaccess-keys show-auth-key --private-key-file ~/demo/client.key 2>/dev/null || flexaccess-keys show-auth-key --private-key-file ~/demo/client.key')"
-[[ "$CLIENT_PUB" == ed25519-pub:* ]] || { echo "could not read the client public key" >&2; exit 1; }
+CLIENT_PUB="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
+[[ "$CLIENT_PUB" == mldsa87-pub:* ]] || { echo "could not read the client public key" >&2; exit 1; }
 pause 2
+# An ML-DSA-87 public key is about 3.5 KB of text: clear it off the pane.
+clear_pane "$CLIENT_PANE"
 
-# 2. Server: identity, authorized key, config, start.
+# 2. Server: identity, authentication key, authorized key, config, start.
 focus "$SERVER_PANE"
-run "$SERVER_PANE" "# server: an identity key, the client's public key, a short config"
+run "$SERVER_PANE" "# server: an identity key to dial, a key to prove, the client's public key"
 pause 0.6
 run "$SERVER_PANE" "ezvpn generate-server-key --output vpn-server.key"
 wait_for "$SERVER_PANE" '^EndpointId: [0-9a-f]{64}'
 wait_prompt "$SERVER_PANE"
 SERVER_ID="$(on_server 'ezvpn show-server-id --secret-file ~/demo/vpn-server.key')"
 [[ "$SERVER_ID" =~ ^[0-9a-f]{64}$ ]] || { echo "could not read the server EndpointId" >&2; exit 1; }
+pause 1.2
+run "$SERVER_PANE" "flexaccess-keys generate-auth-key \"$SERVER_HOST\" -o vpn-server-auth.key"
+wait_prompt "$SERVER_PANE"
+pause 0.8
+run "$SERVER_PANE" "flexaccess-keys show-auth-key --private-key-file vpn-server-auth.key --fingerprint"
+wait_for "$SERVER_PANE" '^SHA384:[A-Za-z0-9_-]{64}'
+wait_prompt "$SERVER_PANE"
+SERVER_FP="$(on_server 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/vpn-server-auth.key --fingerprint"')"
+[[ "$SERVER_FP" =~ ^SHA384:[A-Za-z0-9_-]{64}$ ]] || { echo "could not read the server key fingerprint" >&2; exit 1; }
 pause 1.5
 type_text "$SERVER_PANE" "echo '"
 paste_text "$SERVER_PANE" "$CLIENT_PUB"
 run "$SERVER_PANE" "' > authorized_keys"
 wait_prompt "$SERVER_PANE"
 pause 1
+clear_pane "$SERVER_PANE"
 run "$SERVER_PANE" "cat > vpn_server.toml <<EOF"
 for line in \
   'role = "vpnserver"' \
   '[network]' \
   "network = \"$VPN_NET\"" \
   '[auth]' \
+  'auth_key_file = "./vpn-server-auth.key"' \
   'authorized_keys_file = "./authorized_keys"' \
   '[iroh]' \
   'secret_file = "./vpn-server.key"' \
@@ -221,13 +243,15 @@ run "$SERVER_PANE" "sudo ezvpn server start -c vpn_server.toml"
 wait_for "$SERVER_PANE" '\]   Node ID: [0-9a-f]{64}' 60
 pause 3
 
-# 3. Client: connect by EndpointId, look around, disconnect.
+# 3. Client: connect by EndpointId and key fingerprint, look around, disconnect.
 focus "$CLIENT_PANE"
 clear_pane "$CLIENT_PANE"
-run "$CLIENT_PANE" "# client: dial the server by its id -- no IP address, no open port"
+run "$CLIENT_PANE" "# client: dial the server by its id, and pin its key -- no IP address, no open port"
 pause 0.6
 type_text "$CLIENT_PANE" "sudo ezvpn client start --daemon --auth-key-file client.key --server-node-id "
 paste_text "$CLIENT_PANE" "$SERVER_ID"
+type_text "$CLIENT_PANE" " --server-fingerprint "
+paste_text "$CLIENT_PANE" "$SERVER_FP"
 enter "$CLIENT_PANE"
 wait_for "$SERVER_PANE" 'connected, assigned IP' 60
 wait_prompt "$CLIENT_PANE"

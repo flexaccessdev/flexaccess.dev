@@ -60,7 +60,7 @@ const text = `# flexaccess.dev
 
 > ${home.description}
 
-ezvpn and flextunnel are open source under the MIT license. Both authenticate clients with the same Ed25519 keys and share one transport crate built on iroh.
+ezvpn and flextunnel are open source under the MIT license. Both share one transport crate built on iroh, with an ML-KEM-1024 (post-quantum) key exchange, and the same ML-DSA-87 keys for mutual authentication: clients pin the server's key fingerprint, and the server lists authorized client keys.
 
 ## Overview
 
@@ -74,7 +74,7 @@ ${sections.join("\n\n")}
 - [flexaccessdev on GitHub](${ORG}): every repository, including the tools' apps.
 - [ezvpn](${ORG}/ezvpn): the VPN's source, releases and issues.
 - [flextunnel](${ORG}/flextunnel): the tunnel's source, releases and issues.
-- [flexaccess-keys](${ORG}/flexaccess-keys): the shared Ed25519 key format and its CLI.
+- [flexaccess-keys](${ORG}/flexaccess-keys): the shared ML-DSA-87 key format and its CLI.
 - [flexaccess-iroh](${ORG}/flexaccess-iroh): the shared transport crate and its design notes.
 `;
 

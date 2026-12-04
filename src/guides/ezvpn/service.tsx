@@ -137,8 +137,8 @@ ezvpn client list`}
           />
           <h3 id="systemd-server">The server</h3>
           <p>
-            Keep the config, identity key, and <code>authorized_keys</code> in{" "}
-            <code>/etc/ezvpn</code>, and use absolute paths inside{" "}
+            Keep the config, both server keys, and <code>authorized_keys</code>{" "}
+            in <code>/etc/ezvpn</code>, and use absolute paths inside{" "}
             <code>vpn_server.toml</code>, since a systemd service starts in{" "}
             <code>/</code>.
           </p>
@@ -227,13 +227,15 @@ sudo launchctl bootout   system/com.ezvpn.client.work     # stop and unload`}
 
           <h3 id="launchd-server">The server</h3>
           <p>
-            Keep the config, the identity key, and the{" "}
+            Keep the config, the identity and authentication keys, and the{" "}
             <code>authorized_keys</code> file together in the system config
             directory, readable by root only:
           </p>
           <CodeBlock
             code={`sudo install -d -m 700 /usr/local/etc/ezvpn
 sudo ezvpn generate-server-key --output /usr/local/etc/ezvpn/vpn-server.key
+sudo "$(command -v flexaccess-keys)" generate-auth-key "vpn server" \\
+  -o /usr/local/etc/ezvpn/vpn-server-auth.key
 # then put vpn_server.toml and authorized_keys in the same directory`}
           />
           <p>
@@ -243,6 +245,7 @@ sudo ezvpn generate-server-key --output /usr/local/etc/ezvpn/vpn-server.key
           <CodeBlock
             title="vpn_server.toml"
             code={`[auth]
+auth_key_file = "/usr/local/etc/ezvpn/vpn-server-auth.key"
 authorized_keys_file = "/usr/local/etc/ezvpn/authorized_keys"
 
 [iroh]
@@ -355,13 +358,14 @@ nssm remove  ezvpn-work confirm   # uninstall`}
           <Steps>
             <li>
               <p>
-                <strong>Files.</strong> Keep the config, the identity key, and{" "}
+                <strong>Files.</strong> Keep the config, both server keys, and{" "}
                 <code>authorized_keys</code> in <code>%ProgramData%\ezvpn</code>
                 , and create the log directory, which NSSM does not:
               </p>
               <CodeBlock
                 code={String.raw`$dir = "$env:ProgramData\ezvpn"
 ezvpn generate-server-key --output "$dir\vpn-server.key"
+flexaccess-keys generate-auth-key "vpn server" -o "$dir\vpn-server-auth.key"
 # then put vpn_server.toml and authorized_keys in $dir
 New-Item -ItemType Directory -Force "$dir\logs" | Out-Null`}
               />
@@ -373,6 +377,7 @@ New-Item -ItemType Directory -Force "$dir\logs" | Out-Null`}
               <CodeBlock
                 title="vpn_server.toml"
                 code={String.raw`[auth]
+auth_key_file = 'C:\ProgramData\ezvpn\vpn-server-auth.key'
 authorized_keys_file = 'C:\ProgramData\ezvpn\authorized_keys'
 
 [iroh]
@@ -382,13 +387,14 @@ secret_file = 'C:\ProgramData\ezvpn\vpn-server.key'`}
             <li>
               <p>
                 <strong>Permissions.</strong> Other local users can read{" "}
-                <code>%ProgramData%\ezvpn</code>; take the identity key out of
+                <code>%ProgramData%\ezvpn</code>; take both server keys out of
                 their reach:
               </p>
               <CodeBlock
                 code={String.raw`# S-1-5-18 = SYSTEM, S-1-5-32-544 = Administrators
 # (SIDs, so the command also works on a non-English Windows)
-icacls "$dir\vpn-server.key" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"`}
+icacls "$dir\vpn-server.key" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"
+icacls "$dir\vpn-server-auth.key" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"`}
               />
             </li>
             <li>

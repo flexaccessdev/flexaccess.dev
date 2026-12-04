@@ -10,18 +10,19 @@
 #
 # The default scenario is the keyed setup, the counterpart of the ezvpn demo:
 # the client makes a flexaccess-keys key pair, the server gets an identity key,
-# the client's public key and a two-line config, and the client, configured
-# with the server as a destination, reaches the server's loopback through its
-# SOCKS5 port. It is written to public/demos/flextunnel.cast. --quick records
-# a `--quick` session instead (each side enters the other's endpoint ID, no
-# keys and no config; the client's live panel runs on top), written to
-# public/demos/flextunnel-quick.cast.
+# an authentication key, the client's public key and a three-line config, and
+# the client, configured with the server as a destination by its endpoint ID
+# and key fingerprint, reaches the server's loopback through its SOCKS5 port.
+# It is written to public/demos/flextunnel.cast. --quick records a `--quick`
+# session instead (keys made for the session, whose fingerprints the two sides
+# exchange at the prompts, and no config; the client's live panel runs on
+# top), written to public/demos/flextunnel-quick.cast.
 #
 # Needs tmux, node and asciinema (3.x) here, and on both hosts: Linux, python3,
 # curl, and ssh access from this machine (no root: neither end of flextunnel
 # needs it; sudo is only used for DEMO_DISABLE_IPV6_IFACE). Without --install
 # the hosts must already have `flextunnel` (both) and, for the keyed scenario,
-# `flexaccess-keys` (client) on the login shell's PATH, which is how to record
+# `flexaccess-keys` (both) on the login shell's PATH, which is how to record
 # against an unreleased build; with --install the recording starts with the
 # install one-liners, so it shows the latest release, and the installed
 # binaries are removed from ~/.local/bin before and after.
@@ -112,6 +113,7 @@ reset_hosts() {
     server_extra='rm -f ~/.local/bin/flextunnel'
     client_extra='rm -f ~/.local/bin/flextunnel'
     if [ "$QUICK" = 0 ]; then
+      server_extra+=' ~/.local/bin/flexaccess-keys'
       client_extra+=' ~/.local/bin/flexaccess-keys'
     fi
   fi
@@ -144,6 +146,12 @@ read_id() {
   tm capture-pane -p -J -t "$1" | grep -oE "$2: [0-9a-f]{64}" | tail -n 1 | grep -oE '[0-9a-f]{64}$'
 }
 
+# The SHA384: key fingerprint that follows a label on a pane.
+FP_RE='SHA384:[A-Za-z0-9_-]{64}'
+read_fp() {
+  tm capture-pane -p -J -t "$1" | grep -oE "$2: $FP_RE" | tail -n 1 | grep -oE "$FP_RE\$"
+}
+
 # --- setup (off camera) -----------------------------------------------------
 
 echo "preparing hosts..."
@@ -154,11 +162,11 @@ reset_hosts
 on_server 'mkdir -p ~/demo'
 on_client 'mkdir -p ~/demo'
 if [ "$INSTALL" = 0 ]; then
-  on_server 'bash -lc "command -v flextunnel" >/dev/null' \
-    || { echo "flextunnel missing on server (or pass --install)" >&2; exit 1; }
-  client_tools="command -v flextunnel"
-  [ "$QUICK" = 1 ] || client_tools+=" && command -v flexaccess-keys"
-  on_client "bash -lc '$client_tools' >/dev/null" \
+  tools="command -v flextunnel"
+  [ "$QUICK" = 1 ] || tools+=" && command -v flexaccess-keys"
+  on_server "bash -lc '$tools' >/dev/null" \
+    || { echo "flextunnel or flexaccess-keys missing on server (or pass --install)" >&2; exit 1; }
+  on_client "bash -lc '$tools' >/dev/null" \
     || { echo "flextunnel or flexaccess-keys missing on client (or pass --install)" >&2; exit 1; }
 fi
 SERVER_HOST="$(on_server hostname)"
@@ -218,8 +226,15 @@ if [ "$INSTALL" = 1 ]; then
   wait_prompt "$CLIENT_PANE"
   if [ "$QUICK" = 0 ]; then
     pause 1.5
-    run "$CLIENT_PANE" "$KEYS_INSTALL"
+    type_text "$SERVER_PANE" "$KEYS_INSTALL" &
+    typing=$!
+    type_text "$CLIENT_PANE" "$KEYS_INSTALL"
+    wait "$typing"
+    tm send-keys -t "$SERVER_PANE" Enter
+    tm send-keys -t "$CLIENT_PANE" Enter
+    wait_for "$SERVER_PANE" 'flexaccess-keys.*from your terminal' 120
     wait_for "$CLIENT_PANE" 'flexaccess-keys.*from your terminal' 120
+    wait_prompt "$SERVER_PANE"
     wait_prompt "$CLIENT_PANE"
   fi
   pause 2.5
@@ -263,32 +278,46 @@ keyed_demo() {
   wait_prompt "$CLIENT_PANE"
   pause 0.8
   run "$CLIENT_PANE" "flexaccess-keys show-auth-key --private-key-file client.key"
-  wait_for "$CLIENT_PANE" '^ed25519-pub:'
+  wait_for "$CLIENT_PANE" '^mldsa87-pub:'
   wait_prompt "$CLIENT_PANE"
   local client_pub
   client_pub="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
-  [[ "$client_pub" == ed25519-pub:* ]] || { echo "could not read the client public key" >&2; exit 1; }
+  [[ "$client_pub" == mldsa87-pub:* ]] || { echo "could not read the client public key" >&2; exit 1; }
   pause 2
+  # An ML-DSA-87 public key is about 3.5 KB of text: clear it off the pane.
+  clear_pane "$CLIENT_PANE"
 
   # 2. Server: a page to reach, then identity, authorized key, config, start.
   start_page
-  run "$SERVER_PANE" "# server: an identity key, the client's public key, a two-line config"
+  run "$SERVER_PANE" "# server: an identity key to dial, a key to prove, the client's public key"
   pause 0.6
   run "$SERVER_PANE" "flextunnel generate-iroh-key -o server.key"
   wait_for "$SERVER_PANE" '^EndpointId: [0-9a-f]{64}'
   wait_prompt "$SERVER_PANE"
   SERVER_ID="$(read_id "$SERVER_PANE" '^EndpointId')"
   [[ "$SERVER_ID" =~ ^[0-9a-f]{64}$ ]] || { echo "could not read the server EndpointId" >&2; exit 1; }
+  pause 1.2
+  run "$SERVER_PANE" "flexaccess-keys generate-auth-key \"$SERVER_HOST\" -o server-auth.key"
+  wait_prompt "$SERVER_PANE"
+  pause 0.8
+  run "$SERVER_PANE" "flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint"
+  wait_for "$SERVER_PANE" "^$FP_RE"
+  wait_prompt "$SERVER_PANE"
+  local server_fp
+  server_fp="$(on_server 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/server-auth.key --fingerprint"')"
+  [[ "$server_fp" =~ ^$FP_RE$ ]] || { echo "could not read the server key fingerprint" >&2; exit 1; }
   pause 1.5
   type_text "$SERVER_PANE" "echo '"
   paste_text "$SERVER_PANE" "$client_pub"
   run "$SERVER_PANE" "' > authorized_keys"
   wait_prompt "$SERVER_PANE"
   pause 1
+  clear_pane "$SERVER_PANE"
   run "$SERVER_PANE" "cat > server.toml <<EOF"
   local line
   for line in \
     'secret_file = "./server.key"' \
+    'auth_key_file = "./server-auth.key"' \
     'authorized_keys_file = "./authorized_keys"' \
     'EOF'; do
     pause 0.2
@@ -304,7 +333,7 @@ keyed_demo() {
   # 3. Client: the server as a destination, dialled by its id; start.
   focus "$CLIENT_PANE"
   clear_pane "$CLIENT_PANE"
-  run "$CLIENT_PANE" "# client: dial the server by its id -- no IP address, no open port"
+  run "$CLIENT_PANE" "# client: dial the server by its id, and pin its key -- no IP address, no open port"
   pause 0.6
   run "$CLIENT_PANE" "cat > client.toml <<EOF"
   for line in \
@@ -318,6 +347,10 @@ keyed_demo() {
   pause 0.2
   type_text "$CLIENT_PANE" 'server_node_id = "'
   paste_text "$CLIENT_PANE" "$SERVER_ID"
+  run "$CLIENT_PANE" '"'
+  pause 0.2
+  type_text "$CLIENT_PANE" 'server_fingerprint = "'
+  paste_text "$CLIENT_PANE" "$server_fp"
   run "$CLIENT_PANE" '"'
   pause 0.2
   run "$CLIENT_PANE" "EOF"
@@ -347,37 +380,44 @@ quick_demo() {
   start_page
   clear_pane "$SERVER_PANE"
 
-  # 2. Client: start first; it prints its id, the credential the server admits.
+  # 2. Client: start first; it prints the fingerprint of a key made for the
+  #    session, the one key the server will admit.
   focus "$CLIENT_PANE"
-  run "$CLIENT_PANE" "# client: no keys, no config -- it prints its id for the server"
+  run "$CLIENT_PANE" "# client: no key files, no config -- it prints its key's fingerprint for the server"
   pause 0.6
   run "$CLIENT_PANE" "flextunnel client start --quick"
   wait_for "$CLIENT_PANE" '^Server EndpointId \(shown'
-  local client_id
-  client_id="$(read_id "$CLIENT_PANE" 'client EndpointId')"
-  [[ "$client_id" =~ ^[0-9a-f]{64}$ ]] || { echo "could not read the client EndpointId" >&2; exit 1; }
+  local client_fp
+  client_fp="$(read_fp "$CLIENT_PANE" 'Your client key fingerprint')"
+  [[ "$client_fp" =~ ^$FP_RE$ ]] || { echo "could not read the client key fingerprint" >&2; exit 1; }
   pause 2.5
 
-  # 3. Server: admit that one id; it prints its own.
+  # 3. Server: admit that one key; it prints its id and its own fingerprint.
   focus "$SERVER_PANE"
-  run "$SERVER_PANE" "# server: admit exactly that client -- no keys, no config here either"
+  run "$SERVER_PANE" "# server: admit exactly that client -- no key files, no config here either"
   pause 0.6
   run "$SERVER_PANE" "flextunnel server start --quick"
-  wait_for "$SERVER_PANE" '^Client EndpointId \(shown'
+  wait_for "$SERVER_PANE" '^Client key fingerprint \(shown'
   pause 1
-  paste_text "$SERVER_PANE" "$client_id"
+  paste_text "$SERVER_PANE" "$client_fp"
   enter "$SERVER_PANE"
-  wait_for "$SERVER_PANE" '^  Server EndpointId: [0-9a-f]{64}'
-  local server_id
+  wait_for "$SERVER_PANE" "^  Server key fingerprint: $FP_RE"
+  local server_id server_fp
   server_id="$(read_id "$SERVER_PANE" 'Server EndpointId')"
   [[ "$server_id" =~ ^[0-9a-f]{64}$ ]] || { echo "could not read the server EndpointId" >&2; exit 1; }
-  wait_for "$SERVER_PANE" "enter this server's EndpointId" 60
+  server_fp="$(read_fp "$SERVER_PANE" 'Server key fingerprint')"
+  [[ "$server_fp" =~ ^$FP_RE$ ]] || { echo "could not read the server key fingerprint" >&2; exit 1; }
+  wait_for "$SERVER_PANE" '^Waiting for the client' 60
   pause 2.5
 
-  # 4. Client: dial the server by its id and open a SOCKS5 port; the panel
-  #    takes over the pane.
+  # 4. Client: dial the server by its id, pin its key, and open a SOCKS5
+  #    port; the panel takes over the pane.
   focus "$CLIENT_PANE"
   paste_text "$CLIENT_PANE" "$server_id"
+  enter "$CLIENT_PANE"
+  wait_for "$CLIENT_PANE" '^Server key fingerprint \(shown'
+  pause 0.5
+  paste_text "$CLIENT_PANE" "$server_fp"
   enter "$CLIENT_PANE"
   wait_for "$CLIENT_PANE" '^SOCKS5 port'
   pause 0.5

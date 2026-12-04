@@ -28,7 +28,7 @@ export const ezvpnGuides: GuideInfo[] = [
     slug: "server",
     title: "Set up a server",
     description:
-      "Install ezvpn, generate the server's identity, authorize client keys, choose address pools, and start it. Plus relays, reconnects, and the server's options.",
+      "Install ezvpn, generate the server's identity and authentication keys, authorize client keys, choose address pools, and start it. Plus relays, what protects the connection, and the server's options.",
     group: "Run the server",
     surfaces: ["cli"],
   },
@@ -95,7 +95,7 @@ export const flextunnelGuides: GuideInfo[] = [
     slug: "config",
     title: "Configuration and routing",
     description:
-      "Every command and setting: client and server configs, how requests pick a destination, host aliases, the HTTP front-end, and the connection lifecycle.",
+      "Every command and setting: client and server configs, how requests pick a destination, host aliases, the HTTP front-end, the connection lifecycle, and what protects the connection.",
     group: "Get started",
     surfaces: ["cli"],
   },
