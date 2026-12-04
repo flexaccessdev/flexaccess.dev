@@ -32,10 +32,16 @@ const text: GuideText = {
             <li>
               <strong>The server's endpoint ID.</strong> The server prints it
               when it starts (or see{" "}
-              <a href="https://github.com/flexaccessdev/ezvpn-windows#server-node-id">
-                Server node id
+              <a href="https://github.com/flexaccessdev/ezvpn-windows#server-node-id-and-key-fingerprint">
+                Server node id and key fingerprint
               </a>
               ). The app calls it the <Ui>Server node id</Ui>.
+            </li>
+            <li>
+              <strong>The server's key fingerprint.</strong> The server logs the
+              fingerprint of its authentication key (<code>SHA384:…</code>) when
+              it starts. The app calls it the <Ui>Server key fingerprint</Ui>{" "}
+              and connects only to a server that proves the key behind it.
             </li>
             <li>
               <strong>
@@ -47,7 +53,7 @@ const text: GuideText = {
           </ul>
           <CodeBlock
             title="authorized_keys"
-            code={`ed25519-pub:AAAA...  this pc`}
+            code={`mldsa87-pub:AAAA...  this pc`}
             noCopy
           />
           <p>
@@ -121,7 +127,7 @@ const text: GuideText = {
             </li>
             <li>
               Click the key's copy button (<Ui>Copy public key</Ui>). Add that{" "}
-              <code>ed25519-pub:…</code> line to the server's{" "}
+              <code>mldsa87-pub:…</code> line to the server's{" "}
               <code>authorized_keys</code> file and restart the server.
             </li>
           </Steps>
@@ -132,7 +138,7 @@ const text: GuideText = {
           <p>
             To reuse a key from another device or from{" "}
             <code>flexaccess-keys generate-auth-key</code>, paste its{" "}
-            <code>ed25519-sec:…</code> secret into the secret field instead.
+            <code>mldsa87-sec:…</code> secret into the secret field instead.
           </p>
         </>
       ),
@@ -144,11 +150,13 @@ const text: GuideText = {
         <>
           <p>
             Click <Ui>Add profile</Ui> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). Fill in a{" "}
-            <Ui>Name</Ui> (for example "work"), the <Ui>Server node id</Ui>, and
-            the <Ui>Auth key</Ui>. Optionally add <Ui>IPv4 routes</Ui> and{" "}
-            <Ui>IPv6 routes</Ui>: comma-separated CIDRs to send through the
-            tunnel, such as <code>10.0.0.0/8, 192.168.0.0/16</code> or{" "}
-            <code>fd00::/8</code>. The server's gateway is always routed.
+            <Ui>Name</Ui> (for example "work"), the <Ui>Server node id</Ui>, the{" "}
+            <Ui>Server key fingerprint</Ui>, and the <Ui>Auth key</Ui>. The
+            editor shows that key's public key with a copy button. Optionally
+            add <Ui>IPv4 routes</Ui> and <Ui>IPv6 routes</Ui>: comma-separated
+            CIDRs to send through the tunnel, such as{" "}
+            <code>10.0.0.0/8, 192.168.0.0/16</code> or <code>fd00::/8</code>.
+            The server's gateway is always routed.
           </p>
           <p>
             Use <code>0.0.0.0/0</code> or <code>::/0</code> to route the whole
@@ -157,7 +165,7 @@ const text: GuideText = {
           </p>
           <Still
             name="ezvpn-win-profile-editor"
-            caption="A new profile: name, the server's node id, the auth key with its public key, and the routes to send through the tunnel."
+            caption="A new profile: name, the server's node id and key fingerprint, the auth key with its public key, and the routes to send through the tunnel."
           />
           <p>
             Click <Ui>Save</Ui>. Custom relays and reconnect settings are under{" "}
@@ -275,6 +283,17 @@ const text: GuideText = {
               A route covers the subnet the PC is on, which would cut off the
               LAN. Narrow the route, or use a server network that does not clash
               with the networks you connect from.
+            </li>
+            <li>
+              <strong>"server key not proven: …".</strong> The server did not
+              prove the key the profile's <Ui>Server key fingerprint</Ui> names.
+              Edit the profile and check it against the fingerprint the server
+              logs at startup.
+            </li>
+            <li>
+              <strong>"No server key fingerprint".</strong> The profile was
+              saved without one, so it can't connect. Edit it and enter the
+              fingerprint.
             </li>
             <li>
               <strong>The key is refused.</strong> Check that the profile's key
