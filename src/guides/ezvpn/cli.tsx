@@ -86,8 +86,12 @@ flexaccess-keys show-auth-key --private-key-file client.key
           />
           <p>
             The client connects, gets its VPN address from the server, and stays
-            in the foreground until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>. From
-            a second terminal, ping the server's VPN address:
+            in the foreground until you press <kbd>Ctrl</kbd>+<kbd>C</kbd> or
+            run{" "}
+            <a href="#status">
+              <code>client stop</code>
+            </a>
+            . From a second terminal, ping the server's VPN address:
           </p>
           <CodeBlock code="ping 10.0.0.1" />
           <p>

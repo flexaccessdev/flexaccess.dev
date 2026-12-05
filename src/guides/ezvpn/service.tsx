@@ -341,6 +341,11 @@ nssm remove  ezvpn-work confirm   # uninstall`}
             client, leave out <code>--instance</code> when creating the service
             and when querying it.
           </p>
+          <p>
+            Stop a client service with <code>nssm stop</code>, not{" "}
+            <code>ezvpn client stop</code>: NSSM restarts an app that exits, so
+            the client would come straight back.
+          </p>
         </>
       ),
     },
