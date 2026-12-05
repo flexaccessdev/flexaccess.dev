@@ -318,13 +318,12 @@ const text: GuideText = {
             looked up. When the system's settings can't be read or list no
             nameservers, as on some Android versions, or every nameserver fails
             or times out, iroh asks public resolvers instead: Cloudflare, Google
-            and Quad9. It queries them over plain DNS, with DNS over HTTPS
-            started shortly behind, and uses the first answer: each resolver it
-            queries sees the endpoint ID, and so does anyone on the path of a
-            plain query. The record that comes back is the server's home relay
-            URL, without its IP addresses, and it is public by design: anyone
-            who knows the endpoint ID can look it up. Custom relays turn these
-            lookups and the publishing off.
+            and Quad9, over plain DNS or DNS over HTTPS. Each resolver it
+            queries sees the endpoint ID, and any query over plain DNS shows it
+            to anyone on the path too. The record that comes back is the
+            server's home relay URL, without its IP addresses, and it is public
+            by design: anyone who knows the endpoint ID can look it up. Custom
+            relays turn these lookups and the publishing off.
           </p>
           <p>
             Separately from any cryptography, a relay sees what every relay
