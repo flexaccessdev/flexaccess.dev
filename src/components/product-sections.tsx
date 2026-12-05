@@ -210,7 +210,7 @@ export function Install({ product }: { product: Product }) {
       </details>
       <p className="install-note">
         {product.install.note}{" "}
-        <a href="/#keys">
+        <a href="/keys">
           Set up {sharedKeys.name}
           <ArrowRight aria-hidden="true" />
         </a>

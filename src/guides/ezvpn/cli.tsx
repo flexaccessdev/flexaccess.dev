@@ -32,8 +32,8 @@ const text: GuideText = {
             </li>
             <li>
               <p>
-                Make your key with <a href="/#keys">flexaccess-keys</a> and
-                print its public entry:
+                Make your key with <a href="/keys">flexaccess-keys</a> and print
+                its public entry:
               </p>
               <CodeBlock
                 code={`flexaccess-keys generate-auth-key "alice laptop" -o client.key

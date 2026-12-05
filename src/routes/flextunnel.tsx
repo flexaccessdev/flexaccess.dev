@@ -77,10 +77,10 @@ export default function FlextunnelPage() {
             <>
               A server on Linux and a client, both on the command line, in
               brief. Each end needs flextunnel and{" "}
-              <a href="/#keys">flexaccess-keys</a>; the apps make their own
-              keys. <a href="/flextunnel/server">Set up a server on Linux</a>{" "}
-              and <a href="/flextunnel/cli">Get started with the CLI</a> cover
-              every step in full.
+              <a href="/keys">flexaccess-keys</a>; the apps make their own keys.{" "}
+              <a href="/flextunnel/server">Set up a server on Linux</a> and{" "}
+              <a href="/flextunnel/cli">Get started with the CLI</a> cover every
+              step in full.
             </>
           }
         />

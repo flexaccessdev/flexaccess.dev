@@ -896,6 +896,10 @@
   grid-template-columns: 1fr;
 }
 
+.keys-clients-title {
+  margin-top: 24px;
+}
+
 .keys-repo {
   display: inline-flex;
   margin-top: 20px;
