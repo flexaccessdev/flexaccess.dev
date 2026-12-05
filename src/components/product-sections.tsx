@@ -15,7 +15,10 @@ import { SectionHeading } from "./section-heading";
 import { FlowDiagram, type FlowItem } from "./diagrams";
 import { TerminalDemo } from "./terminal-demo";
 
-/** The building blocks of the two product pages; each page composes its own order. */
+/**
+ * The building blocks of the two product pages. Each page composes its own
+ * order: the two products are not built alike, so their pages aren't either.
+ */
 
 export function Band({
   className,
@@ -196,10 +199,28 @@ export function QuickStartSection({
   );
 }
 
-export function Install({ product }: { product: Product }) {
-  return (
-    <>
-      <SectionHeading title="Install" lede="Get the app or the CLI." />
+/**
+ * One section for getting a product: its apps and the CLI, each with its guide
+ * and repo, then the install commands and downloads. Each page orders the two
+ * its own way, since the two products are not set up alike.
+ */
+export function GetIt({
+  product,
+  lede,
+  installFirst = false,
+}: {
+  product: Product;
+  lede: ReactNode;
+  /** Commands before the apps, for a product whose server is the CLI. */
+  installFirst?: boolean;
+}) {
+  const apps = (
+    <div id="apps" key="apps" className="get-it-part">
+      <ClientCards product={product} clients={product.clients} />
+    </div>
+  );
+  const install = (
+    <div key="install" className="get-it-part">
       <InstallBlock
         commands={[product.install.linux]}
         downloads={product.install.apps}
@@ -215,6 +236,12 @@ export function Install({ product }: { product: Product }) {
           <ArrowRight aria-hidden="true" />
         </a>
       </p>
+    </div>
+  );
+  return (
+    <>
+      <SectionHeading title={`Get ${product.name}`} lede={lede} />
+      {installFirst ? [install, apps] : [apps, install]}
     </>
   );
 }
@@ -294,17 +321,39 @@ export function Fit({ product }: { product: Product }) {
   );
 }
 
-export function Cta({ product, other }: { product: Product; other: Product }) {
+/** What the other product adds beside this one, in this product's words. */
+export function WithOther({
+  product,
+  other,
+}: {
+  product: Product;
+  other: Product;
+}) {
   return (
-    <div className="product-cta">
-      <a href={`${GITHUB_ORG_URL}/${product.slug}`} className="button">
-        View {product.name} on GitHub
-        <ArrowUpRight aria-hidden="true" />
-      </a>
-      <a href={`/${other.slug}/`} className="button button-ghost">
-        See also {other.name}
-        <ArrowRight aria-hidden="true" />
-      </a>
-    </div>
+    <>
+      <SectionHeading
+        title={product.withOther.title}
+        lede={product.withOther.lede}
+      />
+      <ul className="good-for with-other">
+        {product.withOther.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
+      <div className="product-cta">
+        <a href={`/${other.slug}/`} className="button">
+          <img src={`/${other.slug}.svg`} alt="" className="button-icon" />
+          {other.name}, the {other.layer}
+          <ArrowRight aria-hidden="true" />
+        </a>
+        <a
+          href={`${GITHUB_ORG_URL}/${product.slug}`}
+          className="button button-ghost"
+        >
+          View {product.name} on GitHub
+          <ArrowUpRight aria-hidden="true" />
+        </a>
+      </div>
+    </>
   );
 }

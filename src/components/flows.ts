@@ -52,3 +52,9 @@ export const flextunnelFlow: FlowItem[] = [
     sub: "on the server's network",
   },
 ];
+
+export const ezvpnFlowFootnote =
+  "In split-tunnel mode, the client routes the server's VPN address and any private prefixes you configure.";
+
+export const flextunnelFlowFootnote =
+  "Each matching request goes through its destination. Unmatched proxy requests connect directly. Port forwards always use a destination.";

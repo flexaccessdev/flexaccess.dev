@@ -2,11 +2,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  DoorClosed,
-  KeyRound,
-  Lock,
-  Waypoints,
+  Layers,
   type LucideIcon,
+  KeyRound,
+  ShieldCheck,
 } from "lucide-react";
 import type { Route } from "./+types/home";
 import {
@@ -14,42 +13,35 @@ import {
   allPlatforms,
   comparison,
   products,
-  sharedKeys,
-  sharedRepos,
+  together,
 } from "../data";
 import { pageMeta } from "../seo";
-import { InstallBlock } from "../components/install-block";
-import { CodeBlock } from "../components/code-block";
 import { SectionHeading } from "../components/section-heading";
 import { DialDiagram } from "../components/diagrams";
 import { GuideFinder } from "../components/guide-finder";
+import { SharedIdeas } from "../components/shared-ideas";
 
-const sharedIdea: {
+/** The shared foundation, each part on its own page. */
+const foundation: {
   icon: LucideIcon;
+  kind: string;
   title: string;
   body: string;
-  more?: { href: string; label: string };
+  href: string;
 }[] = [
   {
-    icon: DoorClosed,
-    title: "No inbound ports",
-    body: "The server needs no public IP, no open port, and no port forwarding. Clients dial a stable endpoint ID instead of an address.",
-  },
-  {
-    icon: Waypoints,
-    title: "NAT traversal built in",
-    body: "The tools try to establish a direct path through NAT and CGNAT. A relay carries encrypted traffic when a direct path is unavailable. A connection can switch to direct when a path opens up.",
-  },
-  {
-    icon: Lock,
-    title: "End-to-end, post-quantum",
-    body: "Traffic rides QUIC with TLS 1.3 and an ML-KEM-1024 key exchange, a post-quantum algorithm, from client to server. Relays that forward it see only ciphertext and connection metadata — never plaintext.",
-    more: { href: "/post-quantum", label: "What post-quantum covers" },
-  },
-  {
     icon: KeyRound,
-    title: "Mutually authenticated",
-    body: "Both ends prove ML-DSA-87 keys, a post-quantum signature, bound to the connection. The server proves the key a client pinned before the client sends its own key, its proof or any traffic; then the server checks the client's key against its authorized-keys file.",
+    kind: "key format",
+    title: "Keys",
+    body: "flexaccess-keys: one post-quantum key format for both tools. Install it once to make and inspect keys on the command line.",
+    href: "/keys",
+  },
+  {
+    icon: ShieldCheck,
+    kind: "security",
+    title: "Post-quantum scope",
+    body: "What the post-quantum cryptography covers, relayed or direct, and what stays classical.",
+    href: "/post-quantum",
   },
 ];
 
@@ -71,9 +63,11 @@ export default function Home() {
             <p className="kicker">open source · flexaccessdev</p>
             <h1>Reach private networks through a server with no open port.</h1>
             <p className="lede">
-              Tunneling and VPN utilities built on iroh. Clients dial the server
-              by a stable cryptographic identity, so it needs no public IP, no
-              inbound port, and no port forwarding — NAT traversal, relay
+              Two open-source tools you install on their own: ezvpn, a VPN for
+              whole subnets, and flextunnel, a rootless tunnel for TCP services.
+              Both are built on iroh and share one key format. Clients dial the
+              server by a stable cryptographic identity, so it needs no public
+              IP, no inbound port, and no port forwarding — NAT traversal, relay
               fallback, and post-quantum encryption and keys are built in.
             </p>
             <div className="hero-availability">
@@ -87,10 +81,21 @@ export default function Home() {
               </ul>
             </div>
             <div className="hero-actions">
-              <a href="#tools" className="button">
-                See the tools
-                <ArrowRight aria-hidden="true" />
-              </a>
+              {products.map((product) => (
+                <a
+                  key={product.slug}
+                  href={`/${product.slug}/`}
+                  className="button"
+                >
+                  <img
+                    src={`/${product.slug}.svg`}
+                    alt=""
+                    className="button-icon"
+                  />
+                  {product.name}
+                  <ArrowRight aria-hidden="true" />
+                </a>
+              ))}
               <a href="/guides" className="button button-ghost">
                 Guides
                 <BookOpen aria-hidden="true" />
@@ -109,33 +114,21 @@ export default function Home() {
 
       <section className="strip" aria-label="What every tool shares">
         <div className="container">
-          <ul className="idea-grid">
-            {sharedIdea.map((idea) => (
-              <li key={idea.title} className="idea">
-                <idea.icon className="idea-icon" aria-hidden="true" />
-                <h2>{idea.title}</h2>
-                <p>{idea.body}</p>
-                {idea.more ? (
-                  <a href={idea.more.href} className="idea-more">
-                    {idea.more.label}
-                    <ArrowRight aria-hidden="true" />
-                  </a>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <SharedIdeas />
         </div>
       </section>
 
-      <section className="tools" id="tools">
+      <section className="tools" id="layers">
         <div className="container">
+          <span id="tools" />
           <SectionHeading
-            title="The tools"
-            lede="Two tools, one transport: same dial-by-identity connection, same key format, same relays. ezvpn routes IP packets for whole subnets; flextunnel proxies TCP connections without root. Many jobs suit either, and they run side by side."
+            title="Two tools, one foundation"
+            lede="Each installs and runs on its own, and the two run side by side. ezvpn is the network layer: it routes IP packets for whole subnets. flextunnel is the app layer: it proxies TCP connections for the apps you point at it, without root. Both connect over the same iroh transport and authenticate with the same keys."
           />
           <div className="tool-grid">
             {products.map((product) => (
               <article key={product.slug} className="tool-card">
+                <span className="repo-kind">{product.layer}</span>
                 <div className="tool-head">
                   <img
                     src={`/${product.slug}.svg`}
@@ -179,28 +172,27 @@ export default function Home() {
               </article>
             ))}
           </div>
-        </div>
-      </section>
 
-      <section className="home-guides" id="guides">
-        <div className="container">
-          <SectionHeading
-            title="Find a guide"
-            lede="Step-by-step guides for the command line and every app: set up a server, connect a client, and route your apps through it."
-          />
-          <GuideFinder />
-          <a href="/guides" className="button button-ghost finder-more">
-            All guides
-            <ArrowRight aria-hidden="true" />
-          </a>
+          <div className="side-heading together-heading">
+            <Layers aria-hidden="true" />
+            <h3>Use them together</h3>
+          </div>
+          <ul className="repo-grid">
+            {together.map((item) => (
+              <li key={item.title} className="repo-card">
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <section className="compare" id="compare">
         <div className="container">
           <SectionHeading
-            title="How they compare"
-            lede="Both reach private services through a server with no open port. They differ in how traffic gets there, and in what that asks of the device."
+            title="What each layer covers"
+            lede="Both reach private services through a server with no open port, and they run together. What each layer adds is how traffic gets there, and what that asks of the device."
           />
           <div className="compare-scroll">
             <div className="compare-table" role="table">
@@ -247,44 +239,37 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="keys" id="keys">
-        <div className="container keys-inner">
-          <div className="keys-copy">
-            <SectionHeading
-              title={`Shared keys: ${sharedKeys.name}`}
-              lede={`${sharedKeys.tagline} ${sharedKeys.body}`}
-            />
-            <InstallBlock commands={sharedKeys.install} />
-            <a href={sharedKeys.repo} className="tool-repo keys-repo">
-              {sharedKeys.name} on GitHub
-              <ArrowUpRight aria-hidden="true" />
-            </a>
-          </div>
-          <div className="keys-example">
-            <CodeBlock
-              code={sharedKeys.example}
-              title="generate · show · authorize"
-              noCopy
-            />
-          </div>
+      <section className="home-guides" id="guides">
+        <div className="container">
+          <SectionHeading
+            title="Find a guide"
+            lede="Step-by-step guides for the command line and every app: set up a server, connect a client, and route your apps through it."
+          />
+          <GuideFinder />
+          <a href="/guides" className="button button-ghost finder-more">
+            All guides
+            <ArrowRight aria-hidden="true" />
+          </a>
         </div>
       </section>
 
-      <section className="shared-repos">
+      <section className="shared-repos" id="foundation">
         <div className="container">
+          <span id="keys" />
           <SectionHeading
-            title="Under the hood"
-            lede="One foundation, kept in its own repos. Both tools share a transport crate and key format. One custom relay is enough to replace public iroh relays and discovery services. Configure the same relay URLs on both ends. Failover requires two or more distinct relays."
+            title="Built on iroh, one key format"
+            lede="What the two tools have in common — the transport crate on iroh, the key format and the relays — is kept in its own repos and described on its own pages."
           />
           <ul className="repo-grid">
-            {sharedRepos.map((repo) => (
-              <li key={repo.name} className="repo-card">
-                <span className="repo-kind">{repo.kind}</span>
-                <a href={repo.repo} className="client-name">
-                  {repo.name}
-                  <ArrowUpRight aria-hidden="true" />
+            {foundation.map((item) => (
+              <li key={item.href} className="repo-card">
+                <span className="repo-kind">{item.kind}</span>
+                <a href={item.href} className="client-name">
+                  <item.icon aria-hidden="true" />
+                  {item.title}
+                  <ArrowRight aria-hidden="true" />
                 </a>
-                <p>{repo.summary}</p>
+                <p>{item.body}</p>
               </li>
             ))}
           </ul>

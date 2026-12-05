@@ -78,9 +78,18 @@ export interface ProductDemo {
   caption: string;
 }
 
+/** What the other tool adds beside this one; each product page words its own. */
+export interface WithOther {
+  title: string;
+  lede: string;
+  points: string[];
+}
+
 export interface Product {
   slug: "ezvpn" | "flextunnel";
   name: string;
+  /** Which layer of the platform it is: ezvpn the network, flextunnel the apps. */
+  layer: string;
   tagline: string;
   metaDescription: string;
   cardSummary: string;
@@ -97,11 +106,13 @@ export interface Product {
   install: ProductInstall;
   clients: ClientApp[];
   notes?: ProductNote[];
+  withOther: WithOther;
 }
 
 export const ezvpn: Product = {
   slug: "ezvpn",
   name: "ezvpn",
+  layer: "network layer",
   tagline: "The easy-setup VPN for reaching private networks.",
   metaDescription:
     "ezvpn is an open-source IP-over-QUIC VPN for remote access to your home LAN or AWS VPC. Run it on a home server or an EC2 instance without a public IP or inbound port; on EC2 it gives AWS Client VPN-style access to a VPC for the cost of the instance, with no endpoint or connection fees. It supports NAT traversal, dynamic client addressing, and mutual authentication with post-quantum ML-DSA-87 keys over an ML-KEM-1024 key exchange. CLI for Linux, macOS, and Windows, plus native macOS, iOS, Android, and Windows apps.",
@@ -384,11 +395,21 @@ secret_file = "./vpn-server.key"`,
       },
     },
   ],
+  withOther: {
+    title: "With flextunnel",
+    lede: "ezvpn gives a device the site's network. flextunnel adds access where a VPN doesn't fit, over the same transport, with the same keys.",
+    points: [
+      "On a computer where you can't get root or admin, flextunnel reaches the site's TCP services through a local proxy or a forwarded port, as an ordinary user on both ends.",
+      "On a phone already running ezvpn or another VPN, flextunnel's app keeps working beside it: it isn't a VPN, so it doesn't take the VPN slot.",
+      "Next to a work VPN on a desktop, flextunnel reaches a site's services with nothing to switch off.",
+    ],
+  },
 };
 
 export const flextunnel: Product = {
   slug: "flextunnel",
   name: "flextunnel",
+  layer: "app layer",
   tagline: "The rootless split tunnel for private TCP services.",
   metaDescription:
     "flextunnel is an open-source SOCKS5/HTTP proxy and port-forwarding split tunnel over QUIC: reach TCP services behind a server with server-side DNS, mutual post-quantum (ML-DSA-87) key authentication, no root on either end, no open inbound port — and it isn't a VPN, so it needs no VPN profile, even on iOS. CLI, macOS and Windows tray app, and iOS and Android apps.",
@@ -682,7 +703,32 @@ routed_cidrs = ["10.0.0.0/8"]`,
       body: "Compare your server and client configs with the current examples before upgrading. A server now needs an authentication key (auth_key_file) and every destination its server_fingerprint; Ed25519 keys from earlier releases no longer work, so make new keys with flexaccess-keys.",
     },
   ],
+  withOther: {
+    title: "With ezvpn",
+    lede: "flextunnel reaches chosen TCP services, app by app. ezvpn adds the whole network underneath, over the same transport, with the same keys.",
+    points: [
+      "For any protocol, or apps that can't use a proxy or a forwarded port, ezvpn routes IP packets through the system routing table, so apps connect transparently.",
+      "To reach every device on a site LAN at the address it already has, one ezvpn server at the site covers the subnet; nothing else there installs anything.",
+      "For a native VPN app on a Mac, iPhone, Android phone, or Windows PC, ezvpn has one, with split DNS on iOS and Android.",
+    ],
+  },
 };
+
+/** How the two layers combine; shown on the home page. */
+export const together: { title: string; body: string }[] = [
+  {
+    title: "Side by side on one computer",
+    body: "flextunnel isn't a VPN, so it runs next to ezvpn: ezvpn routes a site's subnets through the routing table, and flextunnel serves the apps you point at its proxies and port forwards.",
+  },
+  {
+    title: "On a phone next to a VPN",
+    body: "iOS and Android allow one active VPN at a time. flextunnel's apps are plain apps, so they keep working while ezvpn, or a work VPN, holds that slot.",
+  },
+  {
+    title: "One key format, the same relays",
+    body: "Both authenticate with flexaccess-keys keys and a pinned server fingerprint, and both run over iroh relays, so one flexaccess-keys install makes the client keys for both, and a relay you host can serve either tool.",
+  },
+];
 
 export const products: Product[] = [ezvpn, flextunnel];
 
@@ -754,7 +800,7 @@ export const sharedRepos: SharedRepo[] = [
   },
 ];
 
-/** A row of the home-page comparison: one cell per tool, or one cell that applies to both. */
+/** A row of the home page's "What each layer covers": one cell per tool, or one cell that applies to both. */
 export type CompareRow =
   | { label: string; ezvpn: string; flextunnel: string }
   | { label: string; both: string };
@@ -763,6 +809,10 @@ export const comparison: CompareRow[] = [
   {
     label: "Both",
     both: "Reach web UIs, SSH, RDP, and databases behind NAT or CGNAT — from a laptop or a phone, with no inbound port on the server",
+  },
+  {
+    label: "Together",
+    both: "flextunnel isn't a VPN, so it can run next to ezvpn on the same computer",
   },
   {
     label: "Access",
@@ -808,9 +858,5 @@ export const comparison: CompareRow[] = [
     label: "Not for",
     ezvpn: "Client-to-client meshes, site-to-site links, anonymity",
     flextunnel: "UDP, or apps that can't use a proxy or a forwarded port",
-  },
-  {
-    label: "Together",
-    both: "flextunnel isn't a VPN, so it can run next to ezvpn on the same computer",
   },
 ];

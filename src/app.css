@@ -132,7 +132,7 @@
 
 .footer-inner {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
   gap: 32px;
 }
 
@@ -962,6 +962,11 @@
   height: 14px;
 }
 
+.repo-card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
 .repo-card p,
 .client-card p {
   font-size: 0.9rem;
@@ -1356,6 +1361,20 @@
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.get-it-part + .get-it-part {
+  margin-top: 32px;
+}
+
+.with-other {
+  margin-bottom: 28px;
+}
+
+.button-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
 }
 
 /* ---------- responsive ---------- */
@@ -2304,6 +2323,10 @@ ol.steps > li:not(:last-child)::after {
 .side-heading + .guide-cards,
 .side-heading + .client-grid {
   margin-bottom: 36px;
+}
+
+.together-heading {
+  margin-top: 44px;
 }
 
 .side-heading svg {

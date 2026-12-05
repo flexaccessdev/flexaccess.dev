@@ -98,10 +98,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
               <div className="footer-col">
                 <span className="footer-heading">Tools</span>
-                <a href="/ezvpn/">ezvpn</a>
-                <a href="/flextunnel/">flextunnel</a>
+                <a href="/ezvpn/">ezvpn · network layer</a>
+                <a href="/flextunnel/">flextunnel · app layer</a>
                 <a href="/guides">Guides</a>
-                <a href="/#compare">How they compare</a>
+              </div>
+              <div className="footer-col">
+                <span className="footer-heading">Platform</span>
+                <a href="/keys">Keys</a>
                 <a href="/post-quantum">Post-quantum scope</a>
               </div>
               <div className="footer-col">
