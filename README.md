@@ -38,6 +38,7 @@ The build runs `react-router build`, then three post-build steps:
 - `src/data.ts` — all product content (taglines, features, install commands and app downloads, client apps, shared repos, comparison table)
 - `src/routes/` — page components. `ezvpn.tsx` and `flextunnel.tsx` are the product landing pages, each composing its own order from `src/components/product-sections.tsx`; every other route module is one guide
 - `src/guides/` — the user guides (see below)
+- `src/guides/post-quantum.tsx` — the `/post-quantum` page: what the post-quantum cryptography covers in ezvpn, flextunnel and tunnel-rs, and what stays classical. It names the releases it describes and the date it was reviewed (`REVIEWED`); when a release changes the cryptography, update the releases, the text and the date together from flexaccess-iroh's `docs/cryptography.md`
 - `src/components/` — `code-block.tsx` / `copy-button.tsx` (code with copy-to-clipboard), `install-block.tsx` (install commands and app downloads), `quick-start.tsx` (numbered walkthrough), `diagrams.tsx` + `flows.ts` (the hero SVG and the per-product flow diagrams), `terminal-demo.tsx` (the terminal recording player), `section-heading.tsx`
 - `src/index.css` — design tokens (light and dark, via `prefers-color-scheme`); `src/app.css` — component styles
 - `public/og.png` — social-preview image, rendered from `scripts/og/og.html` with `scripts/render-og.sh` (needs a local Chrome; not part of the build)

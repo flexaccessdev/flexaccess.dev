@@ -166,8 +166,10 @@ const text: GuideText = {
           </Callout>
           <ul>
             <li>
-              A running flextunnel server and its <strong>endpoint ID</strong>:
-              a <a href="/flextunnel/cli">CLI server</a>, or the{" "}
+              A running flextunnel server, its <strong>endpoint ID</strong>, and
+              the <strong>fingerprint</strong> of its authentication key (
+              <code>SHA384:…</code>), which its operator gives you. The server
+              can be a <a href="/flextunnel/cli">CLI server</a> or the{" "}
               <a href="/flextunnel/desktop#server">desktop app's</a> server
               role.
             </li>

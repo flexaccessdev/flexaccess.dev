@@ -24,7 +24,12 @@ import { SectionHeading } from "../components/section-heading";
 import { DialDiagram } from "../components/diagrams";
 import { GuideFinder } from "../components/guide-finder";
 
-const sharedIdea: { icon: LucideIcon; title: string; body: string }[] = [
+const sharedIdea: {
+  icon: LucideIcon;
+  title: string;
+  body: string;
+  more?: { href: string; label: string };
+}[] = [
   {
     icon: DoorClosed,
     title: "No inbound ports",
@@ -39,6 +44,7 @@ const sharedIdea: { icon: LucideIcon; title: string; body: string }[] = [
     icon: Lock,
     title: "End-to-end, post-quantum",
     body: "Traffic rides QUIC with TLS 1.3 and an ML-KEM-1024 key exchange, a post-quantum algorithm, from client to server. Relays that forward it see only ciphertext and connection metadata — never plaintext.",
+    more: { href: "/post-quantum", label: "What post-quantum covers" },
   },
   {
     icon: KeyRound,
@@ -109,6 +115,12 @@ export default function Home() {
                 <idea.icon className="idea-icon" aria-hidden="true" />
                 <h2>{idea.title}</h2>
                 <p>{idea.body}</p>
+                {idea.more ? (
+                  <a href={idea.more.href} className="idea-more">
+                    {idea.more.label}
+                    <ArrowRight aria-hidden="true" />
+                  </a>
+                ) : null}
               </li>
             ))}
           </ul>

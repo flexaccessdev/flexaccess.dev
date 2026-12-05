@@ -102,6 +102,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <a href="/flextunnel/">flextunnel</a>
                 <a href="/guides">Guides</a>
                 <a href="/#compare">How they compare</a>
+                <a href="/post-quantum">Post-quantum scope</a>
               </div>
               <div className="footer-col">
                 <span className="footer-heading">Shared</span>

@@ -519,6 +519,20 @@
   color: var(--ink-soft);
 }
 
+.idea-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.idea-more svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* ---------- tools ---------- */
 
 .tools {
@@ -1641,6 +1655,14 @@
 .guide-intro {
   max-width: 46rem;
   margin-bottom: 32px;
+}
+
+/* The releases and date a page describes, under its intro */
+.guide-intro .pq-asof {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
 }
 
 .guide {
