@@ -362,7 +362,7 @@ secret_file = "./vpn-server.key"`,
       name: "ezvpn-android",
       description:
         "Native Kotlin / Jetpack Compose client with the ezvpn core running inside a VpnService: dual-stack split tunnel, saved profiles, in-app keys, optional tunnel DNS with split-DNS match domains, always-on VPN, and a live connection-path view. A lost session reconnects in place; reconnect manually after a physical network change. Android 14+, arm64 and x86_64.",
-      distribution: "unsigned .apk",
+      distribution: "alpha prerelease · unsigned .apk",
       repo: `${GITHUB_ORG_URL}/ezvpn-android`,
       guide: "android",
     },
@@ -680,7 +680,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
       name: "flextunnel-android",
       description:
         "Runs a SOCKS5 proxy on a fixed loopback port and local port forwards in one session, so any app on the phone — SSH and RDP clients, or Firefox through FoxyProxy — can reach private services. A foreground service keeps the session serving in the background. One session can reach multiple saved destinations using their configured routes. Stored secrets are sealed under an Android Keystore key. The app runs without a VPN. Android 14+, arm64 and x86_64.",
-      distribution: "alpha · unsigned .apk",
+      distribution: "alpha prerelease · unsigned .apk",
       repo: `${GITHUB_ORG_URL}/flextunnel-android`,
       guide: "android",
     },
@@ -845,7 +845,7 @@ export const comparison: CompareRow[] = [
   {
     label: "Phones",
     ezvpn:
-      "iOS app, built from source under your own team. Android app with split DNS and always-on VPN as an unsigned .apk.",
+      "iOS app, built from source under your own team. Android alpha with split DNS and always-on VPN as an unsigned .apk.",
     flextunnel:
       "iOS alpha with browser and port forwards, no VPN profile. Sign the unsigned .ipa with your Apple Developer team. Android alpha with a SOCKS5 proxy and port forwards as an unsigned .apk.",
   },

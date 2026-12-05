@@ -1,11 +1,10 @@
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Steps, Ui, UiPath } from "../visuals";
+import { Callout, Steps, Ui, UiPath } from "../visuals";
 import { SetupMocks, SplitDnsMock } from "./android-mockups";
 
-const RELEASES =
-  "https://github.com/flexaccessdev/ezvpn-android/releases/latest";
 const REPO = "https://github.com/flexaccessdev/ezvpn-android";
+const RELEASES = `${REPO}/releases`;
 
 const text: GuideText = {
   intro: (
@@ -21,6 +20,13 @@ const text: GuideText = {
       title: "Before you start",
       body: (
         <>
+          <Callout kind="warn" title="Alpha">
+            <p>
+              Every Android release is a GitHub prerelease. The app still needs
+              more testing: so far it has run on the emulator, and LAN paths
+              have not been checked on a real phone.
+            </p>
+          </Callout>
           <ul>
             <li>
               A running ezvpn server (see{" "}
@@ -54,7 +60,7 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            The <a href={RELEASES}>latest release</a> has{" "}
+            Each release on the <a href={RELEASES}>releases page</a> has{" "}
             <code>ezvpn-android-&lt;version&gt;-unsigned.apk</code>. Android
             does not install an unsigned APK, so sign it with your own key using
             the Android SDK's <code>apksigner</code>, then install it. To build

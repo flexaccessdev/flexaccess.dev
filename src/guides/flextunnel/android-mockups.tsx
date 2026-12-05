@@ -59,7 +59,7 @@ function HomeScreen() {
           side={<MToggle on />}
         />
       </MSection>
-      <MNote>Flextunnel vX.Y.Z · core vX.Y.Z · protocol N</MNote>
+      <MNote>Flextunnel vX.Y.Z · core vX.Y.Z · protocol N · alpha</MNote>
     </>
   );
 }
