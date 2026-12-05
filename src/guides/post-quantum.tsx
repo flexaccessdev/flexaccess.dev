@@ -12,6 +12,14 @@ const LOOKUP_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/relays-and-
  */
 export const REVIEWED = "4 December 2026";
 
+/**
+ * When n0's public relays and its dns.iroh.link lookup server were last
+ * probed for ML-KEM key exchange (openssl s_client -groups, 00:08 UTC on
+ * 5 December 2026). n0 can upgrade them at any time: re-probe before
+ * changing it.
+ */
+const N0_CHECKED = "5 December 2026 (UTC)";
+
 /** What is post-quantum and what is not, in the releases named on the page. */
 const text: GuideText = {
   intro: (
@@ -242,9 +250,14 @@ const text: GuideText = {
             from the end-to-end connection it relays. That TLS, and the TLS to
             n0's address lookup servers when you use the default relays, uses
             ML-KEM-1024 only with a server that offers it and falls back to
-            X25519 with one that does not. Neither n0's public relays nor the
-            stock <code>iroh-relay</code> speak ML-KEM, so in practice it is
-            X25519. The relays' certificates are classical (ECDSA or RSA) too.
+            X25519 with one that does not. The stock <code>iroh-relay</code>{" "}
+            does not speak ML-KEM, and neither did n0's services when checked on{" "}
+            {N0_CHECKED}: its four public relays and its{" "}
+            <code>dns.iroh.link</code> lookup server each picked X25519 when
+            offered ML-KEM-1024 or the hybrid X25519MLKEM768, and the relays
+            refused a handshake offering ML-KEM-1024 alone. So in practice it is
+            X25519, until n0 upgrades them. The relays' certificates are
+            classical (ECDSA or RSA) too.
           </p>
           <p>It carries no traffic, but it does carry metadata:</p>
           <ul>
