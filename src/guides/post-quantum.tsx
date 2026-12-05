@@ -28,11 +28,11 @@ const text: GuideText = {
         What the post-quantum cryptography in ezvpn, flextunnel and tunnel-rs
         covers, and what it leaves classical or unencrypted. In short: your data
         is post-quantum. Your traffic and both ends' authentication are
-        protected end to end, on a direct path and through a relay alike. Only
-        metadata is not: relay connections, address lookups, iroh's endpoint
-        IDs, and mDNS on the local network can show who connects to whom, never
-        what they send. The one credential among them is a custom relay's token,
-        which grants use of the relay, not of your server.
+        protected end to end, on a direct path and through a relay alike.
+        Outside that protection are connection metadata and one credential.
+        Relay connections, address lookups, iroh's endpoint IDs, and mDNS on the
+        local network can show who connects to whom, never what they send; a
+        custom relay's token grants use of the relay, not of your server.
       </p>
       <p className="pq-asof">
         As of ezvpn v0.0.79, flextunnel v0.0.117 and tunnel-rs v0.7.0, all on
@@ -120,13 +120,13 @@ const text: GuideText = {
                 </a>,
                 <>
                   A client's DNS lookup shows which endpoint ID it is looking
-                  up; a server publishes its home relay, and may publish its
+                  up; a server publishes its home relay URL, not its IP
                   addresses
                 </>,
                 <>
-                  Lookups: ordinary DNS through the system's resolver, usually
-                  unencrypted. Publishing: HTTPS to <code>dns.iroh.link</code>,
-                  with X25519
+                  Lookups: DNS through the system's resolver, which sees them,
+                  and so does the network unless it is encrypted DNS.
+                  Publishing: HTTPS to <code>dns.iroh.link</code>, with X25519
                 </>,
               ],
               [
@@ -307,14 +307,17 @@ const text: GuideText = {
           </p>
           <h3 id="address-lookup">Address lookup</h3>
           <p>
-            With the default relays, a client finds a server by a DNS query for{" "}
-            <code>_iroh.&lt;endpoint-id&gt;.dns.iroh.link</code>, through the
-            resolver its system is configured with. That is ordinary DNS,
-            usually unencrypted, so the resolver and anyone on the path to it
-            can see which endpoint ID is being looked up. The record that comes
-            back, the server's home relay and perhaps its addresses, is public
-            by design: anyone who knows the endpoint ID can look it up. Custom
-            relays turn these lookups and the publishing off.
+            With the default relays, a client finds a server by a DNS TXT query
+            for <code>_iroh.&lt;z32-endpoint-id&gt;.dns.iroh.link</code>, where
+            the endpoint ID is written in z-base-32, not the hexadecimal the
+            tools print, through the resolver its system is configured with. The
+            resolver sees which endpoint ID is being looked up. So does anyone
+            on the path to it when the system uses plain DNS, as most do; DNS
+            over HTTPS or TLS hides it from them, but not from the resolver. The
+            record that comes back is the server's home relay URL, without its
+            IP addresses, and it is public by design: anyone who knows the
+            endpoint ID can look it up. Custom relays turn these lookups and the
+            publishing off.
           </p>
           <p>
             Separately from any cryptography, a relay sees what every relay
