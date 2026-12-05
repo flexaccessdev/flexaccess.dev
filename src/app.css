@@ -405,7 +405,7 @@
   font-size: 12px;
 }
 
-.dial-node rect {
+.dial-node > rect {
   fill: var(--surface-2);
   stroke: var(--line-strong);
   stroke-width: 1;
@@ -435,7 +435,7 @@
   fill: var(--accent-ink);
 }
 
-.dial-relay rect {
+.dial-relay > rect {
   fill: var(--surface);
   stroke: var(--line-strong);
 }
