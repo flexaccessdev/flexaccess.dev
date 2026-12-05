@@ -86,9 +86,9 @@ const text: GuideText = {
           <p>
             Some of what it takes to find and reach a peer is classical, and
             mDNS, like a relay reached over plain <code>http://</code> or{" "}
-            <code>ws://</code> and usually a DNS lookup, is not encrypted at
-            all. None of it carries your traffic, a key or a proof; it can show
-            who connects to whom, through which relay, and when. For typical use
+            <code>ws://</code> and a DNS lookup, is not encrypted at all. None
+            of it carries your traffic, a key or a proof; it can show who
+            connects to whom, through which relay, and when. For typical use
             that is not a concern; it matters only if that pattern is itself
             sensitive to you.
           </p>
@@ -124,9 +124,9 @@ const text: GuideText = {
                   addresses
                 </>,
                 <>
-                  Lookups: DNS through the system's resolver, which sees them,
-                  and so does the network unless it is encrypted DNS.
-                  Publishing: HTTPS to <code>dns.iroh.link</code>, with X25519
+                  Lookups: plain DNS over UDP from iroh's own resolver, even
+                  where the system is set to encrypted DNS. Publishing: HTTPS to{" "}
+                  <code>dns.iroh.link</code>, with X25519
                 </>,
               ],
               [
@@ -310,14 +310,15 @@ const text: GuideText = {
             With the default relays, a client finds a server by a DNS TXT query
             for <code>_iroh.&lt;z32-endpoint-id&gt;.dns.iroh.link</code>, where
             the endpoint ID is written in z-base-32, not the hexadecimal the
-            tools print, through the resolver its system is configured with. The
-            resolver sees which endpoint ID is being looked up. So does anyone
-            on the path to it when the system uses plain DNS, as most do; DNS
-            over HTTPS or TLS hides it from them, but not from the resolver. The
-            record that comes back is the server's home relay URL, without its
-            IP addresses, and it is public by design: anyone who knows the
-            endpoint ID can look it up. Custom relays turn these lookups and the
-            publishing off.
+            tools print. iroh sends that query itself: it takes only the
+            nameserver addresses from the system's settings and queries them
+            over plain UDP, so an encrypted-DNS setting in the operating system,
+            such as Android's Private DNS, does not apply to it. The nameserver
+            and anyone on the path to it can see which endpoint ID is being
+            looked up. The record that comes back is the server's home relay
+            URL, without its IP addresses, and it is public by design: anyone
+            who knows the endpoint ID can look it up. Custom relays turn these
+            lookups and the publishing off.
           </p>
           <p>
             Separately from any cryptography, a relay sees what every relay
