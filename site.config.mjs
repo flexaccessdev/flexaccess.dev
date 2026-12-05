@@ -22,6 +22,7 @@ export const routes = [
   { path: "/ezvpn/android", changefreq: "weekly", priority: "0.7" },
   { path: "/flextunnel/", changefreq: "weekly", priority: "0.9" },
   { path: "/flextunnel/cli", changefreq: "weekly", priority: "0.7" },
+  { path: "/flextunnel/server", changefreq: "weekly", priority: "0.7" },
   { path: "/flextunnel/config", changefreq: "weekly", priority: "0.7" },
   { path: "/flextunnel/proxy", changefreq: "weekly", priority: "0.7" },
   { path: "/flextunnel/desktop", changefreq: "weekly", priority: "0.7" },

@@ -792,10 +792,10 @@ routed_cidrs   = ["10.0.0.0/8"]
               ),
               key(
                 "authorized_keys_file",
-                "path",
+                "path, required",
                 <>
                   The authorized client keys, one <code>mldsa87-pub:…</code> per
-                  line. Without it no client is authorized.
+                  line. The server will not start without at least one.
                 </>,
               ),
               key(

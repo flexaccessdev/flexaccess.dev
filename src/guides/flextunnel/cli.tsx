@@ -218,7 +218,9 @@ routed_cidrs   = ["10.0.0.0/8"]`}
             values to give clients. To let clients reach everything the server
             can, use <code>routed_domains = ["*"]</code> and{" "}
             <code>routed_cidrs = ["0.0.0.0/0", "::/0"]</code>; see{" "}
-            <a href="/flextunnel/config#routing">Routing</a>.
+            <a href="/flextunnel/config#routing">Routing</a>. To keep a server
+            running across reboots, and for the rest of running one, see{" "}
+            <a href="/flextunnel/server">Set up a server</a>.
           </p>
         </>
       ),
@@ -461,7 +463,9 @@ flextunnel client control -n work        # or by the client's name`}
           <p>
             One client reaches every server listed as a destination in its
             config, so a single systemd user unit is the usual setup, however
-            many servers you have.
+            many servers you have. For a server, see{" "}
+            <a href="/flextunnel/server#service">Run it as a service</a> in the
+            server guide.
           </p>
           <Steps>
             <li>

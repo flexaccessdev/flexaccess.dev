@@ -92,6 +92,14 @@ export const flextunnelGuides: GuideInfo[] = [
     surfaces: ["cli"],
   },
   {
+    slug: "server",
+    title: "Set up a server",
+    description:
+      "Run a CLI server on Linux: give it its identity and authentication keys, authorize client keys, choose what clients reach, start it, and keep it running with systemd or a container. Plus relays and what protects the connection.",
+    group: "Get started",
+    surfaces: ["cli"],
+  },
+  {
     slug: "config",
     title: "Configuration and routing",
     description:
