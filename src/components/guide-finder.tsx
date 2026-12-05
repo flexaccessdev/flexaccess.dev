@@ -2,40 +2,39 @@ import { BookOpen } from "lucide-react";
 import {
   groupedGuides,
   guidePath,
-  guidesOn,
+  guidesBySurface,
   products,
   surfaceLabel,
-  surfaces,
   type GuideInfo,
 } from "../guides/catalog";
 import type { ProductSlug } from "../guides/types";
 
 /**
- * Every guide, found by where you'll use it: one row per surface (the command
- * line and each app), one column per product.
+ * Every guide, found by where you'll use it: a panel per product, each with
+ * that product's own rows (the command line, its server, each app), since the
+ * two are not built alike.
  */
 export function GuideFinder() {
   return (
-    <div className="finder" role="table" aria-label="Guides by app">
-      <div className="finder-row finder-head" role="row">
-        <span role="columnheader">Where you use it</span>
-        {products.map((product) => (
-          <span key={product} role="columnheader">
+    <div className="finder-panels">
+      {products.map((product) => (
+        <section
+          key={product}
+          className="finder"
+          aria-label={`${product} guides`}
+        >
+          <h3 className="finder-head">
             <a href={`/${product}/`}>
               <img src={`/${product}.svg`} alt="" className="finder-icon" />
               {product}
             </a>
-          </span>
-        ))}
-      </div>
-      {surfaces.map((surface) => (
-        <div key={surface.id} className="finder-row" role="row">
-          <span className="finder-label" role="rowheader">
-            {surface.label}
-            {"detail" in surface ? <small>{surface.detail}</small> : null}
-          </span>
-          {guidesOn(surface.id).map(({ product, guides }) => (
-            <div key={product} role="cell" data-label={product}>
+          </h3>
+          {guidesBySurface(product).map(({ surface, guides }) => (
+            <div key={surface.id} className="finder-row">
+              <span className="finder-label">
+                {surface.label}
+                {surface.detail ? <small>{surface.detail}</small> : null}
+              </span>
               <ul>
                 {guides.map((guide) => (
                   <li key={guide.slug}>
@@ -45,7 +44,7 @@ export function GuideFinder() {
               </ul>
             </div>
           ))}
-        </div>
+        </section>
       ))}
     </div>
   );
@@ -70,7 +69,9 @@ export function GuideCards({
             </span>
             <p>{guide.description}</p>
             <span className="guide-card-surfaces">
-              {guide.surfaces.map(surfaceLabel).join(" · ")}
+              {guide.surfaces
+                .map((id) => surfaceLabel(product, id))
+                .join(" · ")}
             </span>
           </a>
         </li>

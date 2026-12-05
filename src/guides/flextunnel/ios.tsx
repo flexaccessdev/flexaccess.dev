@@ -169,7 +169,7 @@ const text: GuideText = {
               A running flextunnel server, its <strong>endpoint ID</strong>, and
               the <strong>fingerprint</strong> of its authentication key (
               <code>SHA384:…</code>), which its operator gives you. The server
-              can be a <a href="/flextunnel/cli">CLI server</a> or the{" "}
+              can be a <a href="/flextunnel/server">server on Linux</a> or the{" "}
               <a href="/flextunnel/desktop#server">desktop app's</a> server
               role.
             </li>

@@ -61,7 +61,7 @@ export default function FlextunnelPage() {
       <Band className={band()} id="apps">
         <SectionHeading
           title="Apps"
-          lede="Pick your client. Every client speaks to the same servers with the same keys. The CLI also runs the server; so does the desktop app."
+          lede="Pick your client. Every client speaks to the same servers with the same keys. A server runs from the command line on Linux, or from the desktop app on macOS and Windows."
         />
         <ClientCards product={flextunnel} clients={flextunnel.clients} />
       </Band>
@@ -71,7 +71,19 @@ export default function FlextunnelPage() {
       </Band>
 
       <Band className={band()} id="quick-start">
-        <QuickStartSection product={flextunnel} guide="cli" />
+        <QuickStartSection
+          product={flextunnel}
+          lede={
+            <>
+              A server on Linux and a client, both on the command line, in
+              brief. Each end needs flextunnel and{" "}
+              <a href="/#keys">flexaccess-keys</a>; the apps make their own
+              keys. <a href="/flextunnel/server">Set up a server on Linux</a>{" "}
+              and <a href="/flextunnel/cli">Get started with the CLI</a> cover
+              every step in full.
+            </>
+          }
+        />
       </Band>
 
       <Band className={band()} id="install">

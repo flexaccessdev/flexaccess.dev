@@ -10,12 +10,16 @@ const KEYS = "https://github.com/flexaccessdev/flexaccess-keys";
 const text: GuideText = {
   intro: (
     <>
-      Install the <code>flextunnel</code> command, give a server its identity
-      and authentication keys and a client its key, start both, and reach what
-      is behind the server through the client's local SOCKS5 proxy. Then the
-      throwaway <code>--quick</code> tunnel, the status pages, the control
-      panel, and keeping a client running under systemd. Every flag and setting
-      is in <a href="/flextunnel/config">Configuration and routing</a>.
+      Use flextunnel from the command line on Linux, macOS or Windows: install
+      the <code>flextunnel</code> command, make your key, name a server as a
+      destination, and reach what is behind it through the client's local SOCKS5
+      proxy. Then the throwaway <code>--quick</code> tunnel, the status pages,
+      the control panel, and keeping a client running under systemd. To run the
+      server, see <a href="/flextunnel/server">Set up a server on Linux</a>, or
+      on macOS and Windows{" "}
+      <a href="/flextunnel/desktop#server">the desktop app's server</a>. Every
+      flag and setting is in{" "}
+      <a href="/flextunnel/config">Configuration and routing</a>.
     </>
   ),
   sections: [
@@ -25,9 +29,8 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            One binary is both the server and the client. By default, the
-            install scripts download the latest stable release and check its
-            checksum.
+            By default, the install scripts download the latest stable release
+            and check its checksum.
           </p>
           <CodeBlock
             title="Linux and macOS"
@@ -70,14 +73,9 @@ const text: GuideText = {
             without installing it.
           </p>
           <p>
-            A container image is published at{" "}
-            <code>ghcr.io/flexaccessdev/flextunnel</code>, with{" "}
-            <code>flextunnel</code> as its entrypoint:
+            A container image is published too, for running a server; see{" "}
+            <a href="/flextunnel/server#container">In a container</a>.
           </p>
-          <CodeBlock
-            code={`docker run --rm -it -v "$PWD:/work" -w /work \\
-  ghcr.io/flexaccessdev/flextunnel server start -c server.toml`}
-          />
           <p>
             The same tunnel also comes as a{" "}
             <a href="/flextunnel/desktop">desktop app</a> and as apps for{" "}
@@ -110,32 +108,26 @@ const text: GuideText = {
     },
     {
       id: "make-keys",
-      title: "Make the keys",
+      title: "Make your key",
       body: (
         <>
           <p>
-            The recording runs the next four steps on two Linux hosts: the
-            server on the left, the client on the right.
+            A client reaches a running flextunnel server: a{" "}
+            <a href="/flextunnel/server">server on Linux</a>, or{" "}
+            <a href="/flextunnel/desktop#server">the desktop app's server</a> on
+            macOS or Windows. Its operator gives you two values, over a channel
+            you trust: the server's <strong>endpoint ID</strong>, which is what
+            the client dials, and the <strong>fingerprint</strong> of its
+            authentication key (<code>SHA384:…</code>), which the client pins.
           </p>
-          <TerminalDemo demo={flextunnel.demos[0]} />
           <p>
-            A server has an <strong>identity key</strong>. Its public half, the{" "}
-            <strong>endpoint ID</strong>, is what clients dial, so a server
-            needs no public address and no open port.
-          </p>
-          <CodeBlock
-            title="On the server"
-            code={`flextunnel generate-iroh-key -o server.key            # prints the server's endpoint ID
-flextunnel show-iroh-id --secret-file server.key     # prints it again later`}
-          />
-          <p>
-            The server and each client also have an{" "}
-            <strong>authentication key</strong>, an ML-DSA-87 key made with the
-            separate{" "}
+            The client also needs an <strong>authentication key</strong> of its
+            own, an ML-DSA-87 key made with the separate{" "}
             <a href={KEYS}>
               <code>flexaccess-keys</code>
             </a>{" "}
-            command. Install it on the server and on each client the same way:
+            command. Only the command line needs it: the desktop, iOS and
+            Android apps make their own keys.
           </p>
           <CodeBlock
             title="Linux and macOS"
@@ -143,84 +135,27 @@ flextunnel show-iroh-id --secret-file server.key     # prints it again later`}
             wrap
           />
           <CodeBlock
-            title="Windows (PowerShell)"
+            title="Windows (PowerShell, not elevated)"
             code="irm https://flexaccessdev.github.io/flexaccess-keys/install.ps1 | iex"
             wrap
           />
           <p>
-            On the server, make its authentication key and print its{" "}
-            <strong>fingerprint</strong>. Clients pin it: on every connection
-            the server has to prove this key before a client sends it its own
-            ML-DSA-87 key, its proof or any traffic.
+            On Windows it installs for your user only and refuses an elevated
+            PowerShell; open a new PowerShell afterwards so that{" "}
+            <code>flexaccess-keys</code> is on your <code>PATH</code>. Then make
+            the key and print its public entry:
           </p>
           <CodeBlock
-            title="On the server"
-            code={`flexaccess-keys generate-auth-key "office server" -o server-auth.key
-flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
-#   → SHA384:…`}
-          />
-          <p>
-            Then, on each client machine, make its key and print the public
-            entry the server will need:
-          </p>
-          <CodeBlock
-            title="On each client"
             code={`flexaccess-keys generate-auth-key "alice laptop" -o client.key
 flexaccess-keys show-auth-key --private-key-file client.key
 #   → mldsa87-pub:… alice laptop`}
           />
           <p>
-            Keep <code>server.key</code>, <code>server-auth.key</code> and every{" "}
-            <code>client.key</code> private. Give the clients the server's
-            endpoint ID and key fingerprint, over a channel you trust, and put
-            each client's <code>mldsa87-pub:…</code> entry in the server's{" "}
-            <strong>authorized keys file</strong>, one per line. The entries are
-            long, about 3.5 KB each, so copy them whole:
-          </p>
-          <CodeBlock
-            title="authorized_keys"
-            code={`mldsa87-pub:XXXXXXXX alice laptop
-mldsa87-pub:YYYYYYYY build server`}
-          />
-        </>
-      ),
-    },
-    {
-      id: "start-server",
-      title: "Start a server",
-      body: (
-        <>
-          <p>
-            A server needs its identity, its authentication key, and the clients
-            it authorizes. That alone lets clients reach the machine it runs on:
-            its own <code>localhost</code>, on any port. The two routed lists
-            are optional and say what else clients may reach through it.
-          </p>
-          <CodeBlock
-            title="server.toml"
-            code={`secret_file = "./server.key"
-auth_key_file = "./server-auth.key"
-authorized_keys_file = "./authorized_keys"
-
-# Optional: what else clients may reach through this server.
-routed_domains = ["*.corp.example"]
-routed_cidrs   = ["10.0.0.0/8"]`}
-          />
-          <CodeBlock code="flextunnel server start -c server.toml" />
-          <p>
-            Restart the server after editing its authorized keys file so it
-            loads the updated list.
-          </p>
-          <p>
-            No root is needed. On startup it logs{" "}
-            <code>flextunnel server Node ID: &lt;ENDPOINT_ID&gt;</code> and{" "}
-            <code>flextunnel server key fingerprint: SHA384:…</code>: the two
-            values to give clients. To let clients reach everything the server
-            can, use <code>routed_domains = ["*"]</code> and{" "}
-            <code>routed_cidrs = ["0.0.0.0/0", "::/0"]</code>; see{" "}
-            <a href="/flextunnel/config#routing">Routing</a>. To keep a server
-            running across reboots, and for the rest of running one, see{" "}
-            <a href="/flextunnel/server">Set up a server</a>.
+            Keep <code>client.key</code> private, and send the server's operator
+            only the <code>mldsa87-pub:…</code> entry: a Linux server lists it
+            in its authorized keys file, and the desktop app under{" "}
+            <strong>Authorized clients</strong>. The entry is long, about 3.5
+            KB, so copy it whole.
           </p>
         </>
       ),
@@ -463,7 +398,7 @@ flextunnel client control -n work        # or by the client's name`}
           <p>
             One client reaches every server listed as a destination in its
             config, so a single systemd user unit is the usual setup, however
-            many servers you have. For a server, see{" "}
+            many servers you have. For a server on Linux, see{" "}
             <a href="/flextunnel/server#service">Run it as a service</a> in the
             server guide.
           </p>

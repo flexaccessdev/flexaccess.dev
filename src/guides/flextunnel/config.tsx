@@ -269,8 +269,9 @@ const text: GuideText = {
     <>
       The commands, flags and config keys of the <code>flextunnel</code> CLI,
       how a request picks its server, and when connections open and close. New
-      to it? Start with <a href="/flextunnel/cli">Get started with the CLI</a>.
-      The design is in the{" "}
+      to it? Start with <a href="/flextunnel/cli">Get started with the CLI</a>{" "}
+      for a client, or <a href="/flextunnel/server">Set up a server on Linux</a>
+      . The design is in the{" "}
       <a href={repo("docs/architecture.md")}>architecture notes</a>.
     </>
   ),
@@ -322,15 +323,15 @@ const text: GuideText = {
             ]}
           />
           <p>
-            Authentication keys, the server's and the clients', come from the
-            separate{" "}
+            On the command line, authentication keys, the server's and the
+            clients', come from the separate{" "}
             <a href="https://github.com/flexaccessdev/flexaccess-keys">
               <code>flexaccess-keys</code>
             </a>{" "}
             command: <code>generate-auth-key</code> makes one,{" "}
             <code>show-auth-key</code> prints its public entry, and{" "}
             <code>show-auth-key --fingerprint</code> the fingerprint clients
-            pin.
+            pin. The desktop, iOS and Android apps make their own.
           </p>
         </>
       ),

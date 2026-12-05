@@ -72,7 +72,17 @@ export default function EzvpnPage() {
       </Band>
 
       <Band className={band()} id="quick-start">
-        <QuickStartSection product={ezvpn} guide="server" />
+        <QuickStartSection
+          product={ezvpn}
+          lede={
+            <>
+              Set up a server and client: the CLI flow in brief. You'll need
+              ezvpn on both ends and <a href="/#keys">flexaccess-keys</a> on
+              each client. The <a href="/ezvpn/server">Set up a server</a> guide
+              covers every step in full.
+            </>
+          }
+        />
       </Band>
 
       <Band className={band()}>

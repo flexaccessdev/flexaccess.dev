@@ -53,12 +53,11 @@ const text: GuideText = {
             image is published too; see <a href="#container">In a container</a>.
           </p>
           <p>
-            The server's authentication key and the clients' keys are made with
-            the separate{" "}
+            The server's authentication key is made with the separate{" "}
             <a href={KEYS}>
               <code>flexaccess-keys</code>
             </a>{" "}
-            command, so install it on the server as well:
+            command, so install it on the server too:
           </p>
           <CodeBlock
             code="curl -sSL https://flexaccessdev.github.io/flexaccess-keys/install.sh | bash"
@@ -115,7 +114,7 @@ flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
             you only its public entry — a line like{" "}
             <code>mldsa87-pub:… alice laptop</code>. CLI clients make it with{" "}
             <code>flexaccess-keys</code> (see{" "}
-            <a href="/flextunnel/cli#make-keys">Make the keys</a>); the{" "}
+            <a href="/flextunnel/cli#make-keys">Make your key</a>); the{" "}
             <a href="/flextunnel/desktop">desktop</a>,{" "}
             <a href="/flextunnel/ios">iOS</a> and{" "}
             <a href="/flextunnel/android">Android</a> apps generate keys

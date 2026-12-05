@@ -176,30 +176,21 @@ export function Features({ product }: { product: Product }) {
   );
 }
 
+/**
+ * A product's quick start. Each product page writes its own lede, since the
+ * two are set up differently.
+ */
 export function QuickStartSection({
   product,
-  guide,
+  lede,
 }: {
   product: Product;
-  /** The guide that walks through the same steps in full. */
-  guide: string;
+  /** What the steps cover, what each end needs, and which guides go further. */
+  lede: ReactNode;
 }) {
   return (
     <>
-      <SectionHeading
-        title="Quick start"
-        lede={
-          <>
-            Set up a server and client: the CLI flow in brief. You'll need{" "}
-            {product.name} on both ends and{" "}
-            <a href="/#keys">{sharedKeys.name}</a> on each client. The{" "}
-            <a href={guidePath(product.slug, guide)}>
-              {guideInfo(product.slug, guide).title}
-            </a>{" "}
-            guide covers every step in full.
-          </>
-        }
-      />
+      <SectionHeading title="Quick start" lede={lede} />
       <QuickStart steps={product.quickStart} />
     </>
   );
