@@ -125,7 +125,9 @@ const text: GuideText = {
                 </>,
                 <>
                   Lookups: plain DNS over UDP from iroh's own resolver, even
-                  where the system is set to encrypted DNS. Publishing: HTTPS to{" "}
+                  where the system is set to encrypted DNS; if the system's
+                  nameservers fail, Cloudflare, Google or Quad9 get the query,
+                  over plain DNS or DNS over HTTPS. Publishing: HTTPS to{" "}
                   <code>dns.iroh.link</code>, with X25519
                 </>,
               ],
@@ -313,7 +315,13 @@ const text: GuideText = {
             over plain UDP, so an encrypted-DNS setting in the operating system,
             such as Android's Private DNS, does not apply to it. The nameserver
             and anyone on the path to it can see which endpoint ID is being
-            looked up. The record that comes back is the server's home relay
+            looked up. When the system's settings can't be read or list no
+            nameservers, as on some Android versions, or every nameserver fails
+            or times out, iroh asks public resolvers instead: Cloudflare, Google
+            and Quad9. It queries them over plain DNS, with DNS over HTTPS
+            started shortly behind, and uses the first answer: each resolver it
+            queries sees the endpoint ID, and so does anyone on the path of a
+            plain query. The record that comes back is the server's home relay
             URL, without its IP addresses, and it is public by design: anyone
             who knows the endpoint ID can look it up. Custom relays turn these
             lookups and the publishing off.
