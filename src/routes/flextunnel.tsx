@@ -2,19 +2,18 @@ import type { Route } from "./+types/flextunnel";
 import { ezvpn, flextunnel } from "../data";
 import { pageMeta } from "../seo";
 import { SectionHeading } from "../components/section-heading";
-import { flextunnelFlow } from "../components/flows";
+import { flextunnelFlow, flextunnelFlowFootnote } from "../components/flows";
 import { GroupedGuideCards } from "../components/guide-finder";
 import {
   Band,
-  ClientCards,
-  Cta,
   Demo,
   Features,
   Fit,
+  GetIt,
   HowItWorks,
-  Install,
   ProductHero,
   QuickStartSection,
+  WithOther,
 } from "../components/product-sections";
 import { bands } from "../components/bands";
 
@@ -28,7 +27,8 @@ export const meta: Route.MetaFunction = () =>
 /**
  * flextunnel runs on whatever you're holding — a terminal, a tray app, a
  * phone — so its page leads with every guide, by where you use it, then the
- * recordings and the choice of client.
+ * recordings and getting the CLI and the apps. It is the app layer; the page
+ * ends with what ezvpn, the network layer, adds beneath it.
  */
 export default function FlextunnelPage() {
   const band = bands();
@@ -44,11 +44,11 @@ export default function FlextunnelPage() {
         <GroupedGuideCards product="flextunnel" />
       </Band>
 
-      <Band className={band()}>
+      <Band className={band()} id="how-it-works">
         <HowItWorks
           product={flextunnel}
           flow={flextunnelFlow}
-          footnote="Each matching request goes through its destination. Unmatched proxy requests connect directly. Port forwards always use a destination."
+          footnote={flextunnelFlowFootnote}
         />
       </Band>
 
@@ -58,12 +58,12 @@ export default function FlextunnelPage() {
         </Band>
       ))}
 
-      <Band className={band()} id="apps">
-        <SectionHeading
-          title="Apps"
-          lede="Pick your client. Every client speaks to the same servers with the same keys. A server runs from the command line on Linux, or from the desktop app on macOS and Windows."
+      <Band className={band()} id="install">
+        <GetIt
+          product={flextunnel}
+          installFirst
+          lede="A server runs from the command line on Linux, or from the desktop app on macOS and Windows. Every client speaks to the same servers with the same keys."
         />
-        <ClientCards product={flextunnel} clients={flextunnel.clients} />
       </Band>
 
       <Band className={band()}>
@@ -77,17 +77,13 @@ export default function FlextunnelPage() {
             <>
               A server on Linux and a client, both on the command line, in
               brief. Each end needs flextunnel and{" "}
-              <a href="/#keys">flexaccess-keys</a>; the apps make their own
-              keys. <a href="/flextunnel/server">Set up a server on Linux</a>{" "}
-              and <a href="/flextunnel/cli">Get started with the CLI</a> cover
-              every step in full.
+              <a href="/keys">flexaccess-keys</a>; the apps make their own keys.{" "}
+              <a href="/flextunnel/server">Set up a server on Linux</a> and{" "}
+              <a href="/flextunnel/cli">Get started with the CLI</a> cover every
+              step in full.
             </>
           }
         />
-      </Band>
-
-      <Band className={band()} id="install">
-        <Install product={flextunnel} />
       </Band>
 
       <Band className={band()}>
@@ -95,7 +91,7 @@ export default function FlextunnelPage() {
       </Band>
 
       <Band className={band()}>
-        <Cta product={flextunnel} other={ezvpn} />
+        <WithOther product={flextunnel} other={ezvpn} />
       </Band>
     </article>
   );

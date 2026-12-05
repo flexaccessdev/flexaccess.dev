@@ -38,7 +38,9 @@ const text: GuideText = {
           <Callout kind="warn" title="Alpha">
             <p>
               The app still needs more testing: so far it has run on the
-              emulator. After an update you may have to set it up again.
+              emulator. After an update you may have to set it up again: a port
+              forward whose destination didn't carry over is removed, and stays
+              gone when you add a destination of the same name again.
             </p>
           </Callout>
           <ul>
@@ -123,7 +125,10 @@ const text: GuideText = {
               <code>10.0.0.0/8</code>) send more hosts through this server; the
               server must route them too. <Ui>Fetch from server</Ui>, once the
               node id and the fingerprint are in, fills the routes with the
-              server's own lists. Save.
+              server's own lists. If the server refuses this device's key, it
+              says so: put the key's public line in the server's{" "}
+              <code>authorized_keys</code> first. Any other refusal is shown as
+              the server reports it. Save.
             </li>
             <li>
               <strong>Port forwards</strong> (optional). Tap <Ui>+</Ui> next to{" "}

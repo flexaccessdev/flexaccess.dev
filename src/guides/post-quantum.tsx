@@ -10,7 +10,7 @@ const LOOKUP_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/relays-and-
  * it, the release table and the text together, from flexaccess-iroh's
  * docs/cryptography.md, whenever a release changes what is covered.
  */
-export const REVIEWED = "4 December 2026";
+export const REVIEWED = "5 December 2026";
 
 /**
  * When n0's public relays and its dns.iroh.link lookup server were last
@@ -35,7 +35,7 @@ const text: GuideText = {
         custom relay's token grants use of the relay, not of your server.
       </p>
       <p className="pq-asof">
-        As of ezvpn v0.0.80, flextunnel v0.0.118 and tunnel-rs v0.7.1, all on
+        As of ezvpn v0.0.81, flextunnel v0.0.119 and tunnel-rs v0.7.1, all on
         flexaccess-iroh v0.0.32. Reviewed {REVIEWED}.
       </p>
     </>

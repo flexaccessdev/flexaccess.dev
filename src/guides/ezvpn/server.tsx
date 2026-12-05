@@ -113,7 +113,7 @@ ezvpn show-server-id --secret-file ./vpn-server.key    # print the endpoint ID`}
           <p>
             The <strong>authentication key</strong> proves the server is the one
             clients expect. It is an ML-DSA-87 key made with{" "}
-            <a href="/#keys">flexaccess-keys</a>, the same tool clients use, so
+            <a href="/keys">flexaccess-keys</a>, the same tool clients use, so
             install that on the server too. Every client pins the key's{" "}
             <strong>fingerprint</strong> (<code>SHA384:…</code>), and on every
             connection the server has to prove the key before a client sends it

@@ -2,19 +2,18 @@ import type { Route } from "./+types/ezvpn";
 import { ezvpn, flextunnel } from "../data";
 import { pageMeta } from "../seo";
 import { SectionHeading } from "../components/section-heading";
-import { ezvpnFlow } from "../components/flows";
+import { ezvpnFlow, ezvpnFlowFootnote } from "../components/flows";
 import { GroupedGuideCards } from "../components/guide-finder";
 import {
   Band,
-  ClientCards,
-  Cta,
   Demo,
   Features,
   Fit,
+  GetIt,
   HowItWorks,
-  Install,
   ProductHero,
   QuickStartSection,
+  WithOther,
 } from "../components/product-sections";
 import { bands } from "../components/bands";
 import { EzvpnHosting } from "../components/ezvpn-hosting";
@@ -29,7 +28,8 @@ export const meta: Route.MetaFunction = () =>
 /**
  * ezvpn is one gateway at a site and the clients that dial in, so its page is
  * built around those two sides: the guides open with the server's, then each
- * client's, and the apps themselves follow further down.
+ * client's, and the apps and the CLI follow further down. It is the network
+ * layer; the page ends with what flextunnel, the app layer, adds beside it.
  */
 export default function EzvpnPage() {
   const band = bands();
@@ -49,11 +49,11 @@ export default function EzvpnPage() {
         <EzvpnHosting />
       </Band>
 
-      <Band className={band()}>
+      <Band className={band()} id="how-it-works">
         <HowItWorks
           product={ezvpn}
           flow={ezvpnFlow}
-          footnote="In split-tunnel mode, the client routes the server's VPN address and any private prefixes you configure."
+          footnote={ezvpnFlowFootnote}
         />
       </Band>
 
@@ -63,12 +63,11 @@ export default function EzvpnPage() {
         </Band>
       ))}
 
-      <Band className={band()} id="apps">
-        <SectionHeading
-          title="Apps"
-          lede="Pick your client. The CLI also runs the server; every client connects to it with its own key."
+      <Band className={band()} id="install">
+        <GetIt
+          product={ezvpn}
+          lede="The CLI runs the server and a client; the apps are clients for each device. Every client connects to the server with its own key."
         />
-        <ClientCards product={ezvpn} clients={ezvpn.clients} />
       </Band>
 
       <Band className={band()} id="quick-start">
@@ -77,8 +76,8 @@ export default function EzvpnPage() {
           lede={
             <>
               Set up a server and client: the CLI flow in brief. You'll need
-              ezvpn on both ends and <a href="/#keys">flexaccess-keys</a> on
-              each client. The <a href="/ezvpn/server">Set up a server</a> guide
+              ezvpn on both ends and <a href="/keys">flexaccess-keys</a> on each
+              client. The <a href="/ezvpn/server">Set up a server</a> guide
               covers every step in full.
             </>
           }
@@ -89,16 +88,12 @@ export default function EzvpnPage() {
         <Features product={ezvpn} />
       </Band>
 
-      <Band className={band()} id="install">
-        <Install product={ezvpn} />
-      </Band>
-
       <Band className={band()}>
         <Fit product={ezvpn} />
       </Band>
 
       <Band className={band()}>
-        <Cta product={ezvpn} other={flextunnel} />
+        <WithOther product={ezvpn} other={flextunnel} />
       </Band>
     </article>
   );

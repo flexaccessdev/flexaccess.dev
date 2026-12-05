@@ -22,12 +22,14 @@ function software(product: Product) {
 }
 
 // The structured data search engines and AI assistants read: the site, its publisher, the
-// page, and the tools it is about. The home page is about both tools, a product's landing
+// page, and the tools it is about. The home and platform pages are about both tools, a product's landing
 // page (`/ezvpn/`) about its own, and a guide (`/ezvpn/server`) is an article about its tool.
 function structuredData(title: string, description: string, path: string) {
   const url = `${SITE_URL}${path}`;
   const product = products.find((p) => path.startsWith(`/${p.slug}/`));
-  const about = product ? [product] : path === "/" ? products : [];
+  // The home page and the platform pages (connection, keys) cover both tools.
+  const aboutBoth = ["/", "/connection", "/keys"].includes(path);
+  const about = product ? [product] : aboutBoth ? products : [];
   const isGuide = !!product && path !== `/${product.slug}/`;
   return {
     "@context": "https://schema.org",

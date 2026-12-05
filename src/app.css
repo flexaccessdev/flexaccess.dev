@@ -95,6 +95,31 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
+/* On a phone the nav links take a row of their own under the brand. */
+@media (max-width: 600px) {
+  html {
+    scroll-padding-top: 104px;
+  }
+
+  .header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 2px;
+    padding-top: 8px;
+    padding-bottom: 6px;
+  }
+
+  .site-nav {
+    flex-basis: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+
+  .nav-link {
+    white-space: nowrap;
+  }
+}
+
 /* ---------- footer ---------- */
 
 .site-footer {
@@ -107,7 +132,7 @@
 
 .footer-inner {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
   gap: 32px;
 }
 
@@ -405,7 +430,7 @@
   font-size: 12px;
 }
 
-.dial-node rect {
+.dial-node > rect {
   fill: var(--surface-2);
   stroke: var(--line-strong);
   stroke-width: 1;
@@ -435,7 +460,7 @@
   fill: var(--accent-ink);
 }
 
-.dial-relay rect {
+.dial-relay > rect {
   fill: var(--surface);
   stroke: var(--line-strong);
 }
@@ -871,6 +896,10 @@
   grid-template-columns: 1fr;
 }
 
+.keys-clients-title {
+  margin-top: 24px;
+}
+
 .keys-repo {
   display: inline-flex;
   margin-top: 20px;
@@ -931,6 +960,11 @@
 .client-name svg {
   width: 14px;
   height: 14px;
+}
+
+.repo-card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
 .repo-card p,
@@ -1162,6 +1196,169 @@
   color: var(--ink-faint);
 }
 
+/* ---------- connection page: the steps, each with its picture ---------- */
+
+.conn-step {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 300px;
+  column-gap: 20px;
+  align-items: start;
+  position: relative;
+  padding-bottom: 40px;
+}
+
+.conn-step:last-child {
+  padding-bottom: 0;
+}
+
+.conn-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 40px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.conn-step-body {
+  padding-top: 6px;
+  max-width: 36rem;
+}
+
+.conn-step-body p {
+  color: var(--ink-soft);
+}
+
+.stage {
+  width: 300px;
+  height: auto;
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-mono);
+}
+
+.stage text {
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.stage .stage-note {
+  font-size: 10.5px;
+  font-weight: 400;
+  fill: var(--ink-faint);
+}
+
+.stage .stage-accent {
+  fill: var(--accent-ink);
+}
+
+.stage-node {
+  color: var(--accent-ink);
+}
+
+.stage-node > rect {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+}
+
+.stage-idle {
+  opacity: 0.45;
+}
+
+.stage-relay > rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+}
+
+.stage-leg {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* A path that exists but is not this step's subject. */
+.stage-quiet {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+
+/* A path already up. */
+.stage-held {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* The path this step opens. */
+.stage-live {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 7;
+  animation: dial-flow 0.8s linear infinite;
+}
+
+.stage-head {
+  fill: var(--accent);
+}
+
+.stage-proof {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.stage-wall rect {
+  fill: var(--code-bg);
+  stroke: var(--line-strong);
+}
+
+.stage-badge {
+  color: var(--accent-ink);
+}
+
+.stage-badge circle {
+  fill: var(--paper);
+  stroke: var(--accent);
+}
+
+.tool-card .conn-next {
+  margin-top: 0;
+}
+
+.conn-relay-guides {
+  margin-top: 28px;
+  max-width: 44rem;
+  color: var(--ink-soft);
+}
+
+.conn-relay-guides a {
+  font-weight: 500;
+}
+
+.conn-relay-guides svg {
+  display: inline;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  vertical-align: -2px;
+}
+
+@media (max-width: 860px) {
+  .conn-step {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .stage {
+    grid-column: 2;
+    width: 100%;
+    max-width: 300px;
+    margin-top: 16px;
+  }
+}
+
 /* ---------- features ---------- */
 
 .feature-groups {
@@ -1327,6 +1524,20 @@
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.get-it-part + .get-it-part {
+  margin-top: 32px;
+}
+
+.with-other {
+  margin-bottom: 28px;
+}
+
+.button-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
 }
 
 /* ---------- responsive ---------- */
@@ -1536,8 +1747,10 @@
   }
 }
 
+/* The nav has a row of its own, so the brand keeps its name; the links drop
+   their icons to fit across a narrow phone. */
 @media (max-width: 420px) {
-  .brand-name {
+  .nav-product-icon {
     display: none;
   }
 }
@@ -2273,6 +2486,10 @@ ol.steps > li:not(:last-child)::after {
 .side-heading + .guide-cards,
 .side-heading + .client-grid {
   margin-bottom: 36px;
+}
+
+.together-heading {
+  margin-top: 44px;
 }
 
 .side-heading svg {
