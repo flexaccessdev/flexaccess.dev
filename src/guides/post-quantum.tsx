@@ -76,11 +76,18 @@ const text: GuideText = {
           <h3>Metadata: not post-quantum</h3>
           <p>
             Some of what it takes to find and reach a peer is classical, and
-            mDNS, like a relay reached over plain <code>http://</code>, is not
-            encrypted at all. None of it carries your traffic, a key or a proof;
-            it can show who connects to whom, through which relay, and when. For
-            typical use that is not a concern; it matters only if that pattern
-            is itself sensitive to you.
+            mDNS, like a relay reached over plain <code>http://</code> or{" "}
+            <code>ws://</code>, is not encrypted at all. None of it carries your
+            traffic, a key or a proof; it can show who connects to whom, through
+            which relay, and when. For typical use that is not a concern; it
+            matters only if that pattern is itself sensitive to you.
+          </p>
+          <p>
+            The exception is a custom relay's token, which is a credential, not
+            just metadata: whoever captures it can use your relay for as long as
+            the token stays valid, whether or not your connection pattern is
+            private. It grants no access to your server or your traffic. Rotate
+            it if it may have been exposed.
           </p>
           <Table
             head={["What", "What it shows", "Protected by"]}
@@ -92,8 +99,9 @@ const text: GuideText = {
                   relay token, which grants use of the relay, not of your server
                 </>,
                 <>
-                  TLS with X25519 and classical certificates; nothing at all for
-                  a relay given as an <code>http://</code> URL
+                  TLS with classical certificates, and X25519 with a server that
+                  lacks ML-KEM-1024, as public relays do; nothing at all for an{" "}
+                  <code>http://</code> or <code>ws://</code> URL
                 </>,
               ],
               [
@@ -232,26 +240,30 @@ const text: GuideText = {
           <p>
             Each endpoint keeps its own TLS connection to its relay, separate
             from the end-to-end connection it relays. That TLS, and the TLS to
-            n0's address lookup servers when you use the default relays, falls
-            back to X25519, because neither n0's public relays nor the stock{" "}
-            <code>iroh-relay</code> speak ML-KEM. The relays' certificates are
-            classical (ECDSA or RSA) too.
+            n0's address lookup servers when you use the default relays, uses
+            ML-KEM-1024 only with a server that offers it and falls back to
+            X25519 with one that does not. Neither n0's public relays nor the
+            stock <code>iroh-relay</code> speak ML-KEM, so in practice it is
+            X25519. The relays' certificates are classical (ECDSA or RSA) too.
           </p>
           <p>It carries no traffic, but it does carry metadata:</p>
           <ul>
             <li>which endpoint IDs use which relay;</li>
             <li>
               with custom relays that require one, the shared relay token, sent
-              on each connection to the relay.
+              on each connection to the relay. Captured, it lets someone use the
+              relay until the token is rotated.
             </li>
           </ul>
           <p>
-            A custom relay given as an <code>http://</code> URL, such as{" "}
-            <code>iroh-relay --dev</code> for local testing, has no TLS at all:
-            the connection to it is a plaintext WebSocket, so anyone on the path
-            can read that metadata, and the relay token if one is set, today.
-            Your traffic through it stays end-to-end encrypted and post-quantum.
-            Give relays <code>https://</code> URLs outside a local test.
+            A custom relay given as an <code>http://</code> or{" "}
+            <code>ws://</code> URL, such as <code>iroh-relay --dev</code> for
+            local testing, has no TLS at all: the connection to it is a
+            plaintext WebSocket, so anyone on the path can read that metadata,
+            and the relay token if one is set, today. Your traffic through it
+            stays end-to-end encrypted and post-quantum. Give relays{" "}
+            <code>https://</code> or <code>wss://</code> URLs outside a local
+            test.
           </p>
           <p>
             Someone who records these connections today and breaks X25519 later
