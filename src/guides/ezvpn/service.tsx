@@ -90,9 +90,9 @@ sudo ezvpn client stop --instance work    # leave out --instance for the default
           <p>
             <code>status</code> and <code>list</code> work without{" "}
             <code>sudo</code> or elevation; <code>client stop</code> needs{" "}
-            <code>sudo</code>. To use another location, set{" "}
-            <code>EZVPN_RUNTIME_DIR</code> (an absolute path) identically for
-            the service and for the commands you type by hand.
+            <code>sudo</code>, or an elevated prompt on Windows. To use another
+            location, set <code>EZVPN_RUNTIME_DIR</code> (an absolute path)
+            identically for the service and for the commands you type by hand.
           </p>
         </>
       ),
