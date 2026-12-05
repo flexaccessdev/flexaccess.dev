@@ -24,7 +24,7 @@ export default function GuidesPage() {
         <SectionHeading
           as="h1"
           title="Guides"
-          lede="Find the guide for where you'll use it: the command line, or one of the apps. The command-line guides also cover running the server."
+          lede="Find the guide for where you'll use it, tool by tool. An ezvpn server runs from the command line; a flextunnel server runs from the command line on Linux, or from the desktop app on macOS and Windows."
         />
         <GuideFinder />
       </Band>

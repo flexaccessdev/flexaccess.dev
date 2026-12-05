@@ -534,7 +534,7 @@ export const flextunnel: Product = {
   quickStart: [
     {
       title: "Generate keys",
-      body: "The server gets an identity key, which is what clients dial, and an authentication key, whose fingerprint clients pin. Each client gets its own auth key. Install flexaccess-keys on both ends.",
+      body: "The server gets an identity key, which is what clients dial, and an authentication key, whose fingerprint clients pin. Each client gets its own auth key. On the command line flexaccess-keys makes the auth keys, so install it on both ends.",
       code: `# on the server
 flextunnel generate-iroh-key -o server.key
 flexaccess-keys generate-auth-key "office server" -o server-auth.key
@@ -623,14 +623,14 @@ routed_cidrs = ["10.0.0.0/8"]`,
         note: "Elevation is only for the installer, which writes to Program Files. Running flextunnel needs none.",
       },
     ],
-    note: "No root needed to run the CLI: on Linux/macOS the installer places the binary in ~/.local/bin. Prebuilt CLI binaries cover Linux amd64/arm64, Apple Silicon macOS, and Windows amd64; a container image is published at ghcr.io/flexaccessdev/flextunnel. The desktop app generates client keys in-app; on the command line, use flexaccess-keys.",
+    note: "No root needed to run the CLI: on Linux/macOS the installer places the binary in ~/.local/bin. Prebuilt CLI binaries cover Linux amd64/arm64, Apple Silicon macOS, and Windows amd64; a container image is published at ghcr.io/flexaccessdev/flextunnel. The desktop, iOS and Android apps make their own keys; flexaccess-keys is for the command line only.",
   },
   clients: [
     {
-      platform: "CLI · client and server",
+      platform: "CLI · client, and server on Linux",
       name: "flextunnel",
       description:
-        "The core — command-line client, server, and read-only control panel for Linux / macOS / Windows.",
+        "The core — command-line client and read-only control panel for Linux / macOS / Windows, and the server on Linux. On macOS and Windows, the desktop app runs the server.",
       distribution: "one-line installer, container image, or cargo build",
       repo: `${GITHUB_ORG_URL}/flextunnel`,
       guide: "cli",

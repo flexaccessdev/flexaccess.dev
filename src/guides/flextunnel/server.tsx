@@ -1,0 +1,717 @@
+import { CodeBlock } from "../../components/code-block";
+import { TerminalDemo } from "../../components/terminal-demo";
+import { flextunnel } from "../../data";
+import type { GuideText } from "../types";
+import { ConnectionSecurity, RelayTlsNote } from "../security";
+import { Callout, Steps, Table } from "../visuals";
+
+const REPO = "https://github.com/flexaccessdev/flextunnel";
+const KEYS = "https://github.com/flexaccessdev/flexaccess-keys";
+const IROH_DOCS =
+  "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs";
+
+const demo = {
+  ...flextunnel.demos[0],
+  caption:
+    "Real output from both hosts, nothing edited; pauses longer than two seconds are shortened on playback. The server's config is the three-line one above.",
+};
+
+const text: GuideText = {
+  intro: (
+    <>
+      A flextunnel server runs on a machine at a site — a home LAN, an office, a
+      cloud VPC — and clients dial it by its endpoint ID, so it needs no public
+      IP, no open inbound port, and no root. This guide sets one up on Linux,
+      directly or in a container: it installs the CLI, gives the server its
+      identity and its authentication key, authorizes client keys, chooses what
+      clients may reach through it, starts it, and keeps it running. On macOS
+      and Windows, run the server from{" "}
+      <a href="/flextunnel/desktop#server">the desktop app</a>. To set up the
+      client side too, see{" "}
+      <a href="/flextunnel/cli">Get started with the CLI</a>.
+    </>
+  ),
+  sections: [
+    {
+      id: "install",
+      title: "Install flextunnel and flexaccess-keys",
+      body: (
+        <>
+          <p>
+            The same <code>flextunnel</code> binary is the server and the CLI
+            client. It makes no TUN device and touches no routes or firewall, so
+            the server runs as an ordinary user.
+          </p>
+          <CodeBlock
+            code="curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash"
+            wrap
+          />
+          <p>
+            It goes to <code>~/.local/bin</code>. Pinning a release, a
+            prerelease, or downloading without installing are in{" "}
+            <a href="/flextunnel/cli#install">the CLI guide</a>. A container
+            image is published too; see <a href="#container">In a container</a>.
+          </p>
+          <p>
+            The server's authentication key is made with the separate{" "}
+            <a href={KEYS}>
+              <code>flexaccess-keys</code>
+            </a>{" "}
+            command, so install it on the server too:
+          </p>
+          <CodeBlock
+            code="curl -sSL https://flexaccessdev.github.io/flexaccess-keys/install.sh | bash"
+            wrap
+          />
+        </>
+      ),
+    },
+    {
+      id: "server-keys",
+      title: "Give the server its keys",
+      body: (
+        <>
+          <p>The server has two secret key files, with different jobs.</p>
+          <p>
+            The <strong>identity key</strong> says where the server is. Its
+            public half is the server's <strong>endpoint ID</strong>, the stable
+            address clients dial instead of an IP and port. Making the key
+            prints the endpoint ID, and <code>show-iroh-id</code> prints it
+            again later:
+          </p>
+          <CodeBlock
+            code={`flextunnel generate-iroh-key -o server.key
+flextunnel show-iroh-id --secret-file server.key`}
+          />
+          <p>
+            The <strong>authentication key</strong> proves the server is the one
+            clients expect. It is an ML-DSA-87 key, the same kind clients use.
+            Every client pins the key's <strong>fingerprint</strong> (
+            <code>SHA384:…</code>), and on every connection the server has to
+            prove the key before a client sends it its own key or any traffic:
+          </p>
+          <CodeBlock
+            code={`flexaccess-keys generate-auth-key "office server" -o server-auth.key
+flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
+#   → SHA384:…`}
+          />
+          <p>
+            Both tools write the files readable by your user only. Keep both
+            keys safe. A new identity key means a new endpoint ID, and a new
+            authentication key a new fingerprint; either way every client has to
+            be given the new value.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "authorize-clients",
+      title: "Authorize client keys",
+      body: (
+        <>
+          <p>
+            Each client makes its own key pair, keeps the secret half, and sends
+            you only its public entry — a line like{" "}
+            <code>mldsa87-pub:… alice laptop</code>. CLI clients make it with{" "}
+            <code>flexaccess-keys</code> (see{" "}
+            <a href="/flextunnel/cli#make-keys">Make your key</a>); the{" "}
+            <a href="/flextunnel/desktop">desktop</a>,{" "}
+            <a href="/flextunnel/ios">iOS</a> and{" "}
+            <a href="/flextunnel/android">Android</a> apps generate keys
+            themselves and show the entry to copy.
+          </p>
+          <p>
+            On the server, collect the entries in an{" "}
+            <code>authorized_keys</code> file, one per line. Lines starting with{" "}
+            <code>#</code> and blank lines are ignored, and the text after the
+            key is a comment.
+          </p>
+          <CodeBlock
+            title="authorized_keys"
+            code={`# who may connect
+mldsa87-pub:AAAA...  alice laptop
+mldsa87-pub:BBBB...  build server`}
+          />
+          <p>
+            An ML-DSA-87 public key is long — about 3.5 KB of text on one line —
+            so copy it whole rather than retyping it. The server reads this file
+            at startup and will not start without at least one key in it.{" "}
+            <strong>Restart the server after adding or removing a key.</strong>
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "config",
+      title: "Write the server config",
+      body: (
+        <>
+          <p>
+            The smallest config names the three files. With nothing else, an
+            authorized client reaches the server machine itself: its own{" "}
+            <code>localhost</code>, on any port.
+          </p>
+          <CodeBlock
+            title="server.toml"
+            code={`secret_file          = "./server.key"
+auth_key_file        = "./server-auth.key"
+authorized_keys_file = "./authorized_keys"`}
+          />
+          <p>
+            To let clients reach more — other hosts on the server's network, or
+            names that only resolve there — list them. The server rejects any
+            target that is not on its lists:
+          </p>
+          <CodeBlock
+            title="server.toml"
+            code={`secret_file          = "./server.key"
+auth_key_file        = "./server-auth.key"
+authorized_keys_file = "./authorized_keys"
+
+# Top-level keys must come before any [table] such as [host_aliases].
+routed_domains = ["*.corp.example"]
+routed_cidrs   = ["10.0.0.0/8", "192.168.1.0/24"]
+
+# Optional: names of your choosing for hosts on the server's network.
+[host_aliases]
+"printer.corp.example" = "192.168.1.50"`}
+          />
+          <Table
+            head={["Setting", "What it does"]}
+            rows={[
+              [
+                <code>secret_file</code>,
+                <>The server's identity key. Required.</>,
+              ],
+              [
+                <code>auth_key_file</code>,
+                <>
+                  The server's authentication key, whose fingerprint clients
+                  pin. Required.
+                </>,
+              ],
+              [
+                <code>authorized_keys_file</code>,
+                <>The file of client public keys described above. Required.</>,
+              ],
+              [
+                <code>routed_domains</code>,
+                <>
+                  Names clients may reach through this server: exact (
+                  <code>wiki.corp.example</code>), wildcard (
+                  <code>*.corp.example</code>, subdomains only), or{" "}
+                  <code>*</code> for every name. The server resolves them.
+                </>,
+              ],
+              [
+                <code>routed_cidrs</code>,
+                <>
+                  Networks or single IPs clients may reach;{" "}
+                  <code>0.0.0.0/0</code> and <code>::/0</code> for every
+                  address. Names never match these, nor IPs{" "}
+                  <code>routed_domains</code>.
+                </>,
+              ],
+              [
+                <code>[host_aliases]</code>,
+                <>
+                  Rewrite a name to an address on the server's network, keeping
+                  the port. List the alias name in <code>routed_domains</code>{" "}
+                  too. See{" "}
+                  <a href="/flextunnel/config#host-aliases">Host aliases</a>.
+                </>,
+              ],
+              [
+                <>
+                  <code>relay_urls</code>, <code>relay_auth_token</code>,{" "}
+                  <code>relay_quic_addr_discovery</code>
+                </>,
+                <>
+                  Custom relays; see{" "}
+                  <a href="#relays">Relays and address lookup</a>.
+                </>,
+              ],
+            ]}
+          />
+          <p>
+            A route works only when it is on both sides: a client sends a server
+            only what its destination for that server routes, and the server
+            accepts only what is on its own lists (see{" "}
+            <a href="/flextunnel/config#routing">Routing</a>). To leave the
+            choice to the clients, allow everything:
+          </p>
+          <CodeBlock
+            code={`routed_domains = ["*"]
+routed_cidrs   = ["0.0.0.0/0", "::/0"]`}
+          />
+          <p>
+            Unknown settings are an error at startup. Paths take <code>~</code>,
+            and relative paths are resolved against the directory the server is
+            started from, not the config file's, so under a service manager use{" "}
+            <code>~/</code> or absolute paths. The annotated{" "}
+            <a href={`${REPO}/blob/main/server.toml.example`}>
+              <code>server.toml.example</code>
+            </a>{" "}
+            has every setting.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "start",
+      title: "Start the server",
+      body: (
+        <>
+          <CodeBlock code="flextunnel server start -c server.toml" />
+          <p>
+            Or keep the config at <code>~/.config/flextunnel/server.toml</code>{" "}
+            and start with <code>--default-config</code>. Command-line flags
+            such as <code>--authorized-keys-file</code> override the file.
+          </p>
+          <p>
+            On startup the server logs its endpoint ID and key fingerprint, then
+            a destination table a client can paste into its config as it is:
+          </p>
+          <CodeBlock
+            code={`flextunnel server Node ID: SERVER_ENDPOINT_ID
+flextunnel server key fingerprint: SHA384:…
+Clients reach this server with a destination in their config:
+    [[destinations]]
+    name = "<a name for this machine: one DNS label, e.g. machine1>"
+    server_node_id = "SERVER_ENDPOINT_ID"
+    server_fingerprint = "SHA384:…"`}
+            noCopy
+          />
+          <p>
+            Give the endpoint ID and the fingerprint to each client over a
+            channel you trust: a client checks the server against the
+            fingerprint it was given, never against one the connection offers.
+            The client picks the <code>name</code>, and adds{" "}
+            <code>routed_domains</code> and <code>routed_cidrs</code> of its own
+            for what it wants sent here (see{" "}
+            <a href="/flextunnel/cli#start-client">Start a client</a>). The
+            recording shows the whole exchange between two Linux hosts.
+          </p>
+          <TerminalDemo demo={demo} />
+          <p>
+            The server runs in the foreground until <kbd>Ctrl</kbd>+<kbd>C</kbd>{" "}
+            or <code>SIGTERM</code>. One server runs per identity key and user:
+            servers with different keys can run side by side, while a second
+            start of the same key is refused with{" "}
+            <code>
+              Another flextunnel server with this identity (…) is already
+              running
+            </code>
+            . To keep it running across reboots, see{" "}
+            <a href="#service">Run it as a service</a>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "check",
+      title: "Check on the server",
+      body: (
+        <>
+          <p>
+            The server's log says who connects. Each client shows up by its
+            endpoint ID, and a client whose key is not authorized is turned
+            away:
+          </p>
+          <CodeBlock
+            code={`New connection from CLIENT_ENDPOINT_ID
+Client CLIENT_ENDPOINT_ID authenticated
+
+Rejecting CLIENT_ENDPOINT_ID: public-key authentication failed`}
+            noCopy
+          />
+          <p>
+            A request for a target off the server's lists is logged as{" "}
+            <code>Tunnel request rejected by routed-set whitelist</code>, and
+            the client gets a "connection not allowed" error. Set{" "}
+            <code>RUST_LOG=flextunnel=debug</code> for more detail.
+          </p>
+          <p>
+            From any authorized client, the server's own status page shows its
+            release and protocol, its routed lists, its host aliases and its
+            duplicate-ID blocklist. Fetching it connects to the server:
+          </p>
+          <CodeBlock
+            code="curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/servers/office/status.txt"
+            wrap
+          />
+          <p>
+            Here <code>office</code> is the client's name for this server, and{" "}
+            <code>status.json</code> gives the same for scripts. The client's
+            own page, <code>http://flextunnel.internal/</code>, flags any of its
+            routes the server does not allow (see{" "}
+            <a href="/flextunnel/cli#status-pages">Status pages</a>).
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "service",
+      title: "Run it as a service",
+      body: (
+        <>
+          <p>
+            Keep the config and the three files together in{" "}
+            <code>~/.config/flextunnel</code> and refer to them with{" "}
+            <code>~/</code> paths, so one config works from any directory, under
+            any service manager, and in the container:
+          </p>
+          <CodeBlock
+            title="~/.config/flextunnel/server.toml"
+            code={`secret_file          = "~/.config/flextunnel/server.key"
+auth_key_file        = "~/.config/flextunnel/server-auth.key"
+authorized_keys_file = "~/.config/flextunnel/authorized_keys"
+routed_domains       = ["*.corp.example"]`}
+          />
+          <h3 id="systemd">systemd</h3>
+          <p>
+            A user unit runs the server as you, with no root. Adjust the path to{" "}
+            <code>flextunnel</code> if yours differs:
+          </p>
+          <CodeBlock
+            title="~/.config/systemd/user/flextunnel-server.service"
+            code={`[Unit]
+Description=flextunnel server
+
+[Service]
+ExecStart=%h/.local/bin/flextunnel server start --default-config
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target`}
+          />
+          <p>
+            Enable it, and let it start at boot and keep running after you log
+            out:
+          </p>
+          <CodeBlock
+            code={`systemctl --user daemon-reload
+systemctl --user enable --now flextunnel-server
+loginctl enable-linger "$USER"
+
+systemctl --user restart flextunnel-server       # after editing the config or authorized_keys
+journalctl --user -u flextunnel-server -f        # follow its log`}
+          />
+          <p>
+            To run it under a dedicated account instead, give that account the{" "}
+            <code>~/.config/flextunnel</code> directory and the binary, and set
+            up the same unit while logged in as it.
+          </p>
+          <h3 id="container">In a container</h3>
+          <p>
+            The image at <code>ghcr.io/flexaccessdev/flextunnel</code> has{" "}
+            <code>flextunnel</code> as its entrypoint and runs as root, whose
+            home is <code>/root</code>. Mount the directory holding{" "}
+            <code>server.toml</code> and its files at{" "}
+            <code>/root/.config/flextunnel</code>, and the <code>~/</code> paths
+            above work unchanged:
+          </p>
+          <CodeBlock
+            code={`docker run -d --name flextunnel-server --restart unless-stopped \\
+  -v "$HOME/.config/flextunnel:/root/.config/flextunnel" \\
+  ghcr.io/flexaccessdev/flextunnel server start --default-config
+
+docker logs -f flextunnel-server`}
+          />
+          <p>
+            The mount also keeps the duplicate-ID blocklist across container
+            restarts. Hosts the server reaches for clients are reached from the
+            container's network, so a target on the host's own loopback needs{" "}
+            <code>--network host</code>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "relays",
+      title: "Relays and address lookup",
+      body: (
+        <>
+          <p>
+            A client finds the server by endpoint ID, then iroh hole-punches a
+            direct path when it can and falls back to a relay when it cannot.
+            Traffic stays end-to-end encrypted, so a relay cannot read it. With
+            no relay settings, both ends use the public default relays and
+            iroh's{" "}
+            <a href="https://docs.iroh.computer/concepts/address-lookup">
+              address lookup
+            </a>
+            .
+          </p>
+          <h3>Custom relays</h3>
+          <p>
+            One custom relay is enough. Set <code>relay_urls</code> and the
+            server uses only those relays, with public address lookup off: its
+            clients find it through the relays instead.{" "}
+            <strong>Configure every client with the same relays</strong>, for
+            this server's destination or for the whole client (see{" "}
+            <a href="/flextunnel/config#relays">Relays</a>).
+          </p>
+          <CodeBlock
+            title="server.toml"
+            code={`relay_urls = ["https://relay.example.com"]
+# relay_auth_token = "your-shared-relay-token"
+# relay_quic_addr_discovery = false`}
+          />
+          <ul>
+            <li>
+              Failover requires at least two distinct relays. If the server
+              loses its home relay for a minute, it moves to another configured
+              relay in place. Connections with a direct path carry on; one that
+              ran only through the lost relay times out, and its client redials.
+            </li>
+            <li>
+              <code>relay_auth_token</code> is a shared bearer token for a
+              private relay deployment; the server, its clients and the relays
+              must all use the same one.
+            </li>
+            <li>
+              Set <code>relay_quic_addr_discovery = false</code> for relays
+              behind a Cloudflare Tunnel or another HTTP-only front, or each
+              start waits out a probe timeout. It is local to the server and
+              need not match the clients'.
+            </li>
+            <li>
+              <RelayTlsNote />
+            </li>
+          </ul>
+          <p>
+            More in the shared docs:{" "}
+            <a href={`${IROH_DOCS}/relays-and-address-lookup.md`}>
+              relays and address lookup
+            </a>
+            , <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>,
+            and{" "}
+            <a href={`${IROH_DOCS}/relay-failover.md`}>home-relay failover</a>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "udp-buffers",
+      title: "Faster on Linux",
+      body: (
+        <>
+          <p>
+            Linux's default UDP buffer limit is too small for fast transfers.
+            Raise it on the server and on Linux clients, then restart
+            flextunnel:
+          </p>
+          <CodeBlock
+            code={`sudo sysctl -w net.core.rmem_max=7500000 net.core.wmem_max=7500000
+
+# keep it across reboots
+printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /etc/sysctl.d/90-udp-buffers.conf`}
+          />
+        </>
+      ),
+    },
+    {
+      id: "security",
+      title: "What protects the connection",
+      body: (
+        <ConnectionSecurity
+          authorizedKeys={
+            <>
+              its <code>authorized_keys_file</code>
+            </>
+          }
+        />
+      ),
+    },
+    {
+      id: "trust",
+      title: "What an authorized client can do",
+      body: (
+        <>
+          <p>
+            flextunnel is for trusted clients. Every authorized key can reach
+            the server machine's <code>localhost</code> on any port and every
+            target on the server's lists; there are no per-client permissions.
+            For different sets of clients with different reach, run a server per
+            set, each with its own identity key and config.
+          </p>
+          <p>
+            The server checks the requested name against its lists, then
+            resolves it and connects from its own network. It does not filter
+            the addresses a name resolves to, so an allowed name that points
+            somewhere unexpected is still reached; use the host's firewall to
+            limit where the server itself can connect.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "reconnects",
+      title: "Restarts and duplicate IDs",
+      body: (
+        <>
+          <p>
+            Clients connect on demand and reconnect on their own, so the server
+            can be restarted, upgraded, or started after its clients: a client
+            redials on its next request (see{" "}
+            <a href="/flextunnel/config#connection-lifecycle">
+              Connection lifecycle
+            </a>
+            ). Restart the server after any change to its config or{" "}
+            <code>authorized_keys</code>; neither is reloaded while it runs.
+          </p>
+          <p>
+            Two servers must never share an identity key, nor two clients one
+            endpoint ID. A server that detects a duplicate records it in{" "}
+            <code>~/.config/flextunnel/blocklist.json</code>, and will not start
+            while its own ID is listed. Stop the other copy, then delete the
+            entry.
+          </p>
+          <Callout title="Moving a server">
+            <p>
+              To move a server to another machine without touching its clients,
+              copy the config, both key files and <code>authorized_keys</code>{" "}
+              to the new machine and check the paths in the config. Then stop
+              the old server for good before starting the new one: two running
+              copies of one identity trip the duplicate-ID check. Clients keep
+              the same endpoint ID and fingerprint.
+            </p>
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "upgrades",
+      title: "Upgrade both ends together",
+      body: (
+        <>
+          <p>
+            A client and a server connect when they speak the same protocol
+            version, even when their release numbers differ. To see which
+            protocol each end speaks, run <code>flextunnel --version</code> on
+            the server and on any CLI client. It prints the release and the
+            protocol, as in <code>flextunnel X.Y.Z (protocol N)</code>; the
+            server's status page shows the same. The desktop app shows it in its
+            footer, and the iOS and Android apps after the core version, as in{" "}
+            <code>core X.Y.Z · protocol N</code>.
+          </p>
+          <p>When an upgrade changes the protocol version:</p>
+          <Steps>
+            <li>Upgrade the server and every client.</li>
+            <li>
+              Compare your configs with the current{" "}
+              <a href={`${REPO}/blob/main/server.toml.example`}>server</a> and{" "}
+              <a href={`${REPO}/blob/main/client.toml.example`}>client</a>{" "}
+              examples, since unknown or removed settings are rejected at
+              startup.
+            </li>
+            <li>
+              Keep the server's identity and authentication keys, so clients
+              keep the same endpoint ID and fingerprint.
+            </li>
+          </Steps>
+        </>
+      ),
+    },
+    {
+      id: "reference",
+      title: "Command reference",
+      body: (
+        <>
+          <Table
+            head={["Command", "What it does"]}
+            rows={[
+              [
+                <code>flextunnel server start</code>,
+                <>
+                  Start the server from <code>-c, --config FILE</code>, or from{" "}
+                  <code>~/.config/flextunnel/server.toml</code> with{" "}
+                  <code>--default-config</code>. Flags override the file; all of
+                  them are in{" "}
+                  <a href="/flextunnel/config#server-start">server start</a>.
+                </>,
+              ],
+              [
+                <code>flextunnel server start --quick</code>,
+                <>
+                  A throwaway server for one client, with keys made for the
+                  session. See{" "}
+                  <a href="/flextunnel/cli#quick">A quick throwaway tunnel</a>.
+                </>,
+              ],
+              [
+                <code>flextunnel generate-iroh-key</code>,
+                <>
+                  <code>-o FILE</code> writes a new identity key and prints its
+                  endpoint ID. <code>--force</code> overwrites an existing file;{" "}
+                  <code>--json</code>.
+                </>,
+              ],
+              [
+                <code>flextunnel show-iroh-id</code>,
+                <>
+                  <code>--secret-file FILE</code>, or <code>-c FILE</code> /{" "}
+                  <code>--default-config</code> to read a server config's{" "}
+                  <code>secret_file</code>, prints the endpoint ID.{" "}
+                  <code>--json</code>.
+                </>,
+              ],
+              [
+                <code>flexaccess-keys generate-auth-key</code>,
+                <>
+                  <code>"COMMENT" -o FILE</code> writes a new authentication
+                  key, for the server or a client.
+                </>,
+              ],
+              [
+                <code>flexaccess-keys show-auth-key</code>,
+                <>
+                  <code>--private-key-file FILE</code> prints a key's public
+                  entry for <code>authorized_keys</code>; with{" "}
+                  <code>--fingerprint</code>, the fingerprint clients pin, which
+                  the server also logs at startup.
+                </>,
+              ],
+            ]}
+          />
+          <h3>Files</h3>
+          <Table
+            head={["Path", "What it is"]}
+            rows={[
+              [
+                <code>~/.config/flextunnel/server.toml</code>,
+                <>
+                  The config <code>--default-config</code> loads.
+                </>,
+              ],
+              [
+                <code>~/.config/flextunnel/blocklist.json</code>,
+                <>The duplicate-ID blocklist. Fixed; not configurable.</>,
+              ],
+              [
+                <code>~/.config/flextunnel/server-&lt;id&gt;.lock</code>,
+                <>
+                  Held while a server with that identity runs; released when it
+                  exits, so a leftover file is harmless.
+                </>,
+              ],
+            ]}
+          />
+          <p>
+            Logs go to stderr at <code>info</code>; set <code>RUST_LOG</code> to
+            change that, as in <code>RUST_LOG=flextunnel=debug</code>. The
+            design is in the{" "}
+            <a href={`${REPO}/blob/main/docs/architecture.md`}>
+              architecture notes
+            </a>
+            .
+          </p>
+        </>
+      ),
+    },
+  ],
+};
+
+export default text;

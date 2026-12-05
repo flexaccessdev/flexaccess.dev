@@ -2086,6 +2086,13 @@ ol.steps > li:not(:last-child)::after {
 
 /* ---------- guides: the index, and the finder on it and the home page ---------- */
 
+.finder-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
 .finder {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -2095,7 +2102,7 @@ ol.steps > li:not(:last-child)::after {
 
 .finder-row {
   display: grid;
-  grid-template-columns: 1fr 1.5fr 1.5fr;
+  grid-template-columns: 1fr 1.6fr;
   gap: 16px;
   padding: 14px 24px;
   border-top: 1px solid var(--line);
@@ -2103,16 +2110,12 @@ ol.steps > li:not(:last-child)::after {
 }
 
 .finder-head {
-  border-top: none;
+  margin: 0;
+  padding: 12px 24px;
   background: var(--surface-2);
-  padding-block: 12px;
-}
-
-.finder-head > span {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  color: var(--ink-faint);
 }
 
 .finder-head a {
@@ -2194,37 +2197,21 @@ ol.steps > li:not(:last-child)::after {
   border-radius: 7px;
 }
 
-@media (max-width: 720px) {
-  .finder {
-    border: none;
-    background: transparent;
-    border-radius: 0;
+@media (max-width: 860px) {
+  .finder-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .finder-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 12px 16px;
   }
 
   .finder-head {
-    display: none;
-  }
-
-  .finder-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-
-  .finder-row + .finder-row {
-    margin-top: 10px;
-  }
-
-  .finder-row [role="cell"][data-label]::before {
-    display: block;
-    margin-bottom: 4px;
-    content: attr(data-label);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--accent-ink);
+    padding-inline: 16px;
   }
 }
 

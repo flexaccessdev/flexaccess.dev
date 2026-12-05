@@ -39,8 +39,8 @@ const text: GuideText = {
               A running flextunnel server, its <strong>endpoint ID</strong>, and
               the <strong>fingerprint</strong> of its authentication key (
               <code>SHA384:…</code>), which its operator gives you. The server
-              can be a <a href="/flextunnel/cli">CLI server</a> or another
-              computer running this app in its server role (see{" "}
+              can be a <a href="/flextunnel/server">server on Linux</a> or
+              another computer running this app in its server role (see{" "}
               <a href="#server">The server</a>).
             </li>
             <li>
@@ -140,8 +140,9 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            An auth key is how a server knows this computer. Any number of
-            destinations can use the same key.
+            An auth key is how a server knows this computer. The app makes its
+            own, so it needs no other tool, and any number of destinations can
+            use the same key.
           </p>
           <KeysMock caption="The Keys pane: one key, its public half, and the destinations that use it." />
           <Steps>
@@ -157,7 +158,7 @@ const text: GuideText = {
             <li>
               Copy the key's <Ui>Public key</Ui> (<code>mldsa87-pub:…</code>,
               about 3.5 KB of text, so use the copy button) to each server that
-              should accept it: into a CLI server's authorized-keys file, or
+              should accept it: into a Linux server's authorized-keys file, or
               under <Ui>Authorized clients</Ui> on a desktop server.
             </li>
           </Steps>
@@ -399,8 +400,10 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               <Ui>+ Authorize client</Ui>. Paste the client's public key (
               <code>mldsa87-pub:…</code>), or pick{" "}
               <Ui>or use one of my keys…</Ui>. Give it a <Ui>Name</Ui> (for
-              example <code>alice laptop</code>) and click <Ui>Authorize</Ui>.
-              For CLI clients' keys, see <a href="/#keys">flexaccess-keys</a>.
+              example <code>alice laptop</code>) and click <Ui>Authorize</Ui>. A
+              command-line client makes its key with{" "}
+              <code>flexaccess-keys</code>; see{" "}
+              <a href="/flextunnel/cli#make-keys">Make your key</a>.
             </li>
             <li>
               Copy the <Ui>ENDPOINT ID</Ui> and the <Ui>KEY FINGERPRINT</Ui> at

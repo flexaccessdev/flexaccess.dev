@@ -1,18 +1,16 @@
 import type { ProductSlug } from "./types";
 
-/** Where a guide is used: the command line, or one of the apps. */
-export const surfaces = [
-  { id: "cli", label: "Command line", detail: "Linux · macOS · Windows" },
-  { id: "macos", label: "macOS app" },
-  { id: "windows", label: "Windows app" },
-  { id: "ios", label: "iOS app" },
-  { id: "android", label: "Android app" },
-] as const;
-
-export type SurfaceId = (typeof surfaces)[number]["id"];
-
-export const surfaceLabel = (id: SurfaceId) =>
-  surfaces.find((surface) => surface.id === id)!.label;
+/**
+ * Where a guide is used: the command line, a server, or one of the apps. Each
+ * product has its own list, because the two are not built alike: an ezvpn
+ * server is the command line on every OS, while a flextunnel server is the
+ * command line on Linux and the desktop app on macOS and Windows.
+ */
+export interface Surface {
+  id: string;
+  label: string;
+  detail?: string;
+}
 
 /** A guide's listing: its title, one line about it, the group it is shown under, and where it's used. */
 export interface GuideInfo {
@@ -20,8 +18,25 @@ export interface GuideInfo {
   title: string;
   description: string;
   group: string;
-  surfaces: SurfaceId[];
+  /** Ids from its product's surfaces. */
+  surfaces: string[];
 }
+
+export const ezvpnSurfaces: Surface[] = [
+  { id: "cli", label: "Command line", detail: "Linux · macOS · Windows" },
+  { id: "macos", label: "macOS app" },
+  { id: "windows", label: "Windows app" },
+  { id: "ios", label: "iOS app" },
+  { id: "android", label: "Android app" },
+];
+
+export const flextunnelSurfaces: Surface[] = [
+  { id: "cli", label: "Command line", detail: "Linux · macOS · Windows" },
+  { id: "linux-server", label: "Server on Linux", detail: "command line" },
+  { id: "desktop", label: "macOS and Windows app" },
+  { id: "ios", label: "iOS app" },
+  { id: "android", label: "Android app" },
+];
 
 export const ezvpnGuides: GuideInfo[] = [
   {
@@ -87,33 +102,41 @@ export const flextunnelGuides: GuideInfo[] = [
     slug: "cli",
     title: "Get started with the CLI",
     description:
-      "Install, make keys, start a server and a client with destinations, use the tunnel, try --quick, and read the status pages and the control panel.",
-    group: "Get started",
+      "Install on Linux, macOS or Windows, make your key, add a server as a destination, use the tunnel, try --quick, and read the status pages and the control panel.",
+    group: "Command line",
     surfaces: ["cli"],
+  },
+  {
+    slug: "server",
+    title: "Set up a server on Linux",
+    description:
+      "Give a server its identity and authentication keys, authorize client keys, choose what clients reach, start it, and keep it running with systemd or a container. Plus relays and what protects the connection.",
+    group: "Server on Linux",
+    surfaces: ["linux-server"],
   },
   {
     slug: "config",
     title: "Configuration and routing",
     description:
       "Every command and setting: client and server configs, how requests pick a destination, host aliases, the HTTP front-end, the connection lifecycle, and what protects the connection.",
-    group: "Get started",
-    surfaces: ["cli"],
+    group: "Command line",
+    surfaces: ["cli", "linux-server"],
   },
   {
     slug: "proxy",
     title: "Use the proxy from your apps",
     description:
       "curl, git, kubectl, browsers, ssh, and tools that only speak HTTP proxies — and port forwards for everything else.",
-    group: "Get started",
+    group: "Command line",
     surfaces: ["cli"],
   },
   {
     slug: "desktop",
-    title: "The macOS and Windows app",
+    title: "The macOS and Windows app (client and server)",
     description:
-      "The tray app: a client with destinations, proxies and port forwards, and this computer's own server, side by side.",
+      "The tray app: a client with destinations, proxies and port forwards, and this computer's own server, side by side. It makes its own keys.",
     group: "Apps",
-    surfaces: ["macos", "windows"],
+    surfaces: ["desktop"],
   },
   {
     slug: "ios",
@@ -138,7 +161,24 @@ export const guidesByProduct: Record<ProductSlug, GuideInfo[]> = {
   flextunnel: flextunnelGuides,
 };
 
+export const surfacesByProduct: Record<ProductSlug, Surface[]> = {
+  ezvpn: ezvpnSurfaces,
+  flextunnel: flextunnelSurfaces,
+};
+
 export const products: ProductSlug[] = ["ezvpn", "flextunnel"];
+
+for (const product of products) {
+  for (const guide of guidesByProduct[product]) {
+    for (const id of guide.surfaces) {
+      if (!surfacesByProduct[product].some((surface) => surface.id === id))
+        throw new Error(`${product} guide "${guide.slug}": no surface "${id}"`);
+    }
+  }
+}
+
+export const surfaceLabel = (product: ProductSlug, id: string) =>
+  surfacesByProduct[product].find((surface) => surface.id === id)!.label;
 
 export const productPath = (product: ProductSlug) => `/${product}/`;
 export const guidePath = (product: ProductSlug, slug: string) =>
@@ -161,12 +201,12 @@ export function groupedGuides(product: ProductSlug) {
   return Array.from(groups, ([name, items]) => ({ name, items }));
 }
 
-/** Every guide of every product that is used on one surface. */
-export function guidesOn(surface: SurfaceId) {
-  return products.map((product) => ({
-    product,
+/** One product's surfaces, each with that product's guides used on it. */
+export function guidesBySurface(product: ProductSlug) {
+  return surfacesByProduct[product].map((surface) => ({
+    surface,
     guides: guidesByProduct[product].filter((guide) =>
-      guide.surfaces.includes(surface),
+      guide.surfaces.includes(surface.id),
     ),
   }));
 }

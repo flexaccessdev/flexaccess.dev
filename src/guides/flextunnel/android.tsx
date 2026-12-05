@@ -46,7 +46,7 @@ const text: GuideText = {
               A running flextunnel server, its <strong>endpoint ID</strong>{" "}
               (node id) and its <strong>key fingerprint</strong> (
               <code>SHA384:…</code>), both of which it shows at startup: a{" "}
-              <a href="/flextunnel/cli">CLI server</a>, or the{" "}
+              <a href="/flextunnel/server">server on Linux</a>, or the{" "}
               <a href="/flextunnel/desktop#server">desktop app's</a> server
               role.
             </li>
