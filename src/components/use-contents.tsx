@@ -3,7 +3,8 @@ import type { GuideText } from "../guides/types";
 
 /**
  * The "On this page" list of a page's sections, marking the one being read:
- * the last whose heading has passed the top third of the window.
+ * the last whose heading has passed the top third of the window, or the
+ * last section once the page is scrolled to the bottom.
  */
 export function useContents(text: GuideText) {
   const [current, setCurrent] = useState<string>();
@@ -12,6 +13,15 @@ export function useContents(text: GuideText) {
       .map((section) => document.getElementById(section.id))
       .filter((element): element is HTMLElement => element !== null);
     const onScroll = () => {
+      // At the bottom of the page, the last section is the one being read,
+      // even when it is too short to reach the top third.
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+      if (atBottom && sections.length > 0) {
+        setCurrent(sections[sections.length - 1].id);
+        return;
+      }
       const passed = sections.filter(
         (section) =>
           section.getBoundingClientRect().top < window.innerHeight / 3,

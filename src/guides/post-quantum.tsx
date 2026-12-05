@@ -65,7 +65,9 @@ const text: GuideText = {
                 "Client access, like SSH authorized keys",
                 <>
                   Each client's ML-DSA-87 key, proved after the server's,
-                  against the server's authorized keys
+                  against the server's authorized keys, or in flextunnel's{" "}
+                  <code>--quick</code> mode against the one client fingerprint
+                  entered at the server's prompt
                 </>,
               ],
               ["Keys", "ML-DSA-87 key files in the flexaccess-keys format"],
@@ -74,10 +76,11 @@ const text: GuideText = {
           <h3>Metadata: not post-quantum</h3>
           <p>
             Some of what it takes to find and reach a peer is classical, and
-            mDNS is not encrypted at all. None of it carries your traffic, a key
-            or a proof; it can show who connects to whom, through which relay,
-            and when. For typical use that is not a concern; it matters only if
-            that pattern is itself sensitive to you.
+            mDNS, like a relay reached over plain <code>http://</code>, is not
+            encrypted at all. None of it carries your traffic, a key or a proof;
+            it can show who connects to whom, through which relay, and when. For
+            typical use that is not a concern; it matters only if that pattern
+            is itself sensitive to you.
           </p>
           <Table
             head={["What", "What it shows", "Protected by"]}
@@ -88,7 +91,10 @@ const text: GuideText = {
                   Which endpoint IDs use which relay; with custom relays, the
                   relay token, which grants use of the relay, not of your server
                 </>,
-                "TLS with X25519 and classical certificates",
+                <>
+                  TLS with X25519 and classical certificates; nothing at all for
+                  a relay given as an <code>http://</code> URL
+                </>,
               ],
               [
                 <a href="#endpoint-ids">Endpoint IDs</a>,
@@ -135,9 +141,10 @@ const text: GuideText = {
               ["tunnel-rs", "v0.7.0", "none: command line only"],
               [
                 "flexaccess-keys",
-                "v0.0.5",
+                "v0.0.3",
                 <>
-                  ML-DSA-87 keys and <code>SHA384:</code> fingerprints
+                  ML-DSA-87 keys; the <code>SHA384:</code> fingerprints these
+                  releases pin came in v0.0.5
                 </>,
               ],
             ]}
@@ -169,8 +176,9 @@ const text: GuideText = {
               <strong>Key exchange: ML-KEM-1024, required.</strong> A server
               answers no other key exchange, and a client sends its proof and
               its data only once it has checked that the connection negotiated
-              ML-KEM-1024. Traffic recorded today stays unreadable to a future
-              quantum computer.
+              ML-KEM-1024. It protects traffic recorded today against the
+              quantum attacks known today, so that a future quantum computer
+              cannot simply decrypt it.
             </li>
             <li>
               <strong>Traffic: AES-256-GCM.</strong>
@@ -192,7 +200,9 @@ const text: GuideText = {
                 Client access: ML-DSA-87, like SSH authorized keys.
               </strong>{" "}
               Only then does the client prove its own key, which the server
-              checks against its ssh-style authorized-keys list.
+              checks against its ssh-style authorized-keys list. A flextunnel{" "}
+              <code>--quick</code> server has no such file: it admits the one
+              client key whose fingerprint was entered at its prompt.
             </li>
           </ul>
           <p>
@@ -235,6 +245,14 @@ const text: GuideText = {
               on each connection to the relay.
             </li>
           </ul>
+          <p>
+            A custom relay given as an <code>http://</code> URL, such as{" "}
+            <code>iroh-relay --dev</code> for local testing, has no TLS at all:
+            the connection to it is a plaintext WebSocket, so anyone on the path
+            can read that metadata, and the relay token if one is set, today.
+            Your traffic through it stays end-to-end encrypted and post-quantum.
+            Give relays <code>https://</code> URLs outside a local test.
+          </p>
           <p>
             Someone who records these connections today and breaks X25519 later
             could read that metadata and the token; rotating the token limits

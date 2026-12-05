@@ -50,6 +50,13 @@ const pages = await Promise.all(routes.map(({ path }) => page(path)));
 const home = pages.find((p) => p.path === "/");
 const guides = pages.find((p) => p.path === "/guides");
 const link = (p) => `- [${p.title}](${p.url}): ${p.description}`;
+// Pages of neither product, such as /post-quantum, go under Overview too.
+const others = pages.filter(
+  (p) =>
+    p !== home &&
+    p !== guides &&
+    !SECTIONS.some(({ prefix }) => p.path.startsWith(prefix)),
+);
 
 const sections = SECTIONS.map(({ prefix, heading }) => {
   const links = pages.filter((p) => p.path.startsWith(prefix)).map(link);
@@ -64,8 +71,7 @@ ezvpn and flextunnel are open source under the MIT license. Both share one trans
 
 ## Overview
 
-${link(home)}
-${link(guides)}
+${[home, guides, ...others].map(link).join("\n")}
 
 ${sections.join("\n\n")}
 
