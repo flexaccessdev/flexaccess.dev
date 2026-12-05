@@ -43,6 +43,7 @@ The build runs `react-router build`, then three post-build steps:
 - `src/index.css` — design tokens (light and dark, via `prefers-color-scheme`); `src/app.css` — component styles
 - `public/og.png` — social-preview image, rendered from `scripts/og/og.html` with `scripts/render-og.sh` (needs a local Chrome; not part of the build)
 - `public/demos/` — the terminal recordings on the product pages; see below
+- `docs/followups.md` — changes found while checking the site against the product repos that belong in another repo or were left out on purpose; not built or served
 
 ## The guides
 

@@ -702,7 +702,7 @@ export const sharedKeys = {
   name: "flexaccess-keys",
   repo: `${GITHUB_ORG_URL}/flexaccess-keys`,
   tagline: "One key format for every FlexAccess tool.",
-  body: "Both tools use the same app-independent key format, with ML-DSA-87, the post-quantum signature in NSA's CNSA 2.0 suite. A client keeps its private key file and the server lists one mldsa87-pub: line per client in an ssh-style authorized-keys file; the server has a key of its own, and clients pin its SHA384: fingerprint. flexaccess-keys is the small CLI that generates and inspects those keys — install it once and use it for ezvpn and flextunnel alike. The GUI apps generate client keys in-app, so a phone or a Mac needs no CLI at all.",
+  body: "Both tools use the same app-independent key format, with ML-DSA-87, the post-quantum signature in NSA's CNSA 2.0 suite. A client keeps its private key file and the server lists one mldsa87-pub: line per client in an ssh-style authorized-keys file; the server has a key of its own, and clients pin its SHA384: fingerprint. flexaccess-keys is the small CLI that generates and inspects those keys — install it once and use it for ezvpn and flextunnel alike, or run its standalone Node.js or Python script, which takes the same commands and prints the same output. The GUI apps generate client keys in-app, so a phone or a Mac needs no CLI at all.",
   install: [
     {
       label: "Linux / macOS",

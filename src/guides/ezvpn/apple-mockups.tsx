@@ -125,7 +125,8 @@ export function ProfileEditorMocks({
               <MNote>
                 The server logs its node id and key fingerprint at startup. This
                 device connects only to a server that proves the key behind the
-                fingerprint.
+                fingerprint, and sends it neither this device's ML-DSA-87 public
+                key and proof nor any VPN traffic until it has.
               </MNote>
             </Sheet>
           ),

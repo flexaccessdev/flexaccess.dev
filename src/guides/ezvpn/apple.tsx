@@ -214,6 +214,13 @@ const text: GuideText = {
             </a>
             .
           </p>
+          <p>
+            A profile saved without a server key fingerprint can't connect: its
+            row and its page show{" "}
+            <Ui>No server key fingerprint — edit the profile to enter it</Ui>,
+            its switch stays off, and trying it leaves the connected profile up.
+            Edit it and enter the fingerprint the server logs at startup.
+          </p>
         </>
       ),
     },
@@ -356,6 +363,17 @@ const text: GuideText = {
                   The server did not prove the key the profile's{" "}
                   <Ui>Server key fingerprint</Ui> names. Edit the profile and
                   check it against the fingerprint the server logs at startup.
+                </>,
+              ],
+              [
+                "No server key fingerprint — edit the profile to enter it",
+                <>
+                  The profile was saved without a{" "}
+                  <Ui>Server key fingerprint</Ui>, so it can't connect. Edit it
+                  and enter the fingerprint the server logs at startup. On macOS
+                  the menu-bar item reads{" "}
+                  <Ui>&lt;name&gt; — No server key fingerprint</Ui> and is
+                  disabled.
                 </>,
               ],
               [
