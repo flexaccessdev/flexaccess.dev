@@ -86,8 +86,12 @@ flexaccess-keys show-auth-key --private-key-file client.key
           />
           <p>
             The client connects, gets its VPN address from the server, and stays
-            in the foreground until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>. From
-            a second terminal, ping the server's VPN address:
+            in the foreground until you press <kbd>Ctrl</kbd>+<kbd>C</kbd> or
+            run{" "}
+            <a href="#status">
+              <code>client stop</code>
+            </a>
+            . From a second terminal, ping the server's VPN address:
           </p>
           <CodeBlock code="ping 10.0.0.1" />
           <p>
@@ -361,9 +365,8 @@ sudo ezvpn client stop --instance work`}
             <code>client status</code> shows the connection state, VPN address,
             the iroh path (direct or relay), and relay health.{" "}
             <code>status</code> and <code>list</code> need no root or
-            Administrator. <code>client stop</code> is Linux and macOS only; on
-            Windows, use <kbd>Ctrl</kbd>+<kbd>C</kbd> or the service manager.
-            Background and service setups are in{" "}
+            Administrator; <code>client stop</code> needs root, or an elevated
+            prompt on Windows. Background and service setups are in{" "}
             <a href="/ezvpn/service">Run it as a service</a>.
           </p>
         </>
@@ -656,8 +659,7 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
               [
                 <code>ezvpn client stop</code>,
                 <>
-                  <code>--instance &lt;NAME&gt;</code>, <code>--json</code>.
-                  Linux and macOS.
+                  <code>--instance &lt;NAME&gt;</code>, <code>--json</code>
                 </>,
               ],
               [<code>ezvpn client list</code>, <code>--json</code>],
