@@ -11,6 +11,7 @@ export const SITE_URL = "https://flexaccess.dev";
 export const routes = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/guides", changefreq: "weekly", priority: "0.9" },
+  { path: "/connection", changefreq: "monthly", priority: "0.8" },
   { path: "/keys", changefreq: "monthly", priority: "0.7" },
   { path: "/post-quantum", changefreq: "monthly", priority: "0.6" },
   { path: "/ezvpn/", changefreq: "weekly", priority: "0.9" },

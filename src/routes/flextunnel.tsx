@@ -44,7 +44,7 @@ export default function FlextunnelPage() {
         <GroupedGuideCards product="flextunnel" />
       </Band>
 
-      <Band className={band()}>
+      <Band className={band()} id="how-it-works">
         <HowItWorks
           product={flextunnel}
           flow={flextunnelFlow}

@@ -27,8 +27,8 @@ function software(product: Product) {
 function structuredData(title: string, description: string, path: string) {
   const url = `${SITE_URL}${path}`;
   const product = products.find((p) => path.startsWith(`/${p.slug}/`));
-  // The home page and the platform pages (keys) cover both tools.
-  const aboutBoth = ["/", "/keys"].includes(path);
+  // The home page and the platform pages (connection, keys) cover both tools.
+  const aboutBoth = ["/", "/connection", "/keys"].includes(path);
   const about = product ? [product] : aboutBoth ? products : [];
   const isGuide = !!product && path !== `/${product.slug}/`;
   return {

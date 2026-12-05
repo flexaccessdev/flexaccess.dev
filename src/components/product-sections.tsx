@@ -118,7 +118,13 @@ export function HowItWorks({
     <>
       <SectionHeading
         title="How it works"
-        lede="Encrypted connections by endpoint ID."
+        lede={
+          <>
+            Encrypted connections by endpoint ID.{" "}
+            <a href="/connection">How a connection is made</a>, the same way in
+            both tools.
+          </>
+        }
       />
       <FlowDiagram
         items={flow}

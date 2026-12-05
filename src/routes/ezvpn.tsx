@@ -49,7 +49,7 @@ export default function EzvpnPage() {
         <EzvpnHosting />
       </Band>
 
-      <Band className={band()}>
+      <Band className={band()} id="how-it-works">
         <HowItWorks
           product={ezvpn}
           flow={ezvpnFlow}

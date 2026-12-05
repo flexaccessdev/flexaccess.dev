@@ -104,6 +104,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
               <div className="footer-col">
                 <span className="footer-heading">Platform</span>
+                <a href="/connection">Connection</a>
                 <a href="/keys">Keys</a>
                 <a href="/post-quantum">Post-quantum scope</a>
               </div>

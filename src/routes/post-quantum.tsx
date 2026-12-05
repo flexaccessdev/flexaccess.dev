@@ -22,7 +22,7 @@ export default function Page() {
           <p className="kicker guide-crumb">
             <a href="/">flexaccess.dev</a>
             <span aria-hidden="true"> / </span>
-            <span>security</span>
+            <a href="/connection">connection</a>
           </p>
           <h1 className="guide-title">{TITLE}</h1>
           <div className="lede guide-intro">{text.intro}</div>

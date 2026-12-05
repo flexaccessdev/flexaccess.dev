@@ -3,6 +3,7 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 export default [
   index("routes/home.tsx"),
   route("guides", "routes/guides.tsx"),
+  route("connection", "routes/connection.tsx"),
   route("keys", "routes/keys.tsx"),
   route("post-quantum", "routes/post-quantum.tsx"),
   route("ezvpn", "routes/ezvpn.tsx"),

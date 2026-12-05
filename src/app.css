@@ -1196,6 +1196,169 @@
   color: var(--ink-faint);
 }
 
+/* ---------- connection page: the steps, each with its picture ---------- */
+
+.conn-step {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 300px;
+  column-gap: 20px;
+  align-items: start;
+  position: relative;
+  padding-bottom: 40px;
+}
+
+.conn-step:last-child {
+  padding-bottom: 0;
+}
+
+.conn-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 40px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.conn-step-body {
+  padding-top: 6px;
+  max-width: 36rem;
+}
+
+.conn-step-body p {
+  color: var(--ink-soft);
+}
+
+.stage {
+  width: 300px;
+  height: auto;
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-mono);
+}
+
+.stage text {
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.stage .stage-note {
+  font-size: 10.5px;
+  font-weight: 400;
+  fill: var(--ink-faint);
+}
+
+.stage .stage-accent {
+  fill: var(--accent-ink);
+}
+
+.stage-node {
+  color: var(--accent-ink);
+}
+
+.stage-node > rect {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+}
+
+.stage-idle {
+  opacity: 0.45;
+}
+
+.stage-relay > rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+}
+
+.stage-leg {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* A path that exists but is not this step's subject. */
+.stage-quiet {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+
+/* A path already up. */
+.stage-held {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* The path this step opens. */
+.stage-live {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 7;
+  animation: dial-flow 0.8s linear infinite;
+}
+
+.stage-head {
+  fill: var(--accent);
+}
+
+.stage-proof {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.stage-wall rect {
+  fill: var(--code-bg);
+  stroke: var(--line-strong);
+}
+
+.stage-badge {
+  color: var(--accent-ink);
+}
+
+.stage-badge circle {
+  fill: var(--paper);
+  stroke: var(--accent);
+}
+
+.tool-card .conn-next {
+  margin-top: 0;
+}
+
+.conn-relay-guides {
+  margin-top: 28px;
+  max-width: 44rem;
+  color: var(--ink-soft);
+}
+
+.conn-relay-guides a {
+  font-weight: 500;
+}
+
+.conn-relay-guides svg {
+  display: inline;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  vertical-align: -2px;
+}
+
+@media (max-width: 860px) {
+  .conn-step {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .stage {
+    grid-column: 2;
+    width: 100%;
+    max-width: 300px;
+    margin-top: 16px;
+  }
+}
+
 /* ---------- features ---------- */
 
 .feature-groups {

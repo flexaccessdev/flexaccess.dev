@@ -10,6 +10,12 @@ import { bands } from "../components/bands";
 /** Pages about the platform both tools share, listed after the tools' own guides. */
 const platformPages = [
   {
+    href: "/connection",
+    title: "Connection",
+    description:
+      "How a client reaches a server with no open port, step by step, and what each tool then carries over the connection.",
+  },
+  {
     href: "/keys",
     title: "Keys",
     description:

@@ -6,6 +6,7 @@ import {
   type LucideIcon,
   KeyRound,
   ShieldCheck,
+  Waypoints,
 } from "lucide-react";
 import type { Route } from "./+types/home";
 import {
@@ -29,6 +30,13 @@ const foundation: {
   body: string;
   href: string;
 }[] = [
+  {
+    icon: Waypoints,
+    kind: "transport",
+    title: "Connection",
+    body: "How a client reaches a server with no open port, step by step: the endpoint ID, relays and hole punching, encryption, and the keys both ends prove. The same in both tools.",
+    href: "/connection",
+  },
   {
     icon: KeyRound,
     kind: "key format",
