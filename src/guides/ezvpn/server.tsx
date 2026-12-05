@@ -417,8 +417,12 @@ relay_urls = ["https://relay.example.com"]
             <a href={`${IROH_DOCS}/relays-and-address-lookup.md`}>
               relays and address lookup
             </a>
-            , and{" "}
-            <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>.
+            , <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>,
+            and{" "}
+            <a href={`${IROH_DOCS}/iroh-relay-connection-trace.md`}>
+              tracing a relay connection by hand
+            </a>{" "}
+            when a self-hosted relay won't connect.
           </p>
         </>
       ),
