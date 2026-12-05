@@ -29,9 +29,10 @@ const text: GuideText = {
         covers, and what it leaves classical or unencrypted. In short: your data
         is post-quantum. Your traffic and both ends' authentication are
         protected end to end, on a direct path and through a relay alike. Only
-        metadata is not: the connection to a relay, iroh's endpoint IDs, and
-        mDNS on the local network can show who connects to whom, never what they
-        send.
+        metadata is not: relay connections, address lookups, iroh's endpoint
+        IDs, and mDNS on the local network can show who connects to whom, never
+        what they send. The one credential among them is a custom relay's token,
+        which grants use of the relay, not of your server.
       </p>
       <p className="pq-asof">
         As of ezvpn v0.0.79, flextunnel v0.0.117 and tunnel-rs v0.7.0, all on
@@ -85,10 +86,11 @@ const text: GuideText = {
           <p>
             Some of what it takes to find and reach a peer is classical, and
             mDNS, like a relay reached over plain <code>http://</code> or{" "}
-            <code>ws://</code>, is not encrypted at all. None of it carries your
-            traffic, a key or a proof; it can show who connects to whom, through
-            which relay, and when. For typical use that is not a concern; it
-            matters only if that pattern is itself sensitive to you.
+            <code>ws://</code> and usually a DNS lookup, is not encrypted at
+            all. None of it carries your traffic, a key or a proof; it can show
+            who connects to whom, through which relay, and when. For typical use
+            that is not a concern; it matters only if that pattern is itself
+            sensitive to you.
           </p>
           <p>
             The exception is a custom relay's token, which is a credential, not
@@ -101,7 +103,7 @@ const text: GuideText = {
             head={["What", "What it shows", "Protected by"]}
             rows={[
               [
-                <a href="#relays">Connections to relays and lookup servers</a>,
+                <a href="#relays">Connections to relays</a>,
                 <>
                   Which endpoint IDs use which relay; with custom relays, the
                   relay token, which grants use of the relay, not of your server
@@ -110,6 +112,21 @@ const text: GuideText = {
                   TLS with classical certificates, and X25519 with a server that
                   lacks ML-KEM-1024, as public relays do; nothing at all for an{" "}
                   <code>http://</code> or <code>ws://</code> URL
+                </>,
+              ],
+              [
+                <a href="#address-lookup">
+                  Address lookup, with the default relays
+                </a>,
+                <>
+                  A client's DNS lookup shows which endpoint ID it is looking
+                  up; a server publishes its home relay, and may publish its
+                  addresses
+                </>,
+                <>
+                  Lookups: ordinary DNS through the system's resolver, usually
+                  unencrypted. Publishing: HTTPS to <code>dns.iroh.link</code>,
+                  with X25519
                 </>,
               ],
               [
@@ -242,22 +259,22 @@ const text: GuideText = {
     },
     {
       id: "relays",
-      title: "Metadata: connections to iroh relays",
+      title: "Metadata: iroh relays and address lookup",
       body: (
         <>
           <p>
             Each endpoint keeps its own TLS connection to its relay, separate
-            from the end-to-end connection it relays. That TLS, and the TLS to
-            n0's address lookup servers when you use the default relays, uses
-            ML-KEM-1024 only with a server that offers it and falls back to
-            X25519 with one that does not. The stock <code>iroh-relay</code>{" "}
-            does not speak ML-KEM, and neither did n0's services when checked on{" "}
-            {N0_CHECKED}: its four public relays and its{" "}
-            <code>dns.iroh.link</code> lookup server each picked X25519 when
-            offered ML-KEM-1024 or the hybrid X25519MLKEM768, and the relays
-            refused a handshake offering ML-KEM-1024 alone. So in practice it is
-            X25519, until n0 upgrades them. The relays' certificates are
-            classical (ECDSA or RSA) too.
+            from the end-to-end connection it relays. That TLS, and with the
+            default relays the HTTPS by which a server publishes its address
+            record to n0, uses ML-KEM-1024 only with a server that offers it and
+            falls back to X25519 with one that does not. The stock{" "}
+            <code>iroh-relay</code> does not speak ML-KEM, and neither did n0's
+            services when checked on {N0_CHECKED}: its four public relays and{" "}
+            <code>dns.iroh.link</code>, where servers publish, each picked
+            X25519 when offered ML-KEM-1024 or the hybrid X25519MLKEM768, and
+            the relays refused a handshake offering ML-KEM-1024 alone. So in
+            practice it is X25519, until n0 upgrades them. The relays'
+            certificates are classical (ECDSA or RSA) too.
           </p>
           <p>It carries no traffic, but it does carry metadata:</p>
           <ul>
@@ -275,8 +292,10 @@ const text: GuideText = {
             plaintext WebSocket, so anyone on the path can read that metadata,
             and the relay token if one is set, today. Your traffic through it
             stays end-to-end encrypted and post-quantum. Give relays{" "}
-            <code>https://</code> or <code>wss://</code> URLs outside a local
-            test.
+            <code>https://</code> URLs outside a local test, not{" "}
+            <code>wss://</code> ones: iroh switches to <code>wss://</code> on
+            its own, and the health check in the apps' status views cannot fetch
+            a <code>wss://</code> URL, so it would show a working relay as down.
           </p>
           <p>
             Someone who records these connections today and breaks X25519 later
@@ -285,6 +304,17 @@ const text: GuideText = {
             at connection time could pose as a relay, through its classical
             certificate, and receive the token. Neither gives them your traffic
             or lets them pass either end's authentication.
+          </p>
+          <h3 id="address-lookup">Address lookup</h3>
+          <p>
+            With the default relays, a client finds a server by a DNS query for{" "}
+            <code>_iroh.&lt;endpoint-id&gt;.dns.iroh.link</code>, through the
+            resolver its system is configured with. That is ordinary DNS,
+            usually unencrypted, so the resolver and anyone on the path to it
+            can see which endpoint ID is being looked up. The record that comes
+            back, the server's home relay and perhaps its addresses, is public
+            by design: anyone who knows the endpoint ID can look it up. Custom
+            relays turn these lookups and the publishing off.
           </p>
           <p>
             Separately from any cryptography, a relay sees what every relay
