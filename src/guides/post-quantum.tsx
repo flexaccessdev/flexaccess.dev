@@ -35,8 +35,8 @@ const text: GuideText = {
         custom relay's token grants use of the relay, not of your server.
       </p>
       <p className="pq-asof">
-        As of ezvpn v0.0.79, flextunnel v0.0.117 and tunnel-rs v0.7.0, all on
-        flexaccess-iroh v0.0.31. Reviewed {REVIEWED}.
+        As of ezvpn v0.0.80, flextunnel v0.0.118 and tunnel-rs v0.7.1, all on
+        flexaccess-iroh v0.0.32. Reviewed {REVIEWED}.
       </p>
     </>
   ),
@@ -292,10 +292,8 @@ const text: GuideText = {
             plaintext WebSocket, so anyone on the path can read that metadata,
             and the relay token if one is set, today. Your traffic through it
             stays end-to-end encrypted and post-quantum. Give relays{" "}
-            <code>https://</code> URLs outside a local test, not{" "}
-            <code>wss://</code> ones: iroh switches to <code>wss://</code> on
-            its own, and the health check in the apps' status views cannot fetch
-            a <code>wss://</code> URL, so it would show a working relay as down.
+            <code>https://</code> or <code>wss://</code> URLs outside a local
+            test.
           </p>
           <p>
             Someone who records these connections today and breaks X25519 later
