@@ -213,7 +213,7 @@ export function DestinationEditorMock({ caption }: { caption: ReactNode }) {
           <MField
             label="Auth key"
             control={<MSelect>this mac</MSelect>}
-            side={<MButton>New key…</MButton>}
+            side={<MButton>Add key…</MButton>}
           />
           <MValue
             label="Public key"

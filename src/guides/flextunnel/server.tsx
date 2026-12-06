@@ -135,7 +135,9 @@ mldsa87-pub:BBBB...  build server`}
           <p>
             An ML-DSA-87 public key is long — about 3.5 KB of text on one line —
             so copy it whole rather than retyping it. The server reads this file
-            at startup and will not start without at least one key in it.{" "}
+            at startup; a file named in the config must exist. With no key in
+            it, or no file named, the server still starts and refuses every
+            client.{" "}
             <strong>Restart the server after adding or removing a key.</strong>
           </p>
         </>
@@ -147,8 +149,9 @@ mldsa87-pub:BBBB...  build server`}
       body: (
         <>
           <p>
-            The smallest config names the three files. With nothing else, an
-            authorized client reaches the server machine itself: its own{" "}
+            The smallest config that admits a client names the three files.
+            With nothing else, an authorized client reaches the server machine
+            itself: its own{" "}
             <code>localhost</code>, on any port.
           </p>
           <CodeBlock
@@ -192,7 +195,10 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.0/24"]
               ],
               [
                 <code>authorized_keys_file</code>,
-                <>The file of client public keys described above. Required.</>,
+                <>
+                  The file of client public keys described above. Optional:
+                  without it the server starts and refuses every client.
+                </>,
               ],
               [
                 <code>routed_domains</code>,
