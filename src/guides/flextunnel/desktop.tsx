@@ -163,8 +163,10 @@ const text: GuideText = {
             </li>
           </Steps>
           <p>
-            You can also make a key while adding a destination, with{" "}
-            <Ui>New key…</Ui> next to its <Ui>Auth key</Ui> picker.
+            You can also add a key while adding a destination, with{" "}
+            <Ui>Add key…</Ui> next to its <Ui>Auth key</Ui> picker: the same
+            form, to paste an existing key or generate one, and the key it
+            saves is picked for the destination.
           </p>
         </>
       ),
@@ -322,7 +324,9 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               <Ui>Remote port</Ui>. For SSH on the server named <code>nas</code>
               : local <code>2222</code>, remote host{" "}
               <code>nas.localhost.flextunnel.internal</code>, remote port{" "}
-              <code>22</code>.
+              <code>22</code>. To fill in a destination's own loopback name,
+              pick it under the field from{" "}
+              <Ui>or a destination's own loopback…</Ui>.
             </li>
             <li>
               Leave <Ui>Enabled</Ui> ticked and click <Ui>Save</Ui>. Then
@@ -412,7 +416,10 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               client as the server node id and the server key.
             </li>
           </Steps>
-          <p>The server starts with its first authorized client.</p>
+          <p>
+            The server starts as soon as it is set up. Until a client is
+            authorized it refuses every connection.
+          </p>
           <ServerMock caption="This computer's server, running with one authorized client: its endpoint ID and key fingerprint, the authorized clients, and the tunnel set." />
 
           <h3 id="server-reach">What clients reach</h3>
