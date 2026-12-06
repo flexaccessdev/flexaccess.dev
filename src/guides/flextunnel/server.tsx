@@ -135,7 +135,9 @@ mldsa87-pub:BBBB...  build server`}
           <p>
             An ML-DSA-87 public key is long — about 3.5 KB of text on one line —
             so copy it whole rather than retyping it. The server reads this file
-            at startup and will not start without at least one key in it.{" "}
+            at startup; a file named in the config must exist. With no key in
+            it, or no file named, the server still starts and refuses every
+            client.{" "}
             <strong>Restart the server after adding or removing a key.</strong>
           </p>
         </>

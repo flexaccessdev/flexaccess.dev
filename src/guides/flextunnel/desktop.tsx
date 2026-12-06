@@ -325,7 +325,7 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               : local <code>2222</code>, remote host{" "}
               <code>nas.localhost.flextunnel.internal</code>, remote port{" "}
               <code>22</code>. To fill in a destination's own loopback name,
-              pick it under the field from{" "}
+              pick the destination under the field, from{" "}
               <Ui>or a destination's own loopback…</Ui>.
             </li>
             <li>
