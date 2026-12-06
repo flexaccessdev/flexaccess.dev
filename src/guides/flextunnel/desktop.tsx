@@ -354,6 +354,12 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             <Ui>Disable Client</Ui> in the tray, turns the client on and off.
           </p>
           <p>
+            A destination that can't be used yet, such as one without its
+            server key fingerprint or auth key, doesn't hold up the others: the
+            client runs with them and refuses what that one routes, rather than
+            connecting it directly, until it is fixed.
+          </p>
+          <p>
             Saved changes take effect at once, without a restart. A change the
             client can't apply, such as a port another program holds, is shown
             as <code>not applied</code>.
