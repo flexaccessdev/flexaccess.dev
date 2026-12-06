@@ -381,6 +381,17 @@ const text: GuideText = {
                 </>,
               ],
               [
+                <>
+                  <code>--exclude-vpn-paths BOOL</code>,{" "}
+                  <code>--exclude-direct-path CIDR</code> (repeatable)
+                </>,
+                <>
+                  The direct paths connections are kept off, as the{" "}
+                  <code>exclude_*</code> keys. See{" "}
+                  <a href="#other-vpns">Other VPNs</a>.
+                </>,
+              ],
+              [
                 <code>--quick</code>,
                 <>
                   An ephemeral one-off server for a single client. See{" "}
@@ -442,6 +453,17 @@ const text: GuideText = {
                 <>
                   Custom relays for every destination that names none of its
                   own. See <a href="#relays">Relays</a>.
+                </>,
+              ],
+              [
+                <>
+                  <code>--exclude-vpn-paths BOOL</code>,{" "}
+                  <code>--exclude-direct-path CIDR</code> (repeatable)
+                </>,
+                <>
+                  The direct paths connections are kept off, as the{" "}
+                  <code>exclude_*</code> keys. See{" "}
+                  <a href="#other-vpns">Other VPNs</a>.
                 </>,
               ],
               [
@@ -611,6 +633,21 @@ remote_port = 5432`}
                   bool, <code>true</code>
                 </>,
                 "Whether the custom relays serve QUIC address discovery.",
+              ),
+              key(
+                "exclude_vpn_paths",
+                <>
+                  bool, <code>true</code>
+                </>,
+                <>
+                  Keep connections off direct paths through another VPN this
+                  machine is on. See <a href="#other-vpns">Other VPNs</a>.
+                </>,
+              ),
+              key(
+                "exclude_direct_paths",
+                "list of networks, empty",
+                "Networks or single IPs whose direct paths are kept off as well.",
               ),
               key(
                 "idle_timeout_secs",
@@ -819,6 +856,21 @@ routed_cidrs   = ["10.0.0.0/8"]
                   bool, <code>true</code>
                 </>,
                 "Whether the custom relays serve QUIC address discovery.",
+              ),
+              key(
+                "exclude_vpn_paths",
+                <>
+                  bool, <code>true</code>
+                </>,
+                <>
+                  Keep connections off direct paths through another VPN this
+                  machine is on. See <a href="#other-vpns">Other VPNs</a>.
+                </>,
+              ),
+              key(
+                "exclude_direct_paths",
+                "list of networks, empty",
+                "Networks or single IPs whose direct paths are kept off as well.",
               ),
               key(
                 "routed_domains",
@@ -1120,6 +1172,52 @@ relay_quic_addr_discovery = false`}
             , <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>,
             and{" "}
             <a href={`${IROH_DOCS}/relay-failover.md`}>home-relay failover</a>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "other-vpns",
+      title: "Other VPNs",
+      body: (
+        <>
+          <p>
+            When a client and a server are both on another VPN, such as a
+            WireGuard network or Tailscale, the path between them through that
+            VPN works and often looks the fastest. flextunnel does not use it:
+            the tunnel would run inside the other VPN, with its overhead. It
+            takes another direct path instead, or the relay when there is none.
+          </p>
+          <ul>
+            <li>
+              This is on by default, on both ends, and needs no setup. A VPN is
+              recognized by its tunnel interface (WireGuard, Tailscale, OpenVPN
+              in tun mode, IPsec).
+            </li>
+            <li>
+              A VPN that carries all of the machine's traffic (a full tunnel) is
+              left alone: every path leaves through it, the relay's too.
+            </li>
+            <li>
+              Set <code>exclude_vpn_paths = false</code> when the other end can
+              only be reached through the VPN and you want the direct path
+              through it. Without that the connection still works, through the
+              relay.
+            </li>
+            <li>
+              A VPN with an Ethernet-like interface, such as ZeroTier or OpenVPN
+              in tap mode, is not recognized. Name its network in{" "}
+              <code>exclude_direct_paths</code>.
+            </li>
+          </ul>
+          <CodeBlock
+            code={`# exclude_vpn_paths    = false               # allow paths through other VPNs
+exclude_direct_paths = ["10.147.0.0/16"]   # a ZeroTier network`}
+          />
+          <p>
+            Each end applies its own settings, and they need not match. In a
+            client's config they go for every destination. At start, the log
+            says which paths are kept off.
           </p>
         </>
       ),
