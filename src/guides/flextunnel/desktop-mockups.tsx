@@ -141,6 +141,14 @@ export function ClientMock({ caption }: { caption: ReactNode }) {
         </MCard>
       </MSection>
       <MSection
+        label="Direct paths"
+        action={<MButton kind="link">Edit</MButton>}
+      >
+        <MCard>
+          <MValue label="VPN paths" value="kept off" mono />
+        </MCard>
+      </MSection>
+      <MSection
         label="Port forwards · 1"
         action={<MButton kind="tinted">+ Add</MButton>}
       >
@@ -422,6 +430,7 @@ export function ServerMock({ caption }: { caption: ReactNode }) {
           </MNote>
           <MCode>&lt;name&gt;.localhost.flextunnel.internal</MCode>
           <MValue label="Relays" value="default" mono />
+          <MValue label="VPN paths" value="kept off" mono />
         </MCard>
       </MSection>
     </Window>

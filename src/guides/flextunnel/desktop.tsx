@@ -301,6 +301,18 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             Through the proxy, <code>http://flextunnel.internal/</code> shows
             the client's own status.
           </p>
+          <h3 id="direct-paths">Other VPNs on this computer</h3>
+          <p>
+            Connections are kept off direct paths through another VPN this
+            computer is on (WireGuard, Tailscale and the like), so that the
+            tunnel does not run inside it; they take another direct path, or the
+            relay. <Ui>DIRECT PATHS</Ui> → <Ui>Edit</Ui> on the same pane
+            changes that for every destination: untick <Ui>VPN paths</Ui> when a
+            server is reachable only through the VPN, and name under{" "}
+            <Ui>Excluded</Ui> the network of a VPN that is not recognized, such
+            as ZeroTier. See{" "}
+            <a href="/flextunnel/config#other-vpns">Other VPNs</a>.
+          </p>
         </>
       ),
     },
@@ -448,7 +460,9 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
           </ul>
           <p>
             A client must also list a route itself to send it to this server.
-            The same form sets custom relays.
+            The same form sets custom relays, and the direct paths the server's
+            connections are kept off (<Ui>VPN paths</Ui> and <Ui>Excluded</Ui>,
+            as for the <a href="#direct-paths">client</a>).
           </p>
 
           <h3 id="server-enabled">Turning it off</h3>

@@ -237,6 +237,17 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.0/24"]
                   <a href="#relays">Relays and address lookup</a>.
                 </>,
               ],
+              [
+                <>
+                  <code>exclude_vpn_paths</code>,{" "}
+                  <code>exclude_direct_paths</code>
+                </>,
+                <>
+                  The direct paths connections are kept off: by default, the
+                  ones through another VPN this machine is on. See{" "}
+                  <a href="/flextunnel/config#other-vpns">Other VPNs</a>.
+                </>,
+              ],
             ]}
           />
           <p>
