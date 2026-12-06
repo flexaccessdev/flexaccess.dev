@@ -1209,15 +1209,25 @@ relay_quic_addr_discovery = false`}
               in tap mode, is not recognized. Name its network in{" "}
               <code>exclude_direct_paths</code>.
             </li>
+            <li>
+              Neither is a VPN whose tunnel interface has no IP address of its
+              own, as some IPsec setups on Linux use. Name the network on the
+              far side of the VPN in <code>exclude_direct_paths</code>.
+            </li>
           </ul>
           <CodeBlock
             code={`# exclude_vpn_paths    = false               # allow paths through other VPNs
 exclude_direct_paths = ["10.147.0.0/16"]   # a ZeroTier network`}
           />
           <p>
-            Each end applies its own settings, and they need not match. In a
-            client's config they go for every destination. At start, the log
-            says which paths are kept off.
+            Each end applies its own settings and keeps only itself off a path,
+            so set them the same on both ends: the defaults to keep a connection
+            off a VPN, <code>exclude_vpn_paths = false</code> on both to allow
+            it, and a network in <code>exclude_direct_paths</code> named on
+            both. Where the two ends differ, the path may still carry one
+            direction of the connection. In a client's config the settings go
+            for every destination. At start, the log says which paths are kept
+            off.
           </p>
         </>
       ),
