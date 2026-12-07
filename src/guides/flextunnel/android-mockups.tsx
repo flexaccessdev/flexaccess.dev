@@ -153,6 +153,19 @@ function SettingsScreen() {
         </MBar>
         <MNote>Custom relays only; the default relays keep their own.</MNote>
       </MSection>
+      <MSection label="Other VPNs">
+        <MBar>
+          Keep connections off other VPNs
+          <span style={{ marginLeft: "auto" }}>
+            <MToggle on />
+          </span>
+        </MBar>
+        <MField
+          stacked
+          label=""
+          placeholder="Excluded networks, one per line"
+        />
+      </MSection>
     </>
   );
 }
