@@ -149,7 +149,7 @@ const text: GuideText = {
             captions={[
               "The home screen with a destination and a port forward, before Start.",
               "Adding a destination: its server node id and key fingerprint, and its routes.",
-              "Settings: the auth key, the SOCKS5 port and relays.",
+              "Settings: the auth key, the SOCKS5 port, relays and other VPNs.",
             ]}
           />
         </>
@@ -287,6 +287,17 @@ const text: GuideText = {
               defaults), and a relay auth token. Turn{" "}
               <Ui>QUIC address discovery</Ui> off for relays behind a Cloudflare
               Tunnel or another HTTP-only front.
+            </li>
+            <li>
+              <Ui>Other VPNs</Ui>: connections are kept off direct paths through
+              another VPN this phone is on (Tailscale, WireGuard and the like),
+              so that the tunnel does not run inside it; they take another
+              direct path, or the relay. Turn off{" "}
+              <Ui>Keep connections off other VPNs</Ui> when a server is
+              reachable only through the VPN, and list under{" "}
+              <Ui>Excluded networks</Ui> the network of a VPN that is not
+              recognized, such as ZeroTier. Both apply to every destination. See{" "}
+              <a href="/flextunnel/config#other-vpns">Other VPNs</a>.
             </li>
             <li>
               <Ui>Background</Ui>: if your phone stops the app in the
