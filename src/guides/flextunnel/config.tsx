@@ -833,9 +833,9 @@ routed_cidrs   = ["10.0.0.0/8"]
                 "path, none",
                 <>
                   The authorized client keys, one <code>mldsa87-pub:…</code> per
-                  line, read at startup: restart the server after changing it.
-                  A file named here must exist. With no key in it, or none
-                  named, the server starts and refuses every client.
+                  line, read at startup: restart the server after changing it. A
+                  file named here must exist. With no key in it, or none named,
+                  the server starts and refuses every client.
                 </>,
               ),
               key(

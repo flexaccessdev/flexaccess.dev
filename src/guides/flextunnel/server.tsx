@@ -149,10 +149,9 @@ mldsa87-pub:BBBB...  build server`}
       body: (
         <>
           <p>
-            The smallest config that admits a client names the three files.
-            With nothing else, an authorized client reaches the server machine
-            itself: its own{" "}
-            <code>localhost</code>, on any port.
+            The smallest config that admits a client names the three files. With
+            nothing else, an authorized client reaches the server machine
+            itself: its own <code>localhost</code>, on any port.
           </p>
           <CodeBlock
             title="server.toml"
