@@ -447,7 +447,19 @@ const text: GuideText = {
             behind a Cloudflare Tunnel or another HTTP-only front, where it can
             add a few seconds to each connection.
           </p>
-          <RelaysMock caption="This device: the auth key and its public key, a custom relay URL, and Relays serve QUIC address discovery turned off." />
+          <RelaysMock caption="This device: the auth key and its public key, a custom relay URL with Relays serve QUIC address discovery turned off, and Keep connections off other VPNs on." />
+          <h3 id="direct-paths">Other VPNs on this device</h3>
+          <p>
+            Connections are kept off direct paths through another VPN this
+            device is on (Tailscale, WireGuard and the like), so that the tunnel
+            does not run inside it; they take another direct path, or the relay.
+            Under <Ui>This device</Ui>, turn off{" "}
+            <Ui>Keep connections off other VPNs</Ui> when a server is reachable
+            only through the VPN, and list under <Ui>Excluded networks</Ui> the
+            network of a VPN that is not recognized, such as ZeroTier. Both
+            apply to every destination. See{" "}
+            <a href="/flextunnel/config#other-vpns">Other VPNs</a>.
+          </p>
         </>
       ),
     },

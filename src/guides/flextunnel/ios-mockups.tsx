@@ -106,12 +106,30 @@ function ThisDevice({ relays }: { relays?: boolean }) {
           }
           placeholder=""
         />
+        {relays && (
+          <MBar>
+            Relays serve QUIC address discovery
+            <span style={{ marginLeft: "auto" }}>
+              <MToggle on={false} />
+            </span>
+          </MBar>
+        )}
         <MBar>
-          Relays serve QUIC address discovery
+          Keep connections off other VPNs
           <span style={{ marginLeft: "auto" }}>
-            <MToggle on={!relays} />
+            <MToggle on />
           </span>
         </MBar>
+        <MField
+          stacked
+          label={
+            <>
+              Excluded networks{" "}
+              <span className="m-note">optional, e.g. 10.147.0.0/16</span>
+            </>
+          }
+          placeholder=""
+        />
       </MCard>
     </MSection>
   );
