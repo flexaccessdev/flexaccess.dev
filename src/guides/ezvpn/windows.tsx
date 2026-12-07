@@ -20,8 +20,9 @@ const text: GuideText = {
       A native Windows app for x64 that connects to an ezvpn server. It keeps
       saved profiles, connects one at a time, and runs a dual-stack split
       tunnel: the server's gateway is always routed, plus the IPv4 and IPv6
-      ranges you add. It runs as administrator, and it keeps going in the system
-      tray when you close its window.
+      ranges you add. The app itself runs without administrator rights: a
+      Windows service installed with it runs the tunnel. It keeps going in the
+      system tray when you close its window.
     </>
   ),
   sections: [
@@ -88,11 +89,16 @@ const text: GuideText = {
               then <Ui>Run anyway</Ui>.
             </li>
             <li>
-              Go through the wizard. It adds <strong>ezvpn</strong> to the Start
-              menu.
+              Go through the wizard and approve the administrator prompt. This
+              is the only time ezvpn asks for one: the installer adds the app,
+              its Start menu entry, and the <code>EzvpnService</code> Windows
+              service that runs the tunnel.
             </li>
           </Steps>
-          <p>To update, install a newer release the same way.</p>
+          <p>
+            It installs to <code>%ProgramFiles%\ezvpn</code>. To update, install
+            a newer release the same way.
+          </p>
         </>
       ),
     },
@@ -102,8 +108,8 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            Start <strong>ezvpn</strong> from the Start menu and accept the UAC
-            prompt; the app needs administrator rights to create the tunnel
+            Start <strong>ezvpn</strong> from the Start menu. There is no
+            administrator prompt: the app asks the service to create the tunnel
             adapter and routes. The window shows <Ui>Welcome to ezvpn</Ui> with
             the two steps below: <Ui>Create an auth key</Ui> and{" "}
             <Ui>Add profile</Ui>.
@@ -224,6 +230,8 @@ const text: GuideText = {
             Closing the window hides it to the system tray; the app and any
             tunnel keep running. Right-click the icon to connect a profile,{" "}
             <Ui>Disconnect</Ui>, <Ui>Show ezvpn</Ui>, or <Ui>Quit ezvpn</Ui>.
+            The tunnel lasts as long as the app that started it: quitting the
+            app or signing out of Windows disconnects.
           </p>
           <TrayMock caption="The tray menu while connected." />
         </>
@@ -293,15 +301,30 @@ const text: GuideText = {
               List every relay the server uses in <Ui>Custom relay URLs</Ui>.
             </li>
             <li>
+              <strong>"The ezvpn service isn't running."</strong> The app
+              connects through the <code>EzvpnService</code> Windows service,
+              which the installer adds and Windows starts with the PC. Click{" "}
+              <Ui>Set up service</Ui> on that message and approve the
+              administrator prompt, or reinstall from the MSI.
+            </li>
+            <li>
+              <strong>
+                "Another ezvpn session on this PC has the tunnel. Disconnect it
+                there first."
+              </strong>{" "}
+              One tunnel runs per PC, and another signed-in user has it.
+            </li>
+            <li>
               <strong>"ezvpn cannot start".</strong> Reinstall from the MSI.
             </li>
           </ul>
           <p>
-            The log is <code>%ProgramData%\ezvpn\ezvpn.log</code>:
+            The service keeps the log, which every user of the PC can read, in{" "}
+            <code>%ProgramData%\ezvpn-service\ezvpn.log</code>:
           </p>
           <CodeBlock
             title="PowerShell"
-            code={`notepad $env:ProgramData\\ezvpn\\ezvpn.log`}
+            code={`notepad $env:ProgramData\\ezvpn-service\\ezvpn.log`}
           />
         </>
       ),

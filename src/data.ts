@@ -140,7 +140,7 @@ export const ezvpn: Product = {
     {
       label: "Privileges",
       value:
-        "CLI and Windows app require root or Administrator privileges to create the network interface",
+        "CLI requires root or Administrator privileges to create the network interface; the Windows app needs them only to install, and runs the tunnel through its own service",
     },
     {
       label: "Tunnel modes",
@@ -321,7 +321,7 @@ secret_file = "./vpn-server.key"`,
         label: "Windows · app",
         file: "ezvpn.msi",
         href: `${GITHUB_ORG_URL}/ezvpn-windows/releases/latest`,
-        note: "Unsigned, x64, with wintun.dll bundled. If SmartScreen warns, choose More info → Run anyway. The app runs elevated, so expect a UAC prompt at launch.",
+        note: "Unsigned, x64, with wintun.dll bundled. If SmartScreen warns, choose More info → Run anyway. Installing asks for an administrator once; the app then runs without one.",
       },
     ],
     otherCli: [
@@ -370,7 +370,7 @@ secret_file = "./vpn-server.key"`,
       platform: "Windows app",
       name: "ezvpn-windows",
       description:
-        "Native WinUI 3 app driving the ezvpn core through its C FFI: dual-stack split tunnel, multiple profiles, ML-DSA-87 keys kept in Windows Credential Manager, live connection-path view. Closing the window hides it to the system tray with the tunnel still up. It runs elevated, so expect a UAC prompt at launch. The MSI bundles wintun.dll; it is unsigned and x64-only.",
+        "Native WinUI 3 app driving the ezvpn core through its C FFI: dual-stack split tunnel, multiple profiles, ML-DSA-87 keys kept in Windows Credential Manager, live connection-path view. Closing the window hides it to the system tray with the tunnel still up. The app runs without administrator rights: the tunnel runs in a Windows service the MSI installs, so the only administrator prompt is at install. The MSI bundles wintun.dll; it is unsigned and x64-only.",
       distribution: "unsigned .msi (x64)",
       repo: `${GITHUB_ORG_URL}/ezvpn-windows`,
       guide: "windows",
@@ -821,7 +821,8 @@ export const comparison: CompareRow[] = [
   },
   {
     label: "Privileges",
-    ezvpn: "CLI and Windows app require root or Administrator privileges",
+    ezvpn:
+      "CLI requires root or Administrator privileges; the Windows app needs them only to install",
     flextunnel: "Runs with ordinary user privileges",
   },
   {
