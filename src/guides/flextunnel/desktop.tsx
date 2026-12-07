@@ -165,8 +165,8 @@ const text: GuideText = {
           <p>
             You can also add a key while adding a destination, with{" "}
             <Ui>Add key…</Ui> next to its <Ui>Auth key</Ui> picker: the same
-            form, to paste an existing key or generate one, and the key it
-            saves is picked for the destination.
+            form, to paste an existing key or generate one, and the key it saves
+            is picked for the destination.
           </p>
         </>
       ),
@@ -366,9 +366,9 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             <Ui>Disable Client</Ui> in the tray, turns the client on and off.
           </p>
           <p>
-            A destination that can't be used yet, such as one without its
-            server key fingerprint or auth key, doesn't hold up the others: the
-            client runs with them and refuses what that one routes, rather than
+            A destination that can't be used yet, such as one without its server
+            key fingerprint or auth key, doesn't hold up the others: the client
+            runs with them and refuses what that one routes, rather than
             connecting it directly, until it is fixed.
           </p>
           <p>
