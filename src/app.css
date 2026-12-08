@@ -2707,14 +2707,6 @@ ol.steps > li:not(:last-child)::after {
     grid-template-columns: minmax(0, 1fr);
     gap: 3px;
   }
-
-  .m-value {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .m-value-label {
-    grid-column: 1 / -1;
-  }
 }
 
 .m-label {
@@ -2889,6 +2881,19 @@ ol.steps > li:not(:last-child)::after {
 .m-value-actions {
   display: inline-flex;
   gap: 6px;
+}
+
+/* In a narrow frame the label goes above its value. Kept after the rules it
+   overrides: before them, the label moved up while the value stayed in the
+   label's 120px column. */
+@container (max-width: 540px) {
+  .m-value {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .m-value-label {
+    grid-column: 1 / -1;
+  }
 }
 
 .m-button {
