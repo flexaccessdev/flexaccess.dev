@@ -218,12 +218,14 @@ const text: GuideText = {
               <code>mldsa87-pub:</code> lines: replace each with the entry that{" "}
               <code>show-auth-key</code> of flexaccess-keys v0.0.6 or later
               prints (v0.0.5 prints the <code>mldsa87-pub:</code> key), or that
-              the client's app shows as its authorized key. Server fingerprints
-              are unchanged, and key files from earlier releases still load. A
-              key file that flexaccess-keys v0.0.6 writes also holds the entry
-              and the fingerprint on lines of their own, and the tools' earlier
-              releases refuse it with <code>multiple key lines</code>: update a
-              client before giving it a newly made key file.
+              the client's app shows as its authorized key once the app is
+              updated (an earlier app shows only the public key). Server
+              fingerprints are unchanged, and key files from earlier releases
+              still load. A key file that flexaccess-keys v0.0.6 writes also
+              holds the entry and the fingerprint on lines of their own, and the
+              tools' earlier releases refuse it with{" "}
+              <code>multiple key lines</code>: update a client before giving it
+              a newly made key file.
             </li>
             <li>
               <strong>A relay token is sent only over TLS.</strong> From ezvpn

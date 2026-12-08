@@ -615,16 +615,21 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               <>
                 A release that listed each key by its <code>mldsa87-pub:…</code>{" "}
                 public key wrote settings this one does not read. Click{" "}
-                <Ui>Quit</Ui>, which leaves the file as it is: the release you
-                updated from still opens it, so install that one again and
-                export the destinations (see{" "}
+                <Ui>Quit</Ui>, which leaves the file as it is. The release you
+                updated from still opens it: install that one again and export
+                the destinations (see{" "}
                 <a href="#import-export">
                   Move destinations to another computer
                 </a>
                 ), each key (<Ui>Export…</Ui> under <Ui>Keys</Ui>) and a
-                server's two keys (<Ui>Export key…</Ui>) before updating.{" "}
-                <Ui>Start fresh</Ui> deletes every destination, every key and
-                the server for good.
+                server's two keys (<Ui>Export key…</Ui>). The server's{" "}
+                <Ui>Authorized clients</Ui> have no export, so note their names.
+                Then update. The same screen appears again: this time click{" "}
+                <Ui>Start fresh</Ui>, which deletes every destination, every key
+                and the server for good, and bring back what you exported. On a
+                server, authorize each client again by its{" "}
+                <code>mldsa87-sha384:…</code> <Ui>Authorized key</Ui>, which the
+                client's app shows once it is updated too.
               </>,
             ],
             [
