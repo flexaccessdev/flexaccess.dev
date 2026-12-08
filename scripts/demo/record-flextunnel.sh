@@ -394,8 +394,8 @@ quick_demo() {
   run "$CLIENT_PANE" "flextunnel client start --quick"
   wait_for "$CLIENT_PANE" '^Server EndpointId \(shown'
   local client_key_id
-  client_key_id="$(read_key_id "$CLIENT_PANE" 'Your client key')"
-  [[ "$client_key_id" =~ ^$KEY_ID_RE$ ]] || { echo "could not read the client key" >&2; exit 1; }
+  client_key_id="$(read_key_id "$CLIENT_PANE" 'Your public key ID')"
+  [[ "$client_key_id" =~ ^$KEY_ID_RE$ ]] || { echo "could not read the client's public key ID" >&2; exit 1; }
   pause 2.5
 
   # 3. Server: admit that one key; it prints its id and its own fingerprint.
@@ -403,7 +403,7 @@ quick_demo() {
   run "$SERVER_PANE" "# server: admit exactly that client -- no key files, no config here either"
   pause 0.6
   run "$SERVER_PANE" "flextunnel server start --quick"
-  wait_for "$SERVER_PANE" '^Client key \(shown'
+  wait_for "$SERVER_PANE" '^Client.s public key ID \(shown'
   pause 1
   paste_text "$SERVER_PANE" "$client_key_id"
   enter "$SERVER_PANE"

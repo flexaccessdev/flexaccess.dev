@@ -613,11 +613,13 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
                 <Ui>Saved settings can't be read</Ui> after an update
               </>,
               <>
-                A release that listed each key by its <code>mldsa87-pub:…</code>{" "}
-                public key wrote settings this one does not read. Click{" "}
-                <Ui>Quit</Ui>, which leaves the file as it is. The release you
-                updated from still opens it: install that one again and export
-                the destinations (see{" "}
+                A release before v0.0.126 wrote settings this one does not read:
+                those releases saved each key's public key ID under another
+                name, and the earliest listed each key by its{" "}
+                <code>mldsa87-pub:…</code> public key. Click <Ui>Quit</Ui>,
+                which leaves the file as it is. The release you updated from
+                still opens it: install that one again and export the
+                destinations (see{" "}
                 <a href="#import-export">
                   Move destinations to another computer
                 </a>
