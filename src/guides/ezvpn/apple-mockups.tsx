@@ -23,7 +23,7 @@ import {
 
 const NODE_ID = "92dda922…d135790f24e";
 const FP = "SHA384:7Hn2c…4LwQx";
-const ENTRY = "mldsa87-sha384:gU6s…dIFc41xU0";
+const KEY_ID = "mldsa87-sha384:gU6s…dIFc41xU0";
 
 function Sheet({
   title,
@@ -65,7 +65,7 @@ export function KeysMock({ caption }: { caption: ReactNode }) {
         <MCard>
           <MRow
             title="this mac"
-            sub={<MCode>{ENTRY}</MCode>}
+            sub={<MCode>{KEY_ID}</MCode>}
             side={<MButton kind="link">⋯ ▾</MButton>}
           />
         </MCard>
@@ -115,8 +115,8 @@ export function ProfileEditorMocks({
                     control={<MSelect>this mac</MSelect>}
                   />
                   <MValue
-                    label="Authorized key"
-                    value={<MCode>{ENTRY}</MCode>}
+                    label="Public key ID"
+                    value={<MCode>{KEY_ID}</MCode>}
                     actions={<MButton>Copy</MButton>}
                   />
                   <MButton>Manage keys…</MButton>

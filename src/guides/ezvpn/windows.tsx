@@ -55,15 +55,15 @@ const text: GuideText = {
             </li>
             <li>
               <strong>
-                Access to the server's <code>authorized_keys</code> file.
+                Access to the server's <code>authorized_clients</code> file.
               </strong>{" "}
-              The app makes its own key and shows its authorized key, a{" "}
+              The app makes its own key and shows its public key ID, a{" "}
               <code>mldsa87-sha384:…</code> line. That line goes in the file,
               with an optional name after it:
             </li>
           </ul>
           <CodeBlock
-            title="authorized_keys"
+            title="authorized_clients"
             code={`mldsa87-sha384:AAAA...  this pc`}
             noCopy
           />
@@ -145,12 +145,12 @@ const text: GuideText = {
               .
             </li>
             <li>
-              Click the key's copy button (<Ui>Copy authorized key</Ui>). Add
+              Click the key's copy button (<Ui>Copy public key ID</Ui>). Add
               that <code>mldsa87-sha384:…</code> line to the server's{" "}
-              <code>authorized_keys</code> file and restart the server.
+              <code>authorized_clients</code> file and restart the server.
             </li>
           </Steps>
-          <KeysMock caption="Auth keys with one key, its authorized key below its name, and the form to add another." />
+          <KeysMock caption="Auth keys with one key, its public key ID below its name, and the form to add another." />
           <p>
             To reuse a key from another device or from{" "}
             <code>flexaccess-keys generate-auth-key</code>, paste its{" "}
@@ -168,9 +168,9 @@ const text: GuideText = {
             Click <Ui>Add profile</Ui> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). Fill in a{" "}
             <Ui>Name</Ui> (for example "work"), the <Ui>Server node id</Ui>, the{" "}
             <Ui>Server key fingerprint</Ui>, and the <Ui>Auth key</Ui>. The
-            editor shows that key's authorized key with a copy button.
-            Optionally add <Ui>IPv4 routes</Ui> and <Ui>IPv6 routes</Ui>:
-            comma-separated CIDRs to send through the tunnel, such as{" "}
+            editor shows that key's public key ID with a copy button. Optionally
+            add <Ui>IPv4 routes</Ui> and <Ui>IPv6 routes</Ui>: comma-separated
+            CIDRs to send through the tunnel, such as{" "}
             <code>10.0.0.0/8, 192.168.0.0/16</code> or <code>fd00::/8</code>.
             The server's gateway is always routed.
           </p>
@@ -179,7 +179,7 @@ const text: GuideText = {
             address family through the tunnel. See{" "}
             <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
           </p>
-          <ProfileEditorMock caption="A new profile: name, the server's node id and key fingerprint, the auth key with its authorized key, and the routes to send through the tunnel." />
+          <ProfileEditorMock caption="A new profile: name, the server's node id and key fingerprint, the auth key with its public key ID, and the routes to send through the tunnel." />
           <p>
             Click <Ui>Save</Ui>. Custom relays and reconnect settings are under{" "}
             <Ui>Advanced</Ui>; see <a href="#advanced">Advanced settings</a>. A
@@ -303,9 +303,9 @@ const text: GuideText = {
               fingerprint.
             </li>
             <li>
-              <strong>The key is refused.</strong> Check that the key's
-              authorized key is in the server's <code>authorized_keys</code> and
-              that the server was restarted after it was added.
+              <strong>The key is refused.</strong> Check that the key's public
+              key ID is in the server's <code>authorized_clients</code> and that
+              the server was restarted after it was added.
             </li>
             <li>
               <strong>Off-LAN connects time out with custom relays.</strong>{" "}

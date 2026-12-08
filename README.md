@@ -71,7 +71,7 @@ The product pages play [asciicast recordings](https://docs.asciinema.org/manual/
 
 - `ezvpn.cast` — key generation (the server's identity and authentication keys, the client's key), a five-setting server config, a client connecting by endpoint ID and key fingerprint, a ping through the tunnel, and a disconnect
 - `flextunnel.cast` — the same keyed setup as ezvpn's: a flexaccess-keys key pair on the client, an authentication key and a three-line config on the server, the server as a destination in the client's config by endpoint ID and key fingerprint, and a second shell on the client fetching a page served only on the server's loopback through the SOCKS5 port
-- `flextunnel-quick.cast` — a `--quick` session, the second demo on the flextunnel page: the client prints its session key's authorized-keys entry, the server admits it and prints its endpoint ID and key fingerprint for the client's prompts, and the second shell fetches the same page while the client's live panel runs above it
+- `flextunnel-quick.cast` — a `--quick` session, the second demo on the flextunnel page: the client prints its session key's public key ID, the server admits it and prints its endpoint ID and key fingerprint for the client's prompts, and the second shell fetches the same page while the client's live panel runs above it
 
 They are played by a self-hosted [asciinema-player](https://docs.asciinema.org/manual/player/), loaded only when the demo scrolls into view (`src/components/terminal-demo.tsx`); its colours are the `flexaccess` theme in `src/app.css`.
 

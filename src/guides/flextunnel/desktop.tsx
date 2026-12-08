@@ -44,8 +44,8 @@ const text: GuideText = {
               <a href="#server">The server</a>).
             </li>
             <li>
-              This app's auth key on that server's authorized keys, by the key's{" "}
-              <Ui>Authorized key</Ui> line (see <a href="#keys">Auth keys</a>).
+              The <Ui>Public key ID</Ui> of this app's auth key in that server's
+              authorized clients (see <a href="#keys">Auth keys</a>).
             </li>
           </ul>
           <p>To use the app as a server, you need nothing else.</p>
@@ -144,7 +144,7 @@ const text: GuideText = {
             own, so it needs no other tool, and any number of destinations can
             use the same key.
           </p>
-          <KeysMock caption="The Keys pane: one key, its authorized key, and the destinations that use it." />
+          <KeysMock caption="The Keys pane: one key, its public key ID, and the destinations that use it." />
           <Steps>
             <li>
               Select <Ui>Keys</Ui> in the sidebar and click <Ui>+ Add key</Ui>.
@@ -156,10 +156,10 @@ const text: GuideText = {
               click <Ui>Save</Ui>.
             </li>
             <li>
-              Copy the key's <Ui>Authorized key</Ui> (
+              Copy the key's <Ui>Public key ID</Ui> (
               <code>mldsa87-sha384:…</code>, the SHA-384 of its public half and
               not a secret) to each server that should accept it: into a Linux
-              server's authorized-keys file, or under{" "}
+              server's authorized-clients file, or under{" "}
               <Ui>Authorized clients</Ui> on a desktop server.
             </li>
           </Steps>
@@ -243,7 +243,7 @@ const text: GuideText = {
           />
           <p>
             Click <Ui>Save</Ui>. The server must authorize the key, by its{" "}
-            <Ui>Authorized key</Ui> line.
+            <Ui>Public key ID</Ui>.
           </p>
           <DestinationEditorMock caption="Adding the destination nas: its server node id and server key fingerprint, the domains and CIDRs to send through it, and the auth key." />
 
@@ -423,13 +423,13 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             <li>
               Under <Ui>AUTHORIZED CLIENTS</Ui>, click{" "}
               <Ui>+ Authorize client</Ui>. Paste the client's{" "}
-              <Ui>Authorized key</Ui> (<code>mldsa87-sha384:…</code>), or pick{" "}
+              <Ui>Public key ID</Ui> (<code>mldsa87-sha384:…</code>), or pick{" "}
               <Ui>or use one of my keys…</Ui>. Give it a <Ui>Name</Ui> (for
               example <code>alice laptop</code>) and click <Ui>Authorize</Ui>.
-              The apps show a key's authorized key in their key lists, and a
-              line of an authorized-keys file can be pasted as it is. A
-              command-line client makes its key and prints the entry with{" "}
-              <code>flexaccess-keys</code>; see{" "}
+              The apps show a key's public key ID in their key lists, and a line
+              of an authorized-clients file can be pasted as it is. A
+              command-line client makes its key and prints the public key ID
+              with <code>flexaccess-keys</code>; see{" "}
               <a href="/flextunnel/cli#make-keys">Make your key</a>.
             </li>
             <li>
@@ -544,7 +544,7 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               </>,
               <>
                 Read the destination's last error. Either the server doesn't
-                authorize its key — add the key's authorized key on the server —
+                authorize its key — add the key's public key ID on the server —
                 or the server didn't prove the key its <Ui>Server key</Ui>{" "}
                 names: check that fingerprint against the one the server shows.
               </>,
@@ -628,7 +628,7 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
                 <Ui>Start fresh</Ui>, which deletes every destination, every key
                 and the server for good, and bring back what you exported. On a
                 server, authorize each client again by its{" "}
-                <code>mldsa87-sha384:…</code> <Ui>Authorized key</Ui>, which the
+                <code>mldsa87-sha384:…</code> <Ui>Public key ID</Ui>, which the
                 client's app shows once it is updated too.
               </>,
             ],

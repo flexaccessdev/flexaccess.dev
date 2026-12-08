@@ -9,11 +9,11 @@ const CRYPTO_DOC =
  * docs/cryptography.md; keep the two in step, and claim no more than it does.
  */
 export function ConnectionSecurity({
-  authorizedKeys,
+  authorizedClients,
   quick,
 }: {
   /** How the server decides which client keys it admits. */
-  authorizedKeys: ReactNode;
+  authorizedClients: ReactNode;
   /** An extra sentence for a mode that makes its keys per session. */
   quick?: ReactNode;
 }) {
@@ -34,7 +34,7 @@ export function ConnectionSecurity({
           <strong>Authentication: ML-DSA-87, both ways.</strong> The server
           proves its authentication key first. The client checks it against the
           fingerprint it pinned, and only then proves its own key, which the
-          server checks against {authorizedKeys}. Each proof signs the
+          server checks against {authorizedClients}. Each proof signs the
           connection's own TLS session, so a captured handshake proves nothing
           on another connection.{quick ? <> {quick}</> : null}
         </li>

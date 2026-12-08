@@ -111,7 +111,7 @@ flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
         <>
           <p>
             Each client makes its own key, keeps the key file, and sends you
-            only the key's <strong>authorized-keys entry</strong>: a line like{" "}
+            only the key's <strong>public key ID</strong>: a line like{" "}
             <code>mldsa87-sha384:…</code>, which is the SHA-384 of its public
             key and not a secret. CLI clients print it with{" "}
             <code>flexaccess-keys show-auth-key</code> (see{" "}
@@ -119,16 +119,16 @@ flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
             <a href="/flextunnel/desktop">desktop</a>,{" "}
             <a href="/flextunnel/ios">iOS</a> and{" "}
             <a href="/flextunnel/android">Android</a> apps generate keys
-            themselves and show the entry to copy.
+            themselves and show the public key ID to copy.
           </p>
           <p>
-            On the server, collect the entries in an{" "}
-            <code>authorized_keys</code> file, one per line. Lines starting with{" "}
-            <code>#</code> and blank lines are ignored, and the text after an
-            entry is a comment, which is where you name the key.
+            On the server, collect the public key IDs in an{" "}
+            <code>authorized_clients</code> file, one per line. Lines starting
+            with <code>#</code> and blank lines are ignored, and the text after
+            a public key ID is a comment, which is where you name the client.
           </p>
           <CodeBlock
-            title="authorized_keys"
+            title="authorized_clients"
             code={`# who may connect
 mldsa87-sha384:AAAA...  alice laptop
 mldsa87-sha384:BBBB...  build server`}
@@ -138,9 +138,12 @@ mldsa87-sha384:BBBB...  build server`}
             refuses to start on a file that holds a server fingerprint (
             <code>SHA384:…</code>), a whole public key (
             <code>mldsa87-pub:…</code>) or a secret key. It reads the file at
-            startup; a file named in the config must exist. With no key in it,
-            or no file named, the server still starts and refuses every client.{" "}
-            <strong>Restart the server after adding or removing a key.</strong>
+            startup; a file named in the config must exist. With no client in
+            it, or no file named, the server still starts and refuses every
+            client.{" "}
+            <strong>
+              Restart the server after adding or removing a client.
+            </strong>
           </p>
         </>
       ),
@@ -157,9 +160,9 @@ mldsa87-sha384:BBBB...  build server`}
           </p>
           <CodeBlock
             title="server.toml"
-            code={`secret_file          = "./server.key"
-auth_key_file        = "./server-auth.key"
-authorized_keys_file = "./authorized_keys"`}
+            code={`secret_file             = "./server.key"
+auth_key_file           = "./server-auth.key"
+authorized_clients_file = "./authorized_clients"`}
           />
           <p>
             To let clients reach more — other hosts on the server's network, or
@@ -168,9 +171,9 @@ authorized_keys_file = "./authorized_keys"`}
           </p>
           <CodeBlock
             title="server.toml"
-            code={`secret_file          = "./server.key"
-auth_key_file        = "./server-auth.key"
-authorized_keys_file = "./authorized_keys"
+            code={`secret_file             = "./server.key"
+auth_key_file           = "./server-auth.key"
+authorized_clients_file = "./authorized_clients"
 
 # Top-level keys must come before any [table] such as [host_aliases].
 routed_domains = ["*.corp.example"]
@@ -195,10 +198,10 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.0/24"]
                 </>,
               ],
               [
-                <code>authorized_keys_file</code>,
+                <code>authorized_clients_file</code>,
                 <>
-                  The file of client keys described above. Optional: without it
-                  the server starts and refuses every client.
+                  The authorized-clients file described above. Optional: without
+                  it the server starts and refuses every client.
                 </>,
               ],
               [
@@ -284,7 +287,7 @@ routed_cidrs   = ["0.0.0.0/0", "::/0"]`}
           <p>
             Or keep the config at <code>~/.config/flextunnel/server.toml</code>{" "}
             and start with <code>--default-config</code>. Command-line flags
-            such as <code>--authorized-keys-file</code> override the file.
+            such as <code>--authorized-clients-file</code> override the file.
           </p>
           <p>
             On startup the server logs its endpoint ID and key fingerprint, then
@@ -381,10 +384,10 @@ Rejecting CLIENT_ENDPOINT_ID: public-key authentication failed`}
           </p>
           <CodeBlock
             title="~/.config/flextunnel/server.toml"
-            code={`secret_file          = "~/.config/flextunnel/server.key"
-auth_key_file        = "~/.config/flextunnel/server-auth.key"
-authorized_keys_file = "~/.config/flextunnel/authorized_keys"
-routed_domains       = ["*.corp.example"]`}
+            code={`secret_file             = "~/.config/flextunnel/server.key"
+auth_key_file           = "~/.config/flextunnel/server-auth.key"
+authorized_clients_file = "~/.config/flextunnel/authorized_clients"
+routed_domains          = ["*.corp.example"]`}
           />
           <h3 id="systemd">systemd</h3>
           <p>
@@ -413,7 +416,7 @@ WantedBy=default.target`}
 systemctl --user enable --now flextunnel-server
 loginctl enable-linger "$USER"
 
-systemctl --user restart flextunnel-server       # after editing the config or authorized_keys
+systemctl --user restart flextunnel-server       # after editing the config or authorized_clients
 journalctl --user -u flextunnel-server -f        # follow its log`}
           />
           <p>
@@ -540,9 +543,9 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
       title: "What protects the connection",
       body: (
         <ConnectionSecurity
-          authorizedKeys={
+          authorizedClients={
             <>
-              its <code>authorized_keys_file</code>
+              its <code>authorized_clients_file</code>
             </>
           }
         />
@@ -554,7 +557,7 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
       body: (
         <>
           <p>
-            flextunnel is for trusted clients. Every authorized key can reach
+            flextunnel is for trusted clients. Every authorized client can reach
             the server machine's <code>localhost</code> on any port and every
             target on the server's lists; there are no per-client permissions.
             For different sets of clients with different reach, run a server per
@@ -583,7 +586,7 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
               Connection lifecycle
             </a>
             ). Restart the server after any change to its config or{" "}
-            <code>authorized_keys</code>; neither is reloaded while it runs.
+            <code>authorized_clients</code>; neither is reloaded while it runs.
           </p>
           <p>
             Two servers must never share an identity key, nor two clients one
@@ -595,11 +598,12 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
           <Callout title="Moving a server">
             <p>
               To move a server to another machine without touching its clients,
-              copy the config, both key files and <code>authorized_keys</code>{" "}
-              to the new machine and check the paths in the config. Then stop
-              the old server for good before starting the new one: two running
-              copies of one identity trip the duplicate-ID check. Clients keep
-              the same endpoint ID and fingerprint.
+              copy the config, both key files and{" "}
+              <code>authorized_clients</code> to the new machine and check the
+              paths in the config. Then stop the old server for good before
+              starting the new one: two running copies of one identity trip the
+              duplicate-ID check. Clients keep the same endpoint ID and
+              fingerprint.
             </p>
           </Callout>
         </>
@@ -637,13 +641,13 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
           </Steps>
           <p>
             An upgrade can also change a file the server reads without changing
-            the protocol. Earlier releases listed each client in{" "}
-            <code>authorized_keys</code> by its whole public key, a{" "}
-            <code>mldsa87-pub:…</code> line, and the server no longer starts on
-            those. Replace each with the client's <code>mldsa87-sha384:…</code>{" "}
-            entry, from <code>flexaccess-keys show-auth-key</code> on the client
-            or from the key list in its app. Update whichever the client uses
-            first: an earlier <code>flexaccess-keys</code> prints the{" "}
+            the protocol. Earlier releases listed each client by its whole
+            public key, a <code>mldsa87-pub:…</code> line, and the server no
+            longer starts on those. Replace each with the client's{" "}
+            <code>mldsa87-sha384:…</code> public key ID, from{" "}
+            <code>flexaccess-keys show-auth-key</code> on the client or from the
+            key list in its app. Update whichever the client uses first: an
+            earlier <code>flexaccess-keys</code> prints the{" "}
             <code>mldsa87-pub:…</code> key, and an earlier app shows only that
             public key. The clients' key files and the server's fingerprint stay
             as they are. A key file made with the current{" "}
@@ -708,10 +712,10 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
                 <code>flexaccess-keys show-auth-key</code>,
                 <>
                   <code>--private-key-file FILE</code> prints a key's{" "}
-                  <code>mldsa87-sha384:…</code> entry for{" "}
-                  <code>authorized_keys</code>; with <code>--fingerprint</code>,
-                  the fingerprint clients pin, which the server also logs at
-                  startup.
+                  <code>mldsa87-sha384:…</code> public key ID, for{" "}
+                  <code>authorized_clients</code>; with{" "}
+                  <code>--fingerprint</code>, the fingerprint clients pin, which
+                  the server also logs at startup.
                 </>,
               ],
             ]}

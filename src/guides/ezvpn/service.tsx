@@ -137,10 +137,10 @@ ezvpn client list`}
           />
           <h3 id="systemd-server">The server</h3>
           <p>
-            Keep the config, both server keys, and <code>authorized_keys</code>{" "}
-            in <code>/etc/ezvpn</code>, and use absolute paths inside{" "}
-            <code>vpn_server.toml</code>, since a systemd service starts in{" "}
-            <code>/</code>.
+            Keep the config, both server keys, and{" "}
+            <code>authorized_clients</code> in <code>/etc/ezvpn</code>, and use
+            absolute paths inside <code>vpn_server.toml</code>, since a systemd
+            service starts in <code>/</code>.
           </p>
           <CodeBlock
             title="/etc/systemd/system/ezvpn-server.service"
@@ -228,7 +228,7 @@ sudo launchctl bootout   system/com.ezvpn.client.work     # stop and unload`}
           <h3 id="launchd-server">The server</h3>
           <p>
             Keep the config, the identity and authentication keys, and the{" "}
-            <code>authorized_keys</code> file together in the system config
+            <code>authorized_clients</code> file together in the system config
             directory, readable by root only:
           </p>
           <CodeBlock
@@ -236,7 +236,7 @@ sudo launchctl bootout   system/com.ezvpn.client.work     # stop and unload`}
 sudo ezvpn generate-server-key --output /usr/local/etc/ezvpn/vpn-server.key
 sudo "$(command -v flexaccess-keys)" generate-auth-key \\
   -o /usr/local/etc/ezvpn/vpn-server-auth.key
-# then put vpn_server.toml and authorized_keys in the same directory`}
+# then put vpn_server.toml and authorized_clients in the same directory`}
           />
           <p>
             Use absolute paths inside <code>vpn_server.toml</code>, since
@@ -246,7 +246,7 @@ sudo "$(command -v flexaccess-keys)" generate-auth-key \\
             title="vpn_server.toml"
             code={`[auth]
 auth_key_file = "/usr/local/etc/ezvpn/vpn-server-auth.key"
-authorized_keys_file = "/usr/local/etc/ezvpn/authorized_keys"
+authorized_clients_file = "/usr/local/etc/ezvpn/authorized_clients"
 
 [iroh]
 secret_file = "/usr/local/etc/ezvpn/vpn-server.key"`}
@@ -364,12 +364,13 @@ nssm remove  ezvpn-work confirm   # uninstall`}
             <li>
               <p>
                 <strong>Files.</strong> Keep the config and{" "}
-                <code>authorized_keys</code> in <code>%ProgramData%\ezvpn</code>
-                , which other local users can read. Put both server keys in a{" "}
-                <code>keys</code> directory that only SYSTEM and Administrators
-                can open, restricted before any key is written to it, since
-                neither key tool sets a key file's permissions on Windows. Then
-                create the log directory, which NSSM does not:
+                <code>authorized_clients</code> in{" "}
+                <code>%ProgramData%\ezvpn</code>, which other local users can
+                read. Put both server keys in a <code>keys</code> directory that
+                only SYSTEM and Administrators can open, restricted before any
+                key is written to it, since neither key tool sets a key file's
+                permissions on Windows. Then create the log directory, which
+                NSSM does not:
               </p>
               <CodeBlock
                 code={String.raw`$dir = "$env:ProgramData\ezvpn"
@@ -380,7 +381,7 @@ New-Item -ItemType Directory -Force $keys | Out-Null
 icacls $keys /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"
 ezvpn generate-server-key --output "$keys\vpn-server.key"
 flexaccess-keys generate-auth-key -o "$keys\vpn-server-auth.key"
-# then put vpn_server.toml and authorized_keys in $dir
+# then put vpn_server.toml and authorized_clients in $dir
 New-Item -ItemType Directory -Force "$dir\logs" | Out-Null`}
               />
               <p>
@@ -392,7 +393,7 @@ New-Item -ItemType Directory -Force "$dir\logs" | Out-Null`}
                 title="vpn_server.toml"
                 code={String.raw`[auth]
 auth_key_file = 'C:\ProgramData\ezvpn\keys\vpn-server-auth.key'
-authorized_keys_file = 'C:\ProgramData\ezvpn\authorized_keys'
+authorized_clients_file = 'C:\ProgramData\ezvpn\authorized_clients'
 
 [iroh]
 secret_file = 'C:\ProgramData\ezvpn\keys\vpn-server.key'`}

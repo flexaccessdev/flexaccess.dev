@@ -67,7 +67,7 @@ const text = `# flexaccess.dev
 
 > ${home.description}
 
-ezvpn, the network layer, and flextunnel, the app layer, are open source under the MIT license; they run side by side. Both share one transport crate built on iroh, with an ML-KEM-1024 (post-quantum) key exchange, and the same ML-DSA-87 keys for mutual authentication: clients pin the server's key fingerprint, and the server lists authorized client keys.
+ezvpn, the network layer, and flextunnel, the app layer, are open source under the MIT license; they run side by side. Both share one transport crate built on iroh, with an ML-KEM-1024 (post-quantum) key exchange, and the same ML-DSA-87 keys for mutual authentication: clients pin the server's key fingerprint, and the server lists its authorized clients.
 
 ## Overview
 

@@ -143,7 +143,7 @@ const text: GuideText = {
             On Windows it installs for your user only and refuses an elevated
             PowerShell; open a new PowerShell afterwards so that{" "}
             <code>flexaccess-keys</code> is on your <code>PATH</code>. Then make
-            the key and print its authorized-keys entry:
+            the key and print its public key ID:
           </p>
           <CodeBlock
             code={`flexaccess-keys generate-auth-key -o client.key
@@ -152,12 +152,12 @@ flexaccess-keys show-auth-key --private-key-file client.key
           />
           <p>
             Keep <code>client.key</code> private, and send the server's operator
-            only the <code>mldsa87-sha384:…</code> entry, which is the SHA-384
-            of the key's public half: a Linux server lists it in its authorized
-            keys file, and the desktop app under{" "}
-            <strong>Authorized clients</strong>. The operator names the key on
-            their side. The entry is also a line of <code>client.key</code>, and
-            the client logs it when it starts.
+            only the <code>mldsa87-sha384:…</code> public key ID, which is the
+            SHA-384 of the key's public half: a Linux server lists it in its
+            authorized-clients file, and the desktop app under{" "}
+            <strong>Authorized clients</strong>. The operator names the client
+            on their side. The public key ID is also a line of{" "}
+            <code>client.key</code>, and the client logs it when it starts.
           </p>
         </>
       ),
@@ -259,8 +259,8 @@ curl -x socks5h://127.0.0.1:1080 https://example.com`}
             <li>
               <p>
                 On the client, run <code>flextunnel client start --quick</code>.
-                It prints this client's key, as the{" "}
-                <code>mldsa87-sha384:…</code> entry a server would list, and
+                It prints the public key ID of this client's key, the{" "}
+                <code>mldsa87-sha384:…</code> line a server would list, and
                 waits for the server's details.
               </p>
             </li>

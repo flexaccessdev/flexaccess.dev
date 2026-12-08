@@ -20,7 +20,7 @@ import {
 
 const NODE_ID = "9fc1d0a9…391a86d71";
 const FP = "SHA384:7Hn2c…4LwQx";
-const ENTRY = "mldsa87-sha384:SuOB…d0ujI3oHtCA";
+const KEY_ID = "mldsa87-sha384:SuOB…d0ujI3oHtCA";
 
 /** The key icon of the list's Auth keys button. */
 function KeyIcon() {
@@ -98,11 +98,11 @@ function EditorScreen() {
           control={<MSelect>Auth key: this phone</MSelect>}
         />
         <MNote>
-          Put this key's authorized key on the server's authorized_keys file.
+          Add this key's public key ID to the server's authorized_clients file.
         </MNote>
-        <MValue label="Authorized key" value={<MCode>{ENTRY}</MCode>} />
+        <MValue label="Public key ID" value={<MCode>{KEY_ID}</MCode>} />
         <MBar>
-          <MButton kind="link">Copy authorized key</MButton>
+          <MButton kind="link">Copy public key ID</MButton>
           <MButton kind="link">Share…</MButton>
         </MBar>
         <MButton kind="link">Manage keys…</MButton>

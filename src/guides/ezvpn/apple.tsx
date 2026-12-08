@@ -56,15 +56,15 @@ const text: GuideText = {
             </li>
             <li>
               <strong>
-                Access to the server's <code>authorized_keys</code> file.
+                Access to the server's <code>authorized_clients</code> file.
               </strong>{" "}
-              The app makes its own key and shows its authorized key, a{" "}
+              The app makes its own key and shows its public key ID, a{" "}
               <code>mldsa87-sha384:…</code> line. That line goes in the file,
               with an optional name after it:
             </li>
           </ul>
           <CodeBlock
-            title="authorized_keys"
+            title="authorized_clients"
             code={`mldsa87-sha384:AAAA...  this mac`}
             noCopy
           />
@@ -145,12 +145,12 @@ const text: GuideText = {
             </li>
             <li>
               Open the key's <Ui>…</Ui> menu and choose{" "}
-              <Ui>Copy Authorized Key</Ui>. Add that{" "}
+              <Ui>Copy Public Key ID</Ui>. Add that{" "}
               <code>mldsa87-sha384:…</code> line to the server's{" "}
-              <code>authorized_keys</code> file and restart the server.
+              <code>authorized_clients</code> file and restart the server.
             </li>
           </Steps>
-          <KeysMock caption="Auth Keys with one key and its authorized key, the line that goes on the server." />
+          <KeysMock caption="Auth Keys with one key and its public key ID, the line that goes on the server." />
           <p>
             To reuse a key from another device or from{" "}
             <code>flexaccess-keys generate-auth-key</code>, choose{" "}
@@ -170,7 +170,7 @@ const text: GuideText = {
             Click <Ui>+</Ui> (<Ui>Add profile</Ui>) on the profile list. Fill in
             a <Ui>Name</Ui> (for example "work"), the <Ui>Server node id</Ui>,
             the <Ui>Server key fingerprint</Ui>, and the <Ui>Auth key</Ui> to
-            connect with. The editor shows that key's <Ui>Authorized key</Ui>{" "}
+            connect with. The editor shows that key's <Ui>Public key ID</Ui>{" "}
             with a <Ui>Copy</Ui> button. Optionally add <Ui>IPv4 routes</Ui> and{" "}
             <Ui>IPv6 routes</Ui>: comma-separated CIDRs to send through the
             tunnel, such as <code>10.0.0.0/8</code> or <code>fd00::/8</code>.
@@ -180,7 +180,7 @@ const text: GuideText = {
           </p>
           <ProfileEditorMocks
             captions={[
-              "New Profile: name, server node id, server key fingerprint, auth key and its authorized key.",
+              "New Profile: name, server node id, server key fingerprint, auth key and its public key ID.",
               "Further down: custom relays and the IPv4 routes.",
             ]}
           />
@@ -358,8 +358,8 @@ const text: GuideText = {
                 "connect failed: …",
                 <>
                   Check the <Ui>Server node id</Ui>, that the server is running,
-                  and that this key's authorized key is in its{" "}
-                  <code>authorized_keys</code>.
+                  and that this key's public key ID is in its{" "}
+                  <code>authorized_clients</code>.
                 </>,
               ],
               [

@@ -24,7 +24,7 @@ import {
 
 const NODE_ID = "98d38e81…a839fc93344a";
 const FP = "SHA384:7Hn2c…4LwQx";
-const ENTRY = "mldsa87-sha384:5qiW…KPXEDaCw";
+const KEY_ID = "mldsa87-sha384:5qiW…KPXEDaCw";
 
 function Sidebar({ profile }: { profile?: boolean }) {
   return (
@@ -88,7 +88,7 @@ export function WelcomeMock({ caption }: { caption: ReactNode }) {
         </MHeading>
         <MNote>
           Setting up takes two steps. First create an auth key and add its
-          authorized key to the server's authorized_keys file. Then add a
+          public key ID to the server's authorized_clients file. Then add a
           profile with the server's node id.
         </MNote>
         <div style={{ marginTop: 12 }}>
@@ -109,12 +109,12 @@ export function KeysMock({ caption }: { caption: ReactNode }) {
     <Window caption={caption}>
       <Dialog title="Auth keys" buttons={<MButton>Done</MButton>}>
         <MNote>
-          A profile authenticates with the key it selects. Put a key's
-          authorized key on the server's authorized_keys file.
+          A profile authenticates with the key it selects. Add a key's public
+          key ID to the server's authorized_clients file.
         </MNote>
         <MRow
           title="this pc"
-          sub={<MCode>{ENTRY}</MCode>}
+          sub={<MCode>{KEY_ID}</MCode>}
           side={
             <>
               <MButton>Copy</MButton>
@@ -171,8 +171,8 @@ export function ProfileEditorMock({ caption }: { caption: ReactNode }) {
           side={<MButton>Manage keys…</MButton>}
           hint={
             <>
-              Authorized key — must be in the server's authorized_keys:{" "}
-              <MCode>{ENTRY}</MCode>
+              Public key ID — must be in the server's authorized_clients:{" "}
+              <MCode>{KEY_ID}</MCode>
             </>
           }
         />

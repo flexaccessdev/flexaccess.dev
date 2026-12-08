@@ -174,9 +174,9 @@ const text: GuideText = {
               role.
             </li>
             <li>
-              This app's auth key on that server's authorized keys. You make the
-              key in the app, which shows the line to put there (see{" "}
-              <a href="#keys">Auth keys</a>).
+              The public key ID of this app's auth key in that server's
+              authorized clients. You make the key in the app, which shows the
+              line to put there (see <a href="#keys">Auth keys</a>).
             </li>
             <li>An iPhone or iPad on iOS 26 or later.</li>
             <li>
@@ -352,16 +352,16 @@ const text: GuideText = {
               switch. Your first key is checked for you.
             </li>
             <li>
-              Back on the setup screen, the key's authorized key (
+              Back on the setup screen, the key's public key ID (
               <code>mldsa87-sha384:…</code>) is shown under <Ui>Auth key</Ui>.
-              Copy it with the copy button, or with <Ui>Copy Authorized Key</Ui>{" "}
-              in the key's <Ui>⋯</Ui> menu, and put it on each server's
-              authorized keys.
+              Copy it with the copy button, or with <Ui>Copy Public Key ID</Ui>{" "}
+              in the key's <Ui>⋯</Ui> menu, and add it to each server's
+              authorized clients.
             </li>
           </Steps>
           <p>
             Each key's <Ui>⋯</Ui> menu can export, rename or delete it. Deleting
-            a key doesn't revoke it: take it off the server's authorized keys
+            a key doesn't revoke it: take it off the server's authorized clients
             too.
           </p>
         </>
@@ -450,7 +450,7 @@ const text: GuideText = {
             Cloudflare Tunnel or another HTTP-only front, where it can add a few
             seconds to each connection.
           </p>
-          <RelaysMock caption="This device: the auth key and its authorized key, a custom relay URL with Relays serve QUIC address discovery turned off, and Keep connections off other VPNs on." />
+          <RelaysMock caption="This device: the auth key and its public key ID, a custom relay URL with Relays serve QUIC address discovery turned off, and Keep connections off other VPNs on." />
           <h3 id="direct-paths">Other VPNs on this device</h3>
           <p>
             Connections are kept off direct paths through another VPN this
@@ -674,7 +674,7 @@ const text: GuideText = {
                 A destination shows <code>Refused</code>
               </>,
               <>
-                Put the key's authorized key on the server's authorized keys,
+                Add the key's public key ID to the server's authorized clients,
                 and check the destination's <Ui>Server key fingerprint</Ui>{" "}
                 against the one the server logs.
               </>,

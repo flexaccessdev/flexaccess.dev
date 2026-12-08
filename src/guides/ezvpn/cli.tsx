@@ -33,7 +33,7 @@ const text: GuideText = {
             <li>
               <p>
                 Make your key with <a href="/keys">flexaccess-keys</a> and print
-                its authorized-keys entry:
+                its public key ID:
               </p>
               <CodeBlock
                 code={`flexaccess-keys generate-auth-key -o client.key
@@ -43,13 +43,13 @@ flexaccess-keys show-auth-key --private-key-file client.key
             </li>
             <li>
               <p>
-                Send the <code>mldsa87-sha384:…</code> line to the server
-                operator, who adds it to the server's{" "}
-                <code>authorized_keys</code>, with a name for the key after it
-                if they like, and restarts the server. The line is also in{" "}
-                <code>client.key</code>, and the client logs it when it starts.
-                Keep <code>client.key</code> to yourself; it never leaves this
-                machine.
+                Send that public key ID, the <code>mldsa87-sha384:…</code> line,
+                to the server operator, who adds it to the server's{" "}
+                <code>authorized_clients</code>, with a name for the client
+                after it if they like, and restarts the server. The line is also
+                in <code>client.key</code>, and the client logs it when it
+                starts. Keep <code>client.key</code> to yourself; it never
+                leaves this machine.
               </p>
             </li>
             <li>
