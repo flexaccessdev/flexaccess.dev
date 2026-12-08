@@ -216,9 +216,14 @@ const text: GuideText = {
               its whole public key and its proof on the connection. These
               servers refuse an authorized-keys file with{" "}
               <code>mldsa87-pub:</code> lines: replace each with the entry that{" "}
-              <code>flexaccess-keys show-auth-key</code> prints, or that the
-              client's app shows as its authorized key. Key files and server
-              fingerprints are unchanged.
+              <code>show-auth-key</code> of flexaccess-keys v0.0.6 or later
+              prints (v0.0.5 prints the <code>mldsa87-pub:</code> key), or that
+              the client's app shows as its authorized key. Server fingerprints
+              are unchanged, and key files from earlier releases still load. A
+              key file that flexaccess-keys v0.0.6 writes also holds the entry
+              and the fingerprint on lines of their own, and the tools' earlier
+              releases refuse it with <code>multiple key lines</code>: update a
+              client before giving it a newly made key file.
             </li>
             <li>
               <strong>A relay token is sent only over TLS.</strong> From ezvpn
@@ -422,8 +427,11 @@ const text: GuideText = {
             post-quantum does not arise: anyone on the same network segment can
             read it today. Where it runs, every endpoint looks peers up over it,
             but only a server announces itself: its endpoint ID, its local
-            addresses and its home relay. A client only dials out, so it stays
-            silent and does not tell each network it joins that it is there. An
+            addresses and its home relay. A client only dials out, so it
+            announces no record, and a network it joins does not learn its
+            endpoint ID, addresses or relay from mDNS. Its lookups are still
+            multicast questions for the iroh service, so anyone on the segment
+            can see that a device there is looking for iroh peers. An
             announcement carries no keys, no proofs and no traffic, and what a
             client finds over mDNS is only an address: the connection to it is
             authenticated like any other.

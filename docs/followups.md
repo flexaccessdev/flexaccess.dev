@@ -12,12 +12,13 @@ another repo, or that were left out of the site on purpose. Work an item in its 
   `relay_auth_token requires https:// or wss:// relay URLs` error appears only when the
   session starts. The label and the guide name `https://`; if the app comes to take
   `wss://`, or to refuse the pair at Save, change both.
-- **flextunnel desktop: say what happens to a `profiles.json` from before v0.0.123.**
-  Keys and authorized clients were stored under `public_key` and are now under
-  `authorized_key`, with no migration in the source. The desktop guide says nothing about
-  updating from an earlier release because what the app does with the old file was not
-  tested; once it is known (keys re-derived, or clients to authorize again), add a line
-  to the guide's Troubleshooting.
+- **flextunnel desktop: a `profiles.json` from before v0.0.123 is not read.** Keys and
+  authorized clients were stored under `public_key` and are now under `authorized_key`,
+  with no migration, so the file fails to load and the app shows "Saved settings can't be
+  read" (Quit or Start fresh). The desktop guide's Troubleshooting says to quit, go back
+  to the earlier release and export first. That is read from the source (`config.rs`,
+  `app.rs`), not run: nobody has taken an old file through it. Drop the guide's row once
+  no install can still hold such a file.
 
 ## Here
 

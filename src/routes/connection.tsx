@@ -79,7 +79,7 @@ const steps: {
 const carries: Record<Product["slug"], { what: string; body: string }> = {
   ezvpn: {
     what: "IP packets, as QUIC datagrams",
-    body: "The client and the server each have a virtual network interface. Packets the system routes into it cross the connection as QUIC datagrams, and the server's OS forwards them to the private subnet. Any app and any protocol works unchanged. The CLI and the Windows app need root or Administrator to create the interface.",
+    body: "The client and the server each have a virtual network interface. Packets the system routes into it cross the connection as QUIC datagrams, and the server's OS forwards them to the private subnet. Any app and any protocol works unchanged. The CLI needs root or Administrator to create the interface. The Windows app does not: a service its installer registers creates it, so any user can connect once an administrator has installed the app.",
   },
   flextunnel: {
     what: "TCP connections, as QUIC streams",

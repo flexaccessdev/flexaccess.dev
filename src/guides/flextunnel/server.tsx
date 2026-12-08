@@ -642,8 +642,13 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
             <code>mldsa87-pub:…</code> line, and the server no longer starts on
             those. Replace each with the client's <code>mldsa87-sha384:…</code>{" "}
             entry, from <code>flexaccess-keys show-auth-key</code> on the client
-            or from the key list in its app. The clients' key files and the
-            server's fingerprint stay as they are.
+            or from the key list in its app. Install the current{" "}
+            <code>flexaccess-keys</code> first: an earlier one prints the{" "}
+            <code>mldsa87-pub:…</code> key. The clients' key files and the
+            server's fingerprint stay as they are. A key file made with the
+            current <code>flexaccess-keys</code> has more lines than before, and
+            a client that has not been updated refuses it with{" "}
+            <code>multiple key lines</code>: update the client first.
           </p>
         </>
       ),

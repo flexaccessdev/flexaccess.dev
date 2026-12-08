@@ -284,8 +284,11 @@ curl -x socks5h://127.0.0.1:1080 https://example.com`}
             Both sides need an interactive terminal. Start the client first: the
             server asks for the key it prints. Each prompt takes only its own
             kind of value, so a server fingerprint is refused where the client
-            key belongs. The quick server routes everything and exits if the
-            client does not connect within five minutes. The client's one
+            key belongs. Both ends need a current release: an earlier one prints
+            and asks for a <code>SHA384:…</code> client key fingerprint, which
+            the other end refuses, so update the older end if a prompt keeps
+            asking for the key. The quick server routes everything and exits if
+            the client does not connect within five minutes. The client's one
             destination is named <code>quick</code>, so{" "}
             <code>quick.localhost.flextunnel.internal:&lt;port&gt;</code> is the
             server's own loopback. Quitting the panel (<kbd>q</kbd>) disconnects

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  MBar,
   MButton,
   MCode,
   MField,
@@ -100,6 +101,10 @@ function EditorScreen() {
           Put this key's authorized key on the server's authorized_keys file.
         </MNote>
         <MValue label="Authorized key" value={<MCode>{ENTRY}</MCode>} />
+        <MBar>
+          <MButton kind="link">Copy authorized key</MButton>
+          <MButton kind="link">Share…</MButton>
+        </MBar>
         <MButton kind="link">Manage keys…</MButton>
       </MSection>
     </>

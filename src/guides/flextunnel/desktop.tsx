@@ -610,6 +610,25 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             ],
             [
               <>
+                <Ui>Saved settings can't be read</Ui> after an update
+              </>,
+              <>
+                A release that listed each key by its <code>mldsa87-pub:…</code>{" "}
+                public key wrote settings this one does not read. Click{" "}
+                <Ui>Quit</Ui>, which leaves the file as it is: the release you
+                updated from still opens it, so install that one again and
+                export the destinations (see{" "}
+                <a href="#import-export">
+                  Move destinations to another computer
+                </a>
+                ), each key (<Ui>Export…</Ui> under <Ui>Keys</Ui>) and a
+                server's two keys (<Ui>Export key…</Ui>) before updating.{" "}
+                <Ui>Start fresh</Ui> deletes every destination, every key and
+                the server for good.
+              </>,
+            ],
+            [
+              <>
                 <em>"flextunnel" is damaged and can't be opened</em> on macOS
               </>,
               <>
