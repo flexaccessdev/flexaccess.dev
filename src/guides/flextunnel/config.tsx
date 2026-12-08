@@ -329,7 +329,7 @@ const text: GuideText = {
               <code>flexaccess-keys</code>
             </a>{" "}
             command: <code>generate-auth-key</code> makes one,{" "}
-            <code>show-auth-key</code> prints its public entry, and{" "}
+            <code>show-auth-key</code> prints its authorized-keys entry, and{" "}
             <code>show-auth-key --fingerprint</code> the fingerprint clients
             pin. The desktop, iOS and Android apps make their own.
           </p>
@@ -365,8 +365,8 @@ const text: GuideText = {
               [
                 <code>--authorized-keys-file FILE</code>,
                 <>
-                  The authorized client public keys, one{" "}
-                  <code>mldsa87-pub:…</code> per line.
+                  The authorized client keys, one <code>mldsa87-sha384:…</code>{" "}
+                  entry per line.
                 </>,
               ],
               [
@@ -610,9 +610,10 @@ remote_port = 5432`}
                 "path",
                 <>
                   This client's key file, from{" "}
-                  <code>flexaccess-keys generate-auth-key</code>. Its public
-                  entry (<code>flexaccess-keys show-auth-key</code>) goes in
-                  each server's authorized keys file.
+                  <code>flexaccess-keys generate-auth-key</code>. Its
+                  authorized-keys entry (
+                  <code>flexaccess-keys show-auth-key</code>) goes in each
+                  server's authorized keys file.
                 </>,
               ),
               key(
@@ -625,7 +626,10 @@ remote_port = 5432`}
               key(
                 "relay_auth_token",
                 "string",
-                "Bearer token sent to every custom relay.",
+                <>
+                  Bearer token sent to every custom relay. Only with{" "}
+                  <code>https://</code> or <code>wss://</code> relay URLs.
+                </>,
               ),
               key(
                 "relay_quic_addr_discovery",
@@ -832,10 +836,10 @@ routed_cidrs   = ["10.0.0.0/8"]
                 "authorized_keys_file",
                 "path, none",
                 <>
-                  The authorized client keys, one <code>mldsa87-pub:…</code> per
-                  line, read at startup: restart the server after changing it. A
-                  file named here must exist. With no key in it, or none named,
-                  the server starts and refuses every client.
+                  The authorized client keys, one <code>mldsa87-sha384:…</code>{" "}
+                  entry per line, read at startup: restart the server after
+                  changing it. A file named here must exist. With no key in it,
+                  or none named, the server starts and refuses every client.
                 </>,
               ),
               key(
@@ -848,7 +852,10 @@ routed_cidrs   = ["10.0.0.0/8"]
               key(
                 "relay_auth_token",
                 "string",
-                "Bearer token sent to every custom relay.",
+                <>
+                  Bearer token sent to every custom relay. Only with{" "}
+                  <code>https://</code> or <code>wss://</code> relay URLs.
+                </>,
               ),
               key(
                 "relay_quic_addr_discovery",
@@ -1134,6 +1141,13 @@ relay_auth_token = "shared-relay-secret"   # optional`}
           />
           <ul>
             <li>Failover requires at least two distinct relays.</li>
+            <li>
+              A relay token is sent only over TLS. With one set, every relay URL
+              it goes to must be <code>https://</code> or <code>wss://</code>,
+              or the client or server refuses to start. A plain{" "}
+              <code>http://</code> relay, such as a local{" "}
+              <code>iroh-relay --dev</code>, works only without a token.
+            </li>
             <li>
               Custom relays turn off internet discovery; clients find the server
               through the relays instead.

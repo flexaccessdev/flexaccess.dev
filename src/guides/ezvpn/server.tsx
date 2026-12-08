@@ -120,7 +120,7 @@ ezvpn show-server-id --secret-file ./vpn-server.key    # print the endpoint ID`}
             its own key or any traffic:
           </p>
           <CodeBlock
-            code={`flexaccess-keys generate-auth-key "vpn server" -o ./vpn-server-auth.key
+            code={`flexaccess-keys generate-auth-key -o ./vpn-server-auth.key
 flexaccess-keys show-auth-key --private-key-file ./vpn-server-auth.key --fingerprint
 #   → SHA384:…`}
           />
@@ -138,30 +138,35 @@ flexaccess-keys show-auth-key --private-key-file ./vpn-server-auth.key --fingerp
       body: (
         <>
           <p>
-            Each client makes its own keypair, keeps the secret half, and sends
-            you only its public entry — a line like{" "}
-            <code>mldsa87-pub:… alice laptop</code>. The CLI makes it with{" "}
-            <code>flexaccess-keys</code> (see{" "}
+            Each client makes its own key, keeps the key file, and sends you
+            only the key's <strong>authorized-keys entry</strong>: a line like{" "}
+            <code>mldsa87-sha384:…</code>, which is the SHA-384 of its public
+            key and not a secret. The CLI prints it with{" "}
+            <code>flexaccess-keys show-auth-key</code> (see{" "}
             <a href="/ezvpn/cli#before-you-start">Install and make a key</a>);
             the <a href="/ezvpn/apple">macOS and iOS</a>,{" "}
             <a href="/ezvpn/windows">Windows</a>, and{" "}
-            <a href="/ezvpn/android">Android</a> apps generate keys themselves.
+            <a href="/ezvpn/android">Android</a> apps generate keys themselves
+            and show the entry as the key's authorized key.
           </p>
           <p>
             On the server, collect the entries in an{" "}
-            <code>authorized_keys</code> file, one per line. Lines starting with{" "}
-            <code>#</code> and blank lines are ignored.
+            <code>authorized_keys</code> file, one per line. Anything after an
+            entry is a comment, which is where you name the key. Lines starting
+            with <code>#</code> and blank lines are ignored.
           </p>
           <CodeBlock
             title="authorized_keys"
             code={`# who may connect
-mldsa87-pub:AAAA...  alice laptop
-mldsa87-pub:BBBB...  build server`}
+mldsa87-sha384:AAAA...  alice laptop
+mldsa87-sha384:BBBB...  build server`}
           />
           <p>
-            An ML-DSA-87 public key is long — about 3.5 KB of text on one line —
-            so copy it whole rather than retyping it. The server reads this file
-            at startup and needs at least one key in it.{" "}
+            Only <code>mldsa87-sha384:</code> lines belong here. The server
+            refuses to start on a file that holds a server fingerprint (
+            <code>SHA384:…</code>), a whole public key (
+            <code>mldsa87-pub:…</code>) or a secret key. It reads the file at
+            startup and needs at least one key in it.{" "}
             <strong>Restart the server after adding or removing a key.</strong>
           </p>
         </>
@@ -241,7 +246,7 @@ secret_file = "./vpn-server.key"`}
               ],
               [
                 <code>[auth] authorized_keys_file</code>,
-                <>The file of client public keys described above.</>,
+                <>The file of client keys described above.</>,
               ],
               [
                 <code>[iroh] secret_file</code>,
@@ -401,7 +406,9 @@ relay_urls = ["https://relay.example.com"]
             <li>
               <code>relay_auth_token</code> is a shared bearer token for a
               private relay deployment; the server, clients, and relays must all
-              use the same one.
+              use the same one. It is sent only over TLS: with a token set,
+              every relay URL must be <code>https://</code> or{" "}
+              <code>wss://</code>, or the server refuses to start.
             </li>
             <li>
               Set <code>relay_quic_addr_discovery = false</code>, on the server
@@ -503,8 +510,8 @@ relay_urls = ["https://relay.example.com"]
               <code>ed25519-pub:…</code>)? Those keys are no longer accepted.
               Give the server an <a href="#server-key">authentication key</a>,
               have every client make a new key and rebuild{" "}
-              <code>authorized_keys</code> from their public entries, and give
-              every client the server's fingerprint.
+              <code>authorized_keys</code> from their entries, and give every
+              client the server's fingerprint.
             </li>
             <li>
               Keep the server's identity key so clients can keep dialing the
@@ -514,6 +521,16 @@ relay_urls = ["https://relay.example.com"]
               the endpoint ID, so update every client profile with the new one.
             </li>
           </Steps>
+          <p>
+            An upgrade can also change a file the server reads without changing
+            the protocol. Earlier releases listed each client in{" "}
+            <code>authorized_keys</code> by its whole public key, a{" "}
+            <code>mldsa87-pub:…</code> line, and the server no longer starts on
+            those. Replace each with the client's <code>mldsa87-sha384:…</code>{" "}
+            entry, from <code>flexaccess-keys show-auth-key</code> on the client
+            or from the key list in its app. The clients' key files and the
+            server's fingerprint stay as they are.
+          </p>
         </>
       ),
     },
@@ -566,7 +583,9 @@ relay_urls = ["https://relay.example.com"]
                 <>
                   <code>--private-key-file &lt;PATH&gt; --fingerprint</code>{" "}
                   prints the fingerprint of the server's authentication key,
-                  which the server also logs at startup.
+                  which the server also logs at startup. Without{" "}
+                  <code>--fingerprint</code> it prints a client key's
+                  authorized-keys entry.
                 </>,
               ],
             ]}

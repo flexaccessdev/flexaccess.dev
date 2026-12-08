@@ -10,13 +10,14 @@
 #
 # The default scenario is the keyed setup, the counterpart of the ezvpn demo:
 # the client makes a flexaccess-keys key pair, the server gets an identity key,
-# an authentication key, the client's public key and a three-line config, and
+# an authentication key, the client's authorized-keys entry and a three-line config, and
 # the client, configured with the server as a destination by its endpoint ID
 # and key fingerprint, reaches the server's loopback through its SOCKS5 port.
 # It is written to public/demos/flextunnel.cast. --quick records a `--quick`
-# session instead (keys made for the session, whose fingerprints the two sides
-# exchange at the prompts, and no config; the client's live panel runs on
-# top), written to public/demos/flextunnel-quick.cast.
+# session instead (keys made for the session, the client's entered at the
+# server's prompt and the server's fingerprint at the client's, and no config;
+# the client's live panel runs on top), written to
+# public/demos/flextunnel-quick.cast.
 #
 # Needs tmux, node and asciinema (3.x) here, and on both hosts: Linux, python3,
 # curl, and ssh access from this machine (no root: neither end of flextunnel
@@ -152,6 +153,12 @@ read_fp() {
   tm capture-pane -p -J -t "$1" | grep -oE "$2: $FP_RE" | tail -n 1 | grep -oE "$FP_RE\$"
 }
 
+# A key's authorized-keys entry: the same hash under the prefix a server lists.
+ENTRY_RE='mldsa87-sha384:[A-Za-z0-9_-]{64}'
+read_entry() {
+  tm capture-pane -p -J -t "$1" | grep -oE "$2: $ENTRY_RE" | tail -n 1 | grep -oE "$ENTRY_RE\$"
+}
+
 # --- setup (off camera) -----------------------------------------------------
 
 echo "preparing hosts..."
@@ -270,27 +277,24 @@ fetch_page() {
 
 keyed_demo() {
   local destination="office"
-  # 1. Client: key pair.
+  # 1. Client: a key, and the authorized-keys entry that names it.
   focus "$CLIENT_PANE"
-  run "$CLIENT_PANE" "# client: make a key pair; the public half goes to the server"
+  run "$CLIENT_PANE" "# client: make a key; its authorized-keys entry goes to the server"
   pause 0.6
-  run "$CLIENT_PANE" "flexaccess-keys generate-auth-key \"$CLIENT_HOST\" -o client.key"
+  run "$CLIENT_PANE" "flexaccess-keys generate-auth-key -o client.key"
   wait_prompt "$CLIENT_PANE"
   pause 0.8
   run "$CLIENT_PANE" "flexaccess-keys show-auth-key --private-key-file client.key"
-  # The key wraps past the top of the pane: wait for its end, the comment.
-  wait_for "$CLIENT_PANE" "[A-Za-z0-9_-]{40,} $CLIENT_HOST\$"
+  wait_for "$CLIENT_PANE" "^$ENTRY_RE\$"
   wait_prompt "$CLIENT_PANE"
-  local client_pub
-  client_pub="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
-  [[ "$client_pub" == mldsa87-pub:* ]] || { echo "could not read the client public key" >&2; exit 1; }
+  local client_entry
+  client_entry="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
+  [[ "$client_entry" =~ ^$ENTRY_RE$ ]] || { echo "could not read the client key's authorized-keys entry" >&2; exit 1; }
   pause 2
-  # An ML-DSA-87 public key is about 3.5 KB of text: clear it off the pane.
-  clear_pane "$CLIENT_PANE"
 
   # 2. Server: a page to reach, then identity, authorized key, config, start.
   start_page
-  run "$SERVER_PANE" "# server: an identity key to dial, a key to prove, the client's public key"
+  run "$SERVER_PANE" "# server: an identity key to dial, a key to prove, the client's entry to admit"
   pause 0.6
   run "$SERVER_PANE" "flextunnel generate-iroh-key -o server.key"
   wait_for "$SERVER_PANE" '^EndpointId: [0-9a-f]{64}'
@@ -298,7 +302,7 @@ keyed_demo() {
   SERVER_ID="$(read_id "$SERVER_PANE" '^EndpointId')"
   [[ "$SERVER_ID" =~ ^[0-9a-f]{64}$ ]] || { echo "could not read the server EndpointId" >&2; exit 1; }
   pause 1.2
-  run "$SERVER_PANE" "flexaccess-keys generate-auth-key \"$SERVER_HOST\" -o server-auth.key"
+  run "$SERVER_PANE" "flexaccess-keys generate-auth-key -o server-auth.key"
   wait_prompt "$SERVER_PANE"
   pause 0.8
   run "$SERVER_PANE" "flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint"
@@ -309,7 +313,8 @@ keyed_demo() {
   [[ "$server_fp" =~ ^$FP_RE$ ]] || { echo "could not read the server key fingerprint" >&2; exit 1; }
   pause 1.5
   type_text "$SERVER_PANE" "echo '"
-  paste_text "$SERVER_PANE" "$client_pub"
+  # The text after the entry is a comment: it names the key on the server.
+  paste_text "$SERVER_PANE" "$client_entry $CLIENT_HOST"
   run "$SERVER_PANE" "' > authorized_keys"
   wait_prompt "$SERVER_PANE"
   pause 1
@@ -381,16 +386,16 @@ quick_demo() {
   start_page
   clear_pane "$SERVER_PANE"
 
-  # 2. Client: start first; it prints the fingerprint of a key made for the
-  #    session, the one key the server will admit.
+  # 2. Client: start first; it prints the authorized-keys entry of a key made
+  #    for the session, the one key the server will admit.
   focus "$CLIENT_PANE"
-  run "$CLIENT_PANE" "# client: no key files, no config -- it prints its key's fingerprint for the server"
+  run "$CLIENT_PANE" "# client: no key files, no config -- it prints its key for the server"
   pause 0.6
   run "$CLIENT_PANE" "flextunnel client start --quick"
   wait_for "$CLIENT_PANE" '^Server EndpointId \(shown'
-  local client_fp
-  client_fp="$(read_fp "$CLIENT_PANE" 'Your client key fingerprint')"
-  [[ "$client_fp" =~ ^$FP_RE$ ]] || { echo "could not read the client key fingerprint" >&2; exit 1; }
+  local client_entry
+  client_entry="$(read_entry "$CLIENT_PANE" 'Your client key')"
+  [[ "$client_entry" =~ ^$ENTRY_RE$ ]] || { echo "could not read the client key" >&2; exit 1; }
   pause 2.5
 
   # 3. Server: admit that one key; it prints its id and its own fingerprint.
@@ -398,9 +403,9 @@ quick_demo() {
   run "$SERVER_PANE" "# server: admit exactly that client -- no key files, no config here either"
   pause 0.6
   run "$SERVER_PANE" "flextunnel server start --quick"
-  wait_for "$SERVER_PANE" '^Client key fingerprint \(shown'
+  wait_for "$SERVER_PANE" '^Client key \(shown'
   pause 1
-  paste_text "$SERVER_PANE" "$client_fp"
+  paste_text "$SERVER_PANE" "$client_entry"
   enter "$SERVER_PANE"
   wait_for "$SERVER_PANE" "^  Server key fingerprint: $FP_RE"
   local server_id server_fp

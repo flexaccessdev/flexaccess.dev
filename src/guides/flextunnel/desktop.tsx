@@ -44,8 +44,8 @@ const text: GuideText = {
               <a href="#server">The server</a>).
             </li>
             <li>
-              The public half of this app's auth key on that server's authorized
-              keys (see <a href="#keys">Auth keys</a>).
+              This app's auth key on that server's authorized keys, by the key's{" "}
+              <Ui>Authorized key</Ui> line (see <a href="#keys">Auth keys</a>).
             </li>
           </ul>
           <p>To use the app as a server, you need nothing else.</p>
@@ -144,7 +144,7 @@ const text: GuideText = {
             own, so it needs no other tool, and any number of destinations can
             use the same key.
           </p>
-          <KeysMock caption="The Keys pane: one key, its public half, and the destinations that use it." />
+          <KeysMock caption="The Keys pane: one key, its authorized key, and the destinations that use it." />
           <Steps>
             <li>
               Select <Ui>Keys</Ui> in the sidebar and click <Ui>+ Add key</Ui>.
@@ -156,10 +156,11 @@ const text: GuideText = {
               click <Ui>Save</Ui>.
             </li>
             <li>
-              Copy the key's <Ui>Public key</Ui> (<code>mldsa87-pub:…</code>,
-              about 3.5 KB of text, so use the copy button) to each server that
-              should accept it: into a Linux server's authorized-keys file, or
-              under <Ui>Authorized clients</Ui> on a desktop server.
+              Copy the key's <Ui>Authorized key</Ui> (
+              <code>mldsa87-sha384:…</code>, the SHA-384 of its public half and
+              not a secret) to each server that should accept it: into a Linux
+              server's authorized-keys file, or under{" "}
+              <Ui>Authorized clients</Ui> on a desktop server.
             </li>
           </Steps>
           <p>
@@ -231,9 +232,11 @@ const text: GuideText = {
                   <Ui>QUIC discovery</Ui>
                 </>,
                 <>
-                  Only for custom relays; leave empty for the default relays.
-                  Untick <Ui>QUIC discovery</Ui> for relays behind a Cloudflare
-                  Tunnel or another HTTP-only front.
+                  Only for custom relays; leave empty for the default relays. A
+                  token is sent only over TLS, so with one set every relay URL
+                  must be <code>https://</code> or <code>wss://</code>. Untick{" "}
+                  <Ui>QUIC discovery</Ui> for relays behind a Cloudflare Tunnel
+                  or another HTTP-only front.
                 </>,
               ],
             ]}
@@ -419,11 +422,13 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             </li>
             <li>
               Under <Ui>AUTHORIZED CLIENTS</Ui>, click{" "}
-              <Ui>+ Authorize client</Ui>. Paste the client's public key (
-              <code>mldsa87-pub:…</code>), or pick{" "}
+              <Ui>+ Authorize client</Ui>. Paste the client's{" "}
+              <Ui>Authorized key</Ui> (<code>mldsa87-sha384:…</code>), or pick{" "}
               <Ui>or use one of my keys…</Ui>. Give it a <Ui>Name</Ui> (for
-              example <code>alice laptop</code>) and click <Ui>Authorize</Ui>. A
-              command-line client makes its key with{" "}
+              example <code>alice laptop</code>) and click <Ui>Authorize</Ui>.
+              The apps show a key's authorized key in their key lists, and a
+              line of an authorized-keys file can be pasted as it is. A
+              command-line client makes its key and prints the entry with{" "}
               <code>flexaccess-keys</code>; see{" "}
               <a href="/flextunnel/cli#make-keys">Make your key</a>.
             </li>
@@ -539,9 +544,9 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               </>,
               <>
                 Read the destination's last error. Either the server doesn't
-                authorize its key — add the key's public half on the server — or
-                the server didn't prove the key its <Ui>Server key</Ui> names:
-                check that fingerprint against the one the server shows.
+                authorize its key — add the key's authorized key on the server —
+                or the server didn't prove the key its <Ui>Server key</Ui>{" "}
+                names: check that fingerprint against the one the server shows.
               </>,
             ],
             [

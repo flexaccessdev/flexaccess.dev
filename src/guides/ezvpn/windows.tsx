@@ -20,8 +20,9 @@ const text: GuideText = {
       A native Windows app for x64 that connects to an ezvpn server. It keeps
       saved profiles, connects one at a time, and runs a dual-stack split
       tunnel: the server's gateway is always routed, plus the IPv4 and IPv6
-      ranges you add. It runs as administrator, and it keeps going in the system
-      tray when you close its window.
+      ranges you add. The app runs as an ordinary user: a background service,
+      installed with it, runs the tunnel. It keeps going in the system tray when
+      you close its window.
     </>
   ),
   sections: [
@@ -56,13 +57,14 @@ const text: GuideText = {
               <strong>
                 Access to the server's <code>authorized_keys</code> file.
               </strong>{" "}
-              The app makes its own key; its public line goes in that file, with
-              an optional name after it:
+              The app makes its own key and shows its authorized key, a{" "}
+              <code>mldsa87-sha384:…</code> line. That line goes in the file,
+              with an optional name after it:
             </li>
           </ul>
           <CodeBlock
             title="authorized_keys"
-            code={`mldsa87-pub:AAAA...  this pc`}
+            code={`mldsa87-sha384:AAAA...  this pc`}
             noCopy
           />
           <p>
@@ -88,11 +90,27 @@ const text: GuideText = {
               then <Ui>Run anyway</Ui>.
             </li>
             <li>
-              Go through the wizard. It adds <strong>ezvpn</strong> to the Start
-              menu.
+              Go through the wizard and accept the UAC prompt. It installs to{" "}
+              <code>%ProgramFiles%\ezvpn</code>, registers the tunnel service,
+              and adds <strong>ezvpn</strong> to the Start menu.
             </li>
           </Steps>
-          <p>To update, install a newer release the same way.</p>
+          <p>
+            Administrator approval is needed this once. Creating the tunnel
+            adapter and its routes takes administrator rights, so the installer
+            registers a Windows service, <code>EzvpnService</code>, that runs as
+            LocalSystem and starts with Windows. The app asks that service to
+            start and stop the tunnel, and runs without elevation itself.
+          </p>
+          <p>
+            To update, install a newer release the same way. An earlier release
+            ran the whole app as administrator and kept its profiles in{" "}
+            <code>%ProgramData%\ezvpn\profiles</code>. Profiles are now each
+            user's own, in <code>%LOCALAPPDATA%\ezvpn\profiles</code>, and the
+            old ones are not carried over: add them again after updating. Auth
+            keys stay where they were, in the Credential Manager of the account
+            that ran the app.
+          </p>
         </>
       ),
     },
@@ -102,11 +120,9 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            Start <strong>ezvpn</strong> from the Start menu and accept the UAC
-            prompt; the app needs administrator rights to create the tunnel
-            adapter and routes. The window shows <Ui>Welcome to ezvpn</Ui> with
-            the two steps below: <Ui>Create an auth key</Ui> and{" "}
-            <Ui>Add profile</Ui>.
+            Start <strong>ezvpn</strong> from the Start menu. There is no UAC
+            prompt. The window shows <Ui>Welcome to ezvpn</Ui> with the two
+            steps below: <Ui>Create an auth key</Ui> and <Ui>Add profile</Ui>.
           </p>
           <WelcomeMock caption="First launch. The pictures on this page are drawings of the app; its left pane shows the app's, the core's and the protocol's versions." />
         </>
@@ -132,12 +148,12 @@ const text: GuideText = {
               .
             </li>
             <li>
-              Click the key's copy button (<Ui>Copy public key</Ui>). Add that{" "}
-              <code>mldsa87-pub:…</code> line to the server's{" "}
+              Click the key's copy button (<Ui>Copy authorized key</Ui>). Add
+              that <code>mldsa87-sha384:…</code> line to the server's{" "}
               <code>authorized_keys</code> file and restart the server.
             </li>
           </Steps>
-          <KeysMock caption="Auth keys with one key, its public half below its name, and the form to add another." />
+          <KeysMock caption="Auth keys with one key, its authorized key below its name, and the form to add another." />
           <p>
             To reuse a key from another device or from{" "}
             <code>flexaccess-keys generate-auth-key</code>, paste its{" "}
@@ -155,9 +171,9 @@ const text: GuideText = {
             Click <Ui>Add profile</Ui> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). Fill in a{" "}
             <Ui>Name</Ui> (for example "work"), the <Ui>Server node id</Ui>, the{" "}
             <Ui>Server key fingerprint</Ui>, and the <Ui>Auth key</Ui>. The
-            editor shows that key's public key with a copy button. Optionally
-            add <Ui>IPv4 routes</Ui> and <Ui>IPv6 routes</Ui>: comma-separated
-            CIDRs to send through the tunnel, such as{" "}
+            editor shows that key's authorized key with a copy button.
+            Optionally add <Ui>IPv4 routes</Ui> and <Ui>IPv6 routes</Ui>:
+            comma-separated CIDRs to send through the tunnel, such as{" "}
             <code>10.0.0.0/8, 192.168.0.0/16</code> or <code>fd00::/8</code>.
             The server's gateway is always routed.
           </p>
@@ -166,7 +182,7 @@ const text: GuideText = {
             address family through the tunnel. See{" "}
             <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
           </p>
-          <ProfileEditorMock caption="A new profile: name, the server's node id and key fingerprint, the auth key with its public key, and the routes to send through the tunnel." />
+          <ProfileEditorMock caption="A new profile: name, the server's node id and key fingerprint, the auth key with its authorized key, and the routes to send through the tunnel." />
           <p>
             Click <Ui>Save</Ui>. Custom relays and reconnect settings are under{" "}
             <Ui>Advanced</Ui>; see <a href="#advanced">Advanced settings</a>. A
@@ -185,8 +201,9 @@ const text: GuideText = {
           <p>
             Select the profile in the left pane and click <Ui>Connect</Ui>. The
             status card shows the state and, once connected, the assigned
-            address. Click <Ui>Disconnect</Ui> to take the tunnel down. Only one
-            tunnel runs at a time: on another profile the button reads{" "}
+            address. Click <Ui>Disconnect</Ui> to take the tunnel down. Any
+            signed-in user can connect, administrator or not. Only one tunnel
+            runs at a time: on another profile the button reads{" "}
             <Ui>Switch here</Ui>. Each status is explained in{" "}
             <a href="https://github.com/flexaccessdev/ezvpn-windows#connection-states">
               Connection states
@@ -223,7 +240,9 @@ const text: GuideText = {
           <p>
             Closing the window hides it to the system tray; the app and any
             tunnel keep running. Right-click the icon to connect a profile,{" "}
-            <Ui>Disconnect</Ui>, <Ui>Show ezvpn</Ui>, or <Ui>Quit ezvpn</Ui>.
+            <Ui>Disconnect</Ui>, <Ui>Show ezvpn</Ui>, or <Ui>Quit ezvpn</Ui>. A
+            tunnel lasts as long as the app that started it: <Ui>Quit ezvpn</Ui>{" "}
+            disconnects, and so does signing out.
           </p>
           <TrayMock caption="The tray menu while connected." />
         </>
@@ -242,7 +261,10 @@ const text: GuideText = {
               configured with.
             </li>
             <li>
-              <Ui>Relay token</Ui>: optional, if the relays require one.
+              <Ui>Relay token</Ui>: optional, if the relays require one. A token
+              is sent only over TLS, so with one set every relay URL must be{" "}
+              <code>https://</code> or <code>wss://</code>; the editor refuses
+              to save otherwise.
             </li>
             <li>
               <Ui>QUIC address discovery</Ui>: turn it off for relays behind a
@@ -284,24 +306,36 @@ const text: GuideText = {
               fingerprint.
             </li>
             <li>
-              <strong>The key is refused.</strong> Check that the profile's key
-              is in the server's <code>authorized_keys</code> and that the
-              server was restarted after it was added.
+              <strong>The key is refused.</strong> Check that the key's
+              authorized key is in the server's <code>authorized_keys</code> and
+              that the server was restarted after it was added.
             </li>
             <li>
               <strong>Off-LAN connects time out with custom relays.</strong>{" "}
               List every relay the server uses in <Ui>Custom relay URLs</Ui>.
             </li>
             <li>
-              <strong>"ezvpn cannot start".</strong> Reinstall from the MSI.
+              <strong>"The ezvpn service isn't running."</strong> A bar at the
+              top of the window says so when the tunnel service doesn't answer,
+              and nothing can connect until it does. Click{" "}
+              <Ui>Set up service</Ui> and accept the UAC prompt, or reinstall
+              from the MSI. The same bar appears when the service and the app
+              are different versions.
+            </li>
+            <li>
+              <strong>"ezvpn cannot start".</strong> Reinstall from the MSI. The
+              reason is also written to{" "}
+              <code>%LOCALAPPDATA%\ezvpn\startup-error.log</code>.
             </li>
           </ul>
           <p>
-            The log is <code>%ProgramData%\ezvpn\ezvpn.log</code>:
+            The service writes the log,{" "}
+            <code>%ProgramData%\ezvpn-service\ezvpn.log</code>, which every user
+            can read:
           </p>
           <CodeBlock
             title="PowerShell"
-            code={`notepad $env:ProgramData\\ezvpn\\ezvpn.log`}
+            code={`notepad $env:ProgramData\\ezvpn-service\\ezvpn.log`}
           />
         </>
       ),

@@ -54,8 +54,8 @@ const text: GuideText = {
               role.
             </li>
             <li>
-              The public half of this app's auth key on that server's authorized
-              keys (see <a href="#setup">Set it up</a>).
+              This app's auth key on that server's authorized keys, by the key's
+              authorized-keys entry (see <a href="#setup">Set it up</a>).
             </li>
             <li>A phone on Android 14 or later, arm64-v8a or x86_64.</li>
           </ul>
@@ -105,9 +105,10 @@ const text: GuideText = {
                 <Ui>Auth key</Ui>, then save.
               </p>
               <p>
-                Copy its public key (<code>mldsa87-pub:…</code>) with{" "}
-                <Ui>Copy public key</Ui> in the key's menu, and put it in each
-                server's authorized keys.
+                The <Ui>Auth keys</Ui> list shows each key's authorized-keys
+                entry (<code>mldsa87-sha384:…</code>). Copy it with{" "}
+                <Ui>Copy authorized-keys entry</Ui> in the key's menu, and put
+                it in each server's authorized keys.
               </p>
             </li>
             <li>
@@ -127,7 +128,7 @@ const text: GuideText = {
               server must route them too. <Ui>Fetch from server</Ui>, once the
               node id and the fingerprint are in, fills the routes with the
               server's own lists. If the server refuses this device's key, it
-              says so: put the key's public line in the server's{" "}
+              says so: put the key's authorized-keys entry in the server's{" "}
               <code>authorized_keys</code> first. Any other refusal is shown as
               the server reports it. Save.
             </li>
@@ -284,9 +285,10 @@ const text: GuideText = {
             </li>
             <li>
               <Ui>Relays</Ui>: custom relay URLs, one per line (empty for the
-              defaults), and a relay auth token. Turn{" "}
-              <Ui>QUIC address discovery</Ui> off for relays behind a Cloudflare
-              Tunnel or another HTTP-only front.
+              defaults), and a relay auth token. A token is sent only over TLS,
+              so with one set every relay URL must be <code>https://</code> or{" "}
+              <code>wss://</code>. Turn <Ui>QUIC address discovery</Ui> off for
+              relays behind a Cloudflare Tunnel or another HTTP-only front.
             </li>
             <li>
               <Ui>Other VPNs</Ui>: connections are kept off direct paths through
@@ -294,9 +296,12 @@ const text: GuideText = {
               so that the tunnel does not run inside it; they take another
               direct path, or the relay. Turn off{" "}
               <Ui>Keep connections off other VPNs</Ui> when a server is
-              reachable only through the VPN, and list under{" "}
-              <Ui>Excluded networks</Ui> the network of a VPN that is not
-              recognized, such as ZeroTier. Both apply to every destination. See{" "}
+              reachable only through the VPN, and set it the same on the server.
+              The switch never keeps off a VPN that carries all of this phone's
+              traffic. List under <Ui>Excluded networks</Ui> the network of a
+              VPN that is not recognized, such as ZeroTier; a listed network is
+              kept off even when a VPN carries all of the phone's traffic. Both
+              apply to every destination. See{" "}
               <a href="/flextunnel/config#other-vpns">Other VPNs</a>.
             </li>
             <li>
@@ -326,8 +331,9 @@ const text: GuideText = {
           <li>
             A destination showing <code>Refused</code> means its server doesn't
             authorize the auth key, or doesn't prove the key its{" "}
-            <Ui>Server key fingerprint</Ui> names: add the key's public half
-            there, and check the fingerprint against the one the server shows.
+            <Ui>Server key fingerprint</Ui> names: add the key's authorized-keys
+            entry there, and check the fingerprint against the one the server
+            shows.
           </li>
           <li>
             A destination that never connects, though its server runs and its

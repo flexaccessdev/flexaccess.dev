@@ -24,7 +24,7 @@ import {
 const SITE_ID = "84bb65d4…2ffd6986e329";
 const PLAIN_ID = "e9fbbc1b…79091f63fcf";
 const FP = "SHA384:7Hn2c…4LwQx";
-const PUB = "mldsa87-pub:7om3X…ZSEy7IiSC7";
+const ENTRY = "mldsa87-sha384:7om3X…ZSEy7IiSC7";
 
 /* ---------------------------- Setup screen ---------------------------- */
 
@@ -77,13 +77,13 @@ function ThisDevice({ relays }: { relays?: boolean }) {
             <>
               Auth key{" "}
               <span className="m-note">
-                public key — give it to each server's operator
+                authorized key — give it to each server's operator
               </span>
             </>
           }
           control={<MSelect>E2E</MSelect>}
           side={<MButton kind="link">Manage…</MButton>}
-          hint={<MCode>{PUB}</MCode>}
+          hint={<MCode>{ENTRY}</MCode>}
         />
         <MField
           stacked
@@ -101,7 +101,9 @@ function ThisDevice({ relays }: { relays?: boolean }) {
           label={
             <>
               Relay auth token{" "}
-              <span className="m-note">optional, custom relays only</span>
+              <span className="m-note">
+                optional, custom https:// or wss:// relays only
+              </span>
             </>
           }
           placeholder=""

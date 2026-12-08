@@ -130,7 +130,7 @@ export const ezvpn: Product = {
     "ezvpn creates a virtual network interface and routes IP packets — IPv4, IPv6, or both — through an encrypted QUIC connection. It runs as a split tunnel, carrying only the private prefixes you ask for; a full tunnel is available on the CLI and the Windows app but is still experimental. Clients dial the server by its stable endpoint identity, so the server needs no public IP and no open inbound port: hole punching finds a direct path through NAT, and an encrypted relay carries traffic when it can't.",
     "The model is WireGuard's remote-access one, without the open port: one ezvpn server on one device at a site — a homelab, an AWS VPC — and remote clients that dial in to it. Nothing else at the site installs anything. Route the site's prefixes and every device there answers at the address it already has; route nothing and you reach the server host alone, at its VPN address. Tailscale starts from the other end: each device you want to reach joins the tailnet as a node of its own, with a subnet router as the add-on for devices that can't run it. In ezvpn the gateway is the whole model.",
     "Choose a VPN prefix on the server and it assigns client addresses dynamically by default. Clients join to reach private resources without managing a static address for each device.",
-    "Access control is mutual and uses ML-DSA-87 keypairs, a post-quantum signature, in the shared flexaccess-keys format. The server proves its key first, against a fingerprint each client pins; then each client proves its own, and the server checks it against an ssh-style authorized-keys file. The key exchange underneath is ML-KEM-1024. No certificates, no PKI, no shared secret to rotate.",
+    "Access control is mutual and uses ML-DSA-87 keypairs, a post-quantum signature, in the shared flexaccess-keys format. The server proves its key first, against a fingerprint each client pins; then each client proves its own, and the server admits it only if its ssh-style authorized-keys file lists that key. The key exchange underneath is ML-KEM-1024. No certificates, no PKI, no shared secret to rotate.",
   ],
   facts: [
     {
@@ -140,7 +140,7 @@ export const ezvpn: Product = {
     {
       label: "Privileges",
       value:
-        "CLI and Windows app require root or Administrator privileges to create the network interface",
+        "The CLI runs as root or Administrator to create the network interface. The Windows app runs as an ordinary user: its installer asks for administrator approval once, for the service that runs the tunnel",
     },
     {
       label: "Tunnel modes",
@@ -217,7 +217,7 @@ export const ezvpn: Product = {
     {
       group: "Security & performance",
       title: "Keys, not certificates",
-      body: "Each client authenticates with its own keypair; the server lists the public keys it accepts in an ssh-style authorized-keys file. The server has a key too, and clients pin its fingerprint, so they talk only to the server they expect. Generate keys once with flexaccess-keys — no PKI, no shared token.",
+      body: "Each client authenticates with its own keypair; the server lists the keys it accepts, one short line each, in an ssh-style authorized-keys file. The server has a key too, and clients pin its fingerprint, so they talk only to the server they expect. Generate keys once with flexaccess-keys — no PKI, no shared token.",
     },
     {
       group: "Security & performance",
@@ -241,7 +241,7 @@ export const ezvpn: Product = {
       src: "/demos/ezvpn.cast",
       cols: 161,
       rows: 29,
-      poster: "npt:1:46",
+      poster: "npt:1:45",
       title: "Watch a tunnel come up",
       lede: "Two Linux hosts, recorded as typed. The server, on the left, gets an identity key, an authentication key, and a five-setting config. The client, on the right, dials it by endpoint ID and key fingerprint, pings it at its VPN address through the tunnel, and disconnects. This is the simplest use: one machine reached by its VPN address, with no routes and no NAT.",
       label:
@@ -256,18 +256,18 @@ export const ezvpn: Product = {
       body: "The server gets an identity key, which is what clients dial, and an authentication key, whose fingerprint clients pin. Each client gets its own auth key. Install flexaccess-keys on both ends.",
       code: `# on the server
 ezvpn generate-server-key --output ./vpn-server.key
-flexaccess-keys generate-auth-key "vpn server" -o vpn-server-auth.key
+flexaccess-keys generate-auth-key -o vpn-server-auth.key
 flexaccess-keys show-auth-key --private-key-file vpn-server-auth.key --fingerprint
 #   → SHA384:…
 
 # on each client
-flexaccess-keys generate-auth-key "alice laptop" -o client.key
+flexaccess-keys generate-auth-key -o client.key
 flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-pub:… alice laptop`,
+#   → mldsa87-sha384:…`,
     },
     {
       title: "Write the server config",
-      body: "Paste each client's mldsa87-pub line into ./authorized_keys, one per line. Choose a VPN prefix that doesn't overlap the LAN you want to reach.",
+      body: "Paste each client's mldsa87-sha384: line into ./authorized_keys, one per line, with a name after it if you like. Choose a VPN prefix that doesn't overlap the LAN you want to reach.",
       code: `role = "vpnserver"
 
 [network]
@@ -301,7 +301,7 @@ secret_file = "./vpn-server.key"`,
       body: "From a second terminal on the client, ping the server's VPN address.",
       code: "ping 10.0.0.1",
       aside:
-        "On a Mac, iPhone, Android phone, or Windows PC, you can generate a key in the native app, add its public entry to the server's authorized_keys file, and connect with a profile using the server's endpoint ID and key fingerprint.",
+        "On a Mac, iPhone, Android phone, or Windows PC, you can generate a key in the native app, add its authorized key to the server's authorized_keys file, and connect with a profile using the server's endpoint ID and key fingerprint.",
     },
   ],
   install: {
@@ -321,7 +321,7 @@ secret_file = "./vpn-server.key"`,
         label: "Windows · app",
         file: "ezvpn.msi",
         href: `${GITHUB_ORG_URL}/ezvpn-windows/releases/latest`,
-        note: "Unsigned, x64, with wintun.dll bundled. If SmartScreen warns, choose More info → Run anyway. The app runs elevated, so expect a UAC prompt at launch.",
+        note: "Unsigned, x64, with wintun.dll bundled. If SmartScreen warns, choose More info → Run anyway. Installing asks for administrator approval once, to register the tunnel service; after that the app starts without a UAC prompt.",
       },
     ],
     otherCli: [
@@ -370,7 +370,7 @@ secret_file = "./vpn-server.key"`,
       platform: "Windows app",
       name: "ezvpn-windows",
       description:
-        "Native WinUI 3 app driving the ezvpn core through its C FFI: dual-stack split tunnel, multiple profiles, ML-DSA-87 keys kept in Windows Credential Manager, live connection-path view. Closing the window hides it to the system tray with the tunnel still up. It runs elevated, so expect a UAC prompt at launch. The MSI bundles wintun.dll; it is unsigned and x64-only.",
+        "Native WinUI 3 app driving the ezvpn core through its C FFI: dual-stack split tunnel, multiple profiles, ML-DSA-87 keys kept in Windows Credential Manager, live connection-path view. Closing the window hides it to the system tray with the tunnel still up. The tunnel runs in a background service that the MSI installs, so the app itself runs as an ordinary user, with no UAC prompt at launch. The MSI bundles wintun.dll; it is unsigned and x64-only.",
       distribution: "unsigned .msi (x64)",
       repo: `${GITHUB_ORG_URL}/ezvpn-windows`,
       guide: "windows",
@@ -426,7 +426,7 @@ export const flextunnel: Product = {
   summary: [
     "A flextunnel client configures each server as a named destination. The optional local SOCKS5 and HTTP proxies send matching requests through that destination over an encrypted QUIC connection. The server resolves hostnames and opens the TCP connection from its own network. Unmatched proxy requests connect directly from your device. Local port forwards always use a destination.",
     "Because it uses ordinary userspace sockets — no TUN device — neither the client nor the server needs root or admin rights. And because it isn't a VPN, it needs no VPN profile or network extension, so nothing stops you running one next to it, even on iOS.",
-    "Both ends authenticate with ML-DSA-87 keys, a post-quantum signature, in the shared flexaccess-keys format, over an ML-KEM-1024 key exchange. The server proves its key first, against a fingerprint each destination pins; then the client proves its own, and the server checks it against an SSH-style authorized-keys file. For a throwaway session, --quick makes both keys for the session and you exchange their fingerprints at the prompts.",
+    "Both ends authenticate with ML-DSA-87 keys, a post-quantum signature, in the shared flexaccess-keys format, over an ML-KEM-1024 key exchange. The server proves its key first, against a fingerprint each destination pins; then the client proves its own, and the server admits it only if its SSH-style authorized-keys file lists that key. For a throwaway session, --quick makes both keys for the session: you enter the client's key on the server, and the server's endpoint ID and key fingerprint on the client.",
   ],
   facts: [
     {
@@ -481,12 +481,12 @@ export const flextunnel: Product = {
     {
       group: "Routing",
       title: "Quick ephemeral tunnels",
-      body: "Run flextunnel client start --quick and flextunnel server start --quick, then enter each side's key fingerprint, and the server's endpoint ID, at the other side's prompts. The keys are made for the session and never stored. All requests through the enabled proxies use the tunnel. The session is temporary, and the server exits if the client fails to connect within five minutes.",
+      body: "Run flextunnel client start --quick and flextunnel server start --quick, then enter the client's key at the server's prompt, and the server's endpoint ID and key fingerprint at the client's. The keys are made for the session and never stored. All requests through the enabled proxies use the tunnel. The session is temporary, and the server exits if the client fails to connect within five minutes.",
     },
     {
       group: "Security",
       title: "Mutual keys",
-      body: "The server proves its key against the fingerprint each destination pins before a client sends its own public key, its proof or any traffic; then every client proves its own keypair. Both proofs sign the connection's TLS session, so a captured handshake can't be replayed, and whoever runs the server decides which public keys get in.",
+      body: "The server proves its key against the fingerprint each destination pins before a client sends its own public key, its proof or any traffic; then every client proves its own keypair. Both proofs sign the connection's TLS session, so a captured handshake can't be replayed, and whoever runs the server decides which keys get in.",
     },
     {
       group: "Security",
@@ -530,9 +530,9 @@ export const flextunnel: Product = {
       src: "/demos/flextunnel.cast",
       cols: 161,
       rows: 39,
-      poster: "npt:1:59",
+      poster: "npt:1:58",
       title: "Watch a tunnel come up",
-      lede: "Two Linux hosts install flextunnel as ordinary users. On the right, the client makes a key pair with flexaccess-keys. On the left, the server gets an identity key, an authentication key, the client's public key, and a three-line config. The client names the server as a destination by its endpoint ID and key fingerprint, and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and that first request is what connects the destination.",
+      lede: "Two Linux hosts install flextunnel as ordinary users. On the right, the client makes a key pair with flexaccess-keys. On the left, the server gets an identity key, an authentication key, the client's authorized-keys entry, and a three-line config. The client names the server as a destination by its endpoint ID and key fingerprint, and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and that first request is what connects the destination.",
       label:
         "Terminal recording: setting up a flextunnel server and connecting a client",
       caption:
@@ -543,9 +543,9 @@ export const flextunnel: Product = {
       src: "/demos/flextunnel-quick.cast",
       cols: 161,
       rows: 39,
-      poster: "npt:1:12",
+      poster: "npt:1:11",
       title: "Or a throwaway tunnel with --quick",
-      lede: "Two Linux hosts install flextunnel and run --quick as ordinary users. On the right, the client prints the fingerprint of a key made for the session. On the left, the server admits exactly that key and prints its endpoint ID and its own key fingerprint. The client dials it and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and the panel shows the path went direct. Quitting the panel disconnects without saving keys or configuration.",
+      lede: "Two Linux hosts install flextunnel and run --quick as ordinary users. On the right, the client prints the authorized-keys entry of a key made for the session. On the left, the server admits exactly that key and prints its endpoint ID and its own key fingerprint. The client dials it and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and the panel shows the path went direct. Quitting the panel disconnects without saving keys or configuration.",
       label:
         "Terminal recording: a flextunnel quick-mode session between a server and a client",
       caption:
@@ -558,18 +558,18 @@ export const flextunnel: Product = {
       body: "The server gets an identity key, which is what clients dial, and an authentication key, whose fingerprint clients pin. Each client gets its own auth key. On the command line flexaccess-keys makes the auth keys, so install it on both ends.",
       code: `# on the server
 flextunnel generate-iroh-key -o server.key
-flexaccess-keys generate-auth-key "office server" -o server-auth.key
+flexaccess-keys generate-auth-key -o server-auth.key
 flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
 #   → SHA384:…
 
 # on each client
-flexaccess-keys generate-auth-key "alice laptop" -o client.key
+flexaccess-keys generate-auth-key -o client.key
 flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-pub:… alice laptop`,
+#   → mldsa87-sha384:…`,
     },
     {
       title: "Write the server config",
-      body: "Paste each client's mldsa87-pub line into ./authorized_keys. Add the domains and IP ranges this server should accept. Its own loopback is always reachable by authorized clients.",
+      body: "Paste each client's mldsa87-sha384: line into ./authorized_keys, with a name after it if you like. Add the domains and IP ranges this server should accept. Its own loopback is always reachable by authorized clients.",
       code: `secret_file = "./server.key"
 auth_key_file = "./server-auth.key"
 authorized_keys_file = "./authorized_keys"
@@ -748,7 +748,7 @@ export const sharedKeys = {
   name: "flexaccess-keys",
   repo: `${GITHUB_ORG_URL}/flexaccess-keys`,
   tagline: "One key format for every FlexAccess tool.",
-  body: "Both tools use the same app-independent key format, with ML-DSA-87, the post-quantum signature in NSA's CNSA 2.0 suite. A client keeps its private key file and the server lists one mldsa87-pub: line per client in an ssh-style authorized-keys file; the server has a key of its own, and clients pin its SHA384: fingerprint. flexaccess-keys is the small CLI that generates and inspects those keys — install it once and use it for ezvpn and flextunnel alike, or run its standalone Node.js or Python script, which takes the same commands and prints the same output. The GUI apps generate client keys in-app, so a phone or a Mac needs no CLI at all.",
+  body: "Both tools use the same app-independent key format, with ML-DSA-87, the post-quantum signature in NSA's CNSA 2.0 suite. A client keeps its private key file and the server lists one mldsa87-sha384: line per client, the SHA-384 of that client's public key, in an ssh-style authorized-keys file; the server has a key of its own, and clients pin its SHA384: fingerprint. flexaccess-keys is the small CLI that generates and inspects those keys — install it once and use it for ezvpn and flextunnel alike, or run its standalone Node.js or Python script, which takes the same commands and prints the same output. The GUI apps generate client keys in-app, so a phone or a Mac needs no CLI at all.",
   install: [
     {
       label: "Linux / macOS",
@@ -762,18 +762,18 @@ export const sharedKeys = {
     },
   ] satisfies InstallCommand[],
   example: `# on the server: its own key, and the fingerprint clients pin
-flexaccess-keys generate-auth-key "office server" -o server-auth.key
+flexaccess-keys generate-auth-key -o server-auth.key
 flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
 #   → SHA384:…
 
-# on each client: generate a keypair, then print its public entry
-flexaccess-keys generate-auth-key "alice laptop" -o client.key
+# on each client: generate a key, then print its authorized-keys entry
+flexaccess-keys generate-auth-key -o client.key
 flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-pub:… alice laptop
+#   → mldsa87-sha384:…
 
-# on the server: authorized_keys, one client per line
-mldsa87-pub:<public key> alice laptop
-mldsa87-pub:<public key> build server`,
+# on the server: authorized_keys, one client per line, each with an optional name
+mldsa87-sha384:<hash> alice laptop
+mldsa87-sha384:<hash> build server`,
 };
 
 export const sharedRepos: SharedRepo[] = [
@@ -788,7 +788,7 @@ export const sharedRepos: SharedRepo[] = [
     name: "flexaccess-keys",
     kind: "key format",
     summary:
-      "The shared ML-DSA-87 key format and its SHA384: fingerprints — generate-auth-key / show-auth-key on the CLI — used by both tools, with the same library embedded in their GUI apps.",
+      "The shared ML-DSA-87 key format, its mldsa87-sha384: authorized-keys entries and SHA384: server fingerprints — generate-auth-key / show-auth-key on the CLI — used by both tools, with the same library embedded in their GUI apps.",
     repo: `${GITHUB_ORG_URL}/flexaccess-keys`,
   },
   {
@@ -821,7 +821,8 @@ export const comparison: CompareRow[] = [
   },
   {
     label: "Privileges",
-    ezvpn: "CLI and Windows app require root or Administrator privileges",
+    ezvpn:
+      "The CLI runs as root or Administrator; the Windows app asks for administrator approval once, at install",
     flextunnel: "Runs with ordinary user privileges",
   },
   {

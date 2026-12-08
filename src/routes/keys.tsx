@@ -14,7 +14,7 @@ export const meta: Route.MetaFunction = () =>
   pageMeta({
     title: `Keys — ${sharedKeys.name}, one key format for ezvpn and flextunnel`,
     description:
-      "flexaccess-keys generates and inspects the post-quantum ML-DSA-87 keys that ezvpn and flextunnel authenticate with: a private key file per client, one mldsa87-pub: line per client in the server's authorized-keys file, and a SHA384: server fingerprint that clients pin.",
+      "flexaccess-keys generates and inspects the post-quantum ML-DSA-87 keys that ezvpn and flextunnel authenticate with: a private key file per client, one mldsa87-sha384: line per client in the server's authorized-keys file, and a SHA384: server fingerprint that clients pin.",
     path: "/keys",
   });
 

@@ -10,7 +10,7 @@ const LOOKUP_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/relays-and-
  * it, the release table and the text together, from flexaccess-iroh's
  * docs/cryptography.md, whenever a release changes what is covered.
  */
-export const REVIEWED = "5 December 2026";
+export const REVIEWED = "8 December 2026";
 
 /**
  * When n0's public relays and its dns.iroh.link lookup server were last
@@ -32,11 +32,12 @@ const text: GuideText = {
         Outside that protection are connection metadata and one credential.
         Relay connections, address lookups, iroh's endpoint IDs, and mDNS on the
         local network can show who connects to whom, never what they send; a
-        custom relay's token grants use of the relay, not of your server.
+        custom relay's token, sent only over TLS, grants use of the relay, not
+        of your server.
       </p>
       <p className="pq-asof">
-        As of ezvpn v0.0.81, flextunnel v0.0.119 and tunnel-rs v0.7.1, all on
-        flexaccess-iroh v0.0.32. Reviewed {REVIEWED}.
+        As of ezvpn v0.0.82, flextunnel v0.0.124 and tunnel-rs v0.8.1, all on
+        flexaccess-iroh v0.0.35. Reviewed {REVIEWED}.
       </p>
     </>
   ),
@@ -73,10 +74,10 @@ const text: GuideText = {
               [
                 "Client access, like SSH authorized keys",
                 <>
-                  Each client's ML-DSA-87 key, proved after the server's,
-                  against the server's authorized keys, or in flextunnel's{" "}
-                  <code>--quick</code> mode against the one client fingerprint
-                  entered at the server's prompt
+                  Each client's ML-DSA-87 key, proved after the server's, and
+                  admitted only if its SHA-384 is on the server's authorized
+                  keys, or in flextunnel's <code>--quick</code> mode is the one
+                  client key entered at the server's prompt
                 </>,
               ],
               ["Keys", "ML-DSA-87 key files in the flexaccess-keys format"],
@@ -96,8 +97,9 @@ const text: GuideText = {
             The exception is a custom relay's token, which is a credential, not
             just metadata: whoever captures it can use your relay for as long as
             the token stays valid, whether or not your connection pattern is
-            private. It grants no access to your server or your traffic. Rotate
-            it if it may have been exposed.
+            private. It is sent only over TLS, to an <code>https://</code> or{" "}
+            <code>wss://</code> relay, and it grants no access to your server or
+            your traffic. Rotate it if it may have been exposed.
           </p>
           <Table
             head={["What", "What it shows", "Protected by"]}
@@ -111,7 +113,8 @@ const text: GuideText = {
                 <>
                   TLS with classical certificates, and X25519 with a server that
                   lacks ML-KEM-1024, as public relays do; nothing at all for an{" "}
-                  <code>http://</code> or <code>ws://</code> URL
+                  <code>http://</code> or <code>ws://</code> URL, which is
+                  accepted only without a token
                 </>,
               ],
               [
@@ -138,7 +141,7 @@ const text: GuideText = {
               ],
               [
                 <a href="#mdns">mDNS on the local network</a>,
-                "Endpoint ID, local addresses and home relay, to anyone on the same network",
+                "A server's endpoint ID, local addresses and home relay, to anyone on the same network",
                 "Nothing: plaintext multicast",
               ],
             ]}
@@ -153,9 +156,10 @@ const text: GuideText = {
         <>
           <p>
             Post-quantum cryptography arrived in these releases, published on 3
-            and 4 December 2026. This page was checked against them on{" "}
-            {REVIEWED}; a later release may change what it covers, and the{" "}
-            <a href={CRYPTO_DOC}>cryptography inventory</a> is always current.
+            and 4 December 2026. This page was checked against the releases
+            named at its top on {REVIEWED}; a later release may change what it
+            covers, and the <a href={CRYPTO_DOC}>cryptography inventory</a> is
+            always current.
           </p>
           <Table
             head={["Tool", "First post-quantum release", "Its apps"]}
@@ -179,7 +183,8 @@ const text: GuideText = {
                 "v0.0.3",
                 <>
                   ML-DSA-87 keys; the <code>SHA384:</code> fingerprints these
-                  releases pin came in v0.0.5
+                  releases pin came in v0.0.5, and the{" "}
+                  <code>mldsa87-sha384:</code> authorized-keys entries in v0.0.6
                 </>,
               ],
             ]}
@@ -194,6 +199,38 @@ const text: GuideText = {
               apps.
             </p>
           </Callout>
+          <p>
+            Two things changed after those first releases, neither of them an
+            algorithm:
+          </p>
+          <ul>
+            <li>
+              <strong>
+                A server lists each client key by its SHA-384, not the whole
+                key.
+              </strong>{" "}
+              From ezvpn v0.0.82, flextunnel v0.0.123 and tunnel-rs v0.8.0, on
+              flexaccess-keys v0.0.6, a line of a server's authorized-keys file
+              is a 79-character <code>mldsa87-sha384:</code> entry in place of
+              the 3.5 KB <code>mldsa87-pub:</code> key. The client still sends
+              its whole public key and its proof on the connection. These
+              servers refuse an authorized-keys file with{" "}
+              <code>mldsa87-pub:</code> lines: replace each with the entry that{" "}
+              <code>flexaccess-keys show-auth-key</code> prints, or that the
+              client's app shows as its authorized key. Key files and server
+              fingerprints are unchanged.
+            </li>
+            <li>
+              <strong>A relay token is sent only over TLS.</strong> From ezvpn
+              v0.0.82, flextunnel v0.0.124 and tunnel-rs v0.8.1, a token
+              together with a relay URL that is not <code>https://</code> or{" "}
+              <code>wss://</code> is a configuration error. In the same
+              flextunnel and tunnel-rs releases a client no longer announces
+              itself over mDNS (see{" "}
+              <a href="#mdns">mDNS on the local network</a>); ezvpn never uses
+              mDNS.
+            </li>
+          </ul>
         </>
       ),
     },
@@ -234,10 +271,15 @@ const text: GuideText = {
               <strong>
                 Client access: ML-DSA-87, like SSH authorized keys.
               </strong>{" "}
-              Only then does the client prove its own key, which the server
-              checks against its ssh-style authorized-keys list. A flextunnel{" "}
+              Only then does the client send its public key and prove it. The
+              server admits it only if its ssh-style authorized-keys list holds
+              that key's SHA-384, as an <code>mldsa87-sha384:</code> entry, and
+              the proof is the key's. Anyone can make a key and prove it, so the
+              list is what admits a client. The pinned fingerprint and the
+              entries are SHA-384, a CNSA 2.0 hash: a key forged to match one
+              would be a second preimage of it. A flextunnel{" "}
               <code>--quick</code> server has no such file: it admits the one
-              client key whose fingerprint was entered at its prompt.
+              client key whose entry was typed at its prompt.
             </li>
           </ul>
           <p>
@@ -283,19 +325,21 @@ const text: GuideText = {
             <li>which endpoint IDs use which relay;</li>
             <li>
               with custom relays that require one, the shared relay token, sent
-              on each connection to the relay. Captured, it lets someone use the
-              relay until the token is rotated.
+              on each connection to the relay, and only over TLS. Captured, it
+              lets someone use the relay until the token is rotated.
             </li>
           </ul>
           <p>
             A custom relay given as an <code>http://</code> or{" "}
             <code>ws://</code> URL, such as <code>iroh-relay --dev</code> for
             local testing, has no TLS at all: the connection to it is a
-            plaintext WebSocket, so anyone on the path can read that metadata,
-            and the relay token if one is set, today. Your traffic through it
-            stays end-to-end encrypted and post-quantum. Give relays{" "}
-            <code>https://</code> or <code>wss://</code> URLs outside a local
-            test.
+            plaintext WebSocket, so anyone on the path can read that metadata
+            today. It never carries a relay token: the tools refuse a token
+            together with any relay URL that is not <code>https://</code> or{" "}
+            <code>wss://</code>, a relay on the same machine included. Your
+            traffic through such a relay stays end-to-end encrypted and
+            post-quantum. Give relays <code>https://</code> or{" "}
+            <code>wss://</code> URLs outside a local test.
           </p>
           <p>
             Someone who records these connections today and breaks X25519 later
@@ -376,9 +420,13 @@ const text: GuideText = {
             mDNS finds peers on the same local network without a relay. It is
             plain multicast DNS, not encrypted at all, so the question of
             post-quantum does not arise: anyone on the same network segment can
-            read it today. Where it runs, each endpoint, client or server,
-            announces its endpoint ID, its local addresses and its home relay.
-            It sends no keys, no proofs and no traffic.
+            read it today. Where it runs, every endpoint looks peers up over it,
+            but only a server announces itself: its endpoint ID, its local
+            addresses and its home relay. A client only dials out, so it stays
+            silent and does not tell each network it joins that it is there. An
+            announcement carries no keys, no proofs and no traffic, and what a
+            client finds over mDNS is only an address: the connection to it is
+            authenticated like any other.
           </p>
           <Table
             head={["Tool", "mDNS"]}

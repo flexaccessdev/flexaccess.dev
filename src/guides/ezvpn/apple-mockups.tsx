@@ -23,7 +23,7 @@ import {
 
 const NODE_ID = "92dda922…d135790f24e";
 const FP = "SHA384:7Hn2c…4LwQx";
-const PUB = "mldsa87-pub:gU6s…dIFc41xU0";
+const ENTRY = "mldsa87-sha384:gU6s…dIFc41xU0";
 
 function Sheet({
   title,
@@ -65,7 +65,7 @@ export function KeysMock({ caption }: { caption: ReactNode }) {
         <MCard>
           <MRow
             title="this mac"
-            sub={<MCode>{PUB}</MCode>}
+            sub={<MCode>{ENTRY}</MCode>}
             side={<MButton kind="link">⋯ ▾</MButton>}
           />
         </MCard>
@@ -115,8 +115,8 @@ export function ProfileEditorMocks({
                     control={<MSelect>this mac</MSelect>}
                   />
                   <MValue
-                    label="Public key"
-                    value={<MCode>{PUB}</MCode>}
+                    label="Authorized key"
+                    value={<MCode>{ENTRY}</MCode>}
                     actions={<MButton>Copy</MButton>}
                   />
                   <MButton>Manage keys…</MButton>
@@ -146,7 +146,7 @@ export function ProfileEditorMocks({
                   <MField
                     stacked
                     label="Relay token"
-                    placeholder="optional, custom relays only"
+                    placeholder="optional, custom https:// or wss:// relays only"
                   />
                   <MBar>
                     QUIC address discovery

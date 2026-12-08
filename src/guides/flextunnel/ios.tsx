@@ -174,8 +174,8 @@ const text: GuideText = {
               role.
             </li>
             <li>
-              The public half of this app's auth key on that server's authorized
-              keys. You make the key in the app (see{" "}
+              This app's auth key on that server's authorized keys. You make the
+              key in the app, which shows the line to put there (see{" "}
               <a href="#keys">Auth keys</a>).
             </li>
             <li>An iPhone or iPad on iOS 26 or later.</li>
@@ -352,10 +352,11 @@ const text: GuideText = {
               switch. Your first key is checked for you.
             </li>
             <li>
-              Back on the setup screen, the key's public key (
-              <code>mldsa87-pub:…</code>) is shown under <Ui>Auth key</Ui>. Copy
-              it with the copy button and put it on each server's authorized
-              keys.
+              Back on the setup screen, the key's authorized key (
+              <code>mldsa87-sha384:…</code>) is shown under <Ui>Auth key</Ui>.
+              Copy it with the copy button, or with <Ui>Copy Authorized Key</Ui>{" "}
+              in the key's <Ui>⋯</Ui> menu, and put it on each server's
+              authorized keys.
             </li>
           </Steps>
           <p>
@@ -443,11 +444,13 @@ const text: GuideText = {
             Under <Ui>This device</Ui>, <Ui>Relay URLs</Ui> (comma-separated)
             and <Ui>Relay auth token</Ui> (custom relays only) are optional and
             apply to every destination; leave them blank for the default relays.
-            Turn off <Ui>Relays serve QUIC address discovery</Ui> for relays
-            behind a Cloudflare Tunnel or another HTTP-only front, where it can
-            add a few seconds to each connection.
+            A token is sent only over TLS, so with one set every relay URL must
+            be <code>https://</code> or <code>wss://</code>. Turn off{" "}
+            <Ui>Relays serve QUIC address discovery</Ui> for relays behind a
+            Cloudflare Tunnel or another HTTP-only front, where it can add a few
+            seconds to each connection.
           </p>
-          <RelaysMock caption="This device: the auth key and its public key, a custom relay URL with Relays serve QUIC address discovery turned off, and Keep connections off other VPNs on." />
+          <RelaysMock caption="This device: the auth key and its authorized key, a custom relay URL with Relays serve QUIC address discovery turned off, and Keep connections off other VPNs on." />
           <h3 id="direct-paths">Other VPNs on this device</h3>
           <p>
             Connections are kept off direct paths through another VPN this
@@ -455,9 +458,12 @@ const text: GuideText = {
             does not run inside it; they take another direct path, or the relay.
             Under <Ui>This device</Ui>, turn off{" "}
             <Ui>Keep connections off other VPNs</Ui> when a server is reachable
-            only through the VPN, and list under <Ui>Excluded networks</Ui> the
-            network of a VPN that is not recognized, such as ZeroTier. Both
-            apply to every destination. See{" "}
+            only through the VPN, and turn it off on that server too, since each
+            end keeps only itself off. A VPN that carries all of the device's
+            traffic, such as one using an exit node, is not kept off. List under{" "}
+            <Ui>Excluded networks</Ui> the network of a VPN that is not
+            recognized, such as ZeroTier. Both settings apply to every
+            destination, and the status screens show how they are set. See{" "}
             <a href="/flextunnel/config#other-vpns">Other VPNs</a>.
           </p>
         </>
@@ -668,9 +674,9 @@ const text: GuideText = {
                 A destination shows <code>Refused</code>
               </>,
               <>
-                Put the key's public half on the server's authorized keys, and
-                check the destination's <Ui>Server key fingerprint</Ui> against
-                the one the server logs.
+                Put the key's authorized key on the server's authorized keys,
+                and check the destination's <Ui>Server key fingerprint</Ui>{" "}
+                against the one the server logs.
               </>,
             ],
             [

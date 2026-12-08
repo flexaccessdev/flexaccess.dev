@@ -234,7 +234,7 @@ sudo launchctl bootout   system/com.ezvpn.client.work     # stop and unload`}
           <CodeBlock
             code={`sudo install -d -m 700 /usr/local/etc/ezvpn
 sudo ezvpn generate-server-key --output /usr/local/etc/ezvpn/vpn-server.key
-sudo "$(command -v flexaccess-keys)" generate-auth-key "vpn server" \\
+sudo "$(command -v flexaccess-keys)" generate-auth-key \\
   -o /usr/local/etc/ezvpn/vpn-server-auth.key
 # then put vpn_server.toml and authorized_keys in the same directory`}
           />
@@ -379,7 +379,7 @@ New-Item -ItemType Directory -Force $keys | Out-Null
 # works on a non-English Windows); files created inside inherit this
 icacls $keys /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"
 ezvpn generate-server-key --output "$keys\vpn-server.key"
-flexaccess-keys generate-auth-key "vpn server" -o "$keys\vpn-server-auth.key"
+flexaccess-keys generate-auth-key -o "$keys\vpn-server-auth.key"
 # then put vpn_server.toml and authorized_keys in $dir
 New-Item -ItemType Directory -Force "$dir\logs" | Out-Null`}
               />
