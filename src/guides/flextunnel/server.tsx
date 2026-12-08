@@ -655,6 +655,15 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
             client that has not been updated refuses it with{" "}
             <code>multiple key lines</code>: update the client first.
           </p>
+          <p>
+            From v0.0.126 the setting that names the authorized-clients file is{" "}
+            <code>authorized_clients_file</code>, and the flag{" "}
+            <code>--authorized-clients-file</code>. Earlier releases called them{" "}
+            <code>authorized_keys_file</code> and{" "}
+            <code>--authorized-keys-file</code>, and a server still given either
+            is refused at startup. Rename it: the file's lines stay as they are,
+            and the file can keep its name.
+          </p>
         </>
       ),
     },

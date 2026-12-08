@@ -542,6 +542,13 @@ relay_urls = ["https://relay.example.com"]
             client that has not been updated refuses it with{" "}
             <code>multiple key lines</code>: update the client first.
           </p>
+          <p>
+            From v0.0.83 the setting that names the authorized-clients file is{" "}
+            <code>authorized_clients_file</code>. Earlier releases called it{" "}
+            <code>authorized_keys_file</code>, and a config that still does is
+            refused at startup as an unknown setting. Rename the setting: the
+            file's lines stay as they are, and the file can keep its name.
+          </p>
         </>
       ),
     },
