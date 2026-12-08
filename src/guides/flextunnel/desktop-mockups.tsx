@@ -26,7 +26,7 @@ const SERVER_ID =
 const NAS_FP = "SHA384:7Hn2c…4LwQx";
 const SERVER_FP =
   "SHA384:q3Yt0hX9aLr2mPz6uWc1Jd8sNfE4kGvR7yTb5QoHi0nM3xZaSl9pUe2DgCw6Vb8K";
-const PUB = "mldsa87-pub:3fJq…Zm0w";
+const ENTRY = "mldsa87-sha384:3fJq…Zm0w";
 
 type Selected = "client" | "nas" | "new" | "server" | "setup" | "keys";
 
@@ -191,8 +191,8 @@ export function KeysMock({ caption }: { caption: ReactNode }) {
             <MButton kind="danger">Delete…</MButton>
           </MBar>
           <MValue
-            label="Public key"
-            value={PUB}
+            label="Authorized key"
+            value={ENTRY}
             mono
             actions={<MButton kind="link">Copy</MButton>}
           />
@@ -224,8 +224,8 @@ export function DestinationEditorMock({ caption }: { caption: ReactNode }) {
             side={<MButton>Add key…</MButton>}
           />
           <MValue
-            label="Public key"
-            value={PUB}
+            label="Authorized key"
+            value={ENTRY}
             mono
             actions={<MButton kind="link">Copy</MButton>}
           />
@@ -235,7 +235,7 @@ export function DestinationEditorMock({ caption }: { caption: ReactNode }) {
           />
           <MField
             label="Relay auth token"
-            placeholder="optional, custom relays only"
+            placeholder="optional, custom https:// or wss:// relays only"
           />
           <MBar>
             <MButton kind="primary">Save</MButton>
@@ -340,7 +340,7 @@ export function ServerIntroMock({ caption }: { caption: ReactNode }) {
           {step(
             "2",
             "Authorized clients",
-            "Only the devices you authorize can connect: each has an auth key, whose public half you add here.",
+            "Only the devices you authorize can connect: each has an auth key, whose authorized key you add here.",
           )}
           {step(
             "3",
@@ -409,7 +409,7 @@ export function ServerMock({ caption }: { caption: ReactNode }) {
                 phone <span className="m-note">not connected</span>
               </>
             }
-            sub={<MCode>{PUB}</MCode>}
+            sub={<MCode>{ENTRY}</MCode>}
             side={
               <>
                 <MButton kind="link">Copy</MButton>

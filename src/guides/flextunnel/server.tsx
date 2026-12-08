@@ -91,7 +91,7 @@ flextunnel show-iroh-id --secret-file server.key`}
             prove the key before a client sends it its own key or any traffic:
           </p>
           <CodeBlock
-            code={`flexaccess-keys generate-auth-key "office server" -o server-auth.key
+            code={`flexaccess-keys generate-auth-key -o server-auth.key
 flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
 #   → SHA384:…`}
           />
@@ -110,10 +110,11 @@ flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
       body: (
         <>
           <p>
-            Each client makes its own key pair, keeps the secret half, and sends
-            you only its public entry — a line like{" "}
-            <code>mldsa87-pub:… alice laptop</code>. CLI clients make it with{" "}
-            <code>flexaccess-keys</code> (see{" "}
+            Each client makes its own key, keeps the key file, and sends you
+            only the key's <strong>authorized-keys entry</strong>: a line like{" "}
+            <code>mldsa87-sha384:…</code>, which is the SHA-384 of its public
+            key and not a secret. CLI clients print it with{" "}
+            <code>flexaccess-keys show-auth-key</code> (see{" "}
             <a href="/flextunnel/cli#make-keys">Make your key</a>); the{" "}
             <a href="/flextunnel/desktop">desktop</a>,{" "}
             <a href="/flextunnel/ios">iOS</a> and{" "}
@@ -123,21 +124,22 @@ flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
           <p>
             On the server, collect the entries in an{" "}
             <code>authorized_keys</code> file, one per line. Lines starting with{" "}
-            <code>#</code> and blank lines are ignored, and the text after the
-            key is a comment.
+            <code>#</code> and blank lines are ignored, and the text after an
+            entry is a comment, which is where you name the key.
           </p>
           <CodeBlock
             title="authorized_keys"
             code={`# who may connect
-mldsa87-pub:AAAA...  alice laptop
-mldsa87-pub:BBBB...  build server`}
+mldsa87-sha384:AAAA...  alice laptop
+mldsa87-sha384:BBBB...  build server`}
           />
           <p>
-            An ML-DSA-87 public key is long — about 3.5 KB of text on one line —
-            so copy it whole rather than retyping it. The server reads this file
-            at startup; a file named in the config must exist. With no key in
-            it, or no file named, the server still starts and refuses every
-            client.{" "}
+            Only <code>mldsa87-sha384:</code> lines belong here. The server
+            refuses to start on a file that holds a server fingerprint (
+            <code>SHA384:…</code>), a whole public key (
+            <code>mldsa87-pub:…</code>) or a secret key. It reads the file at
+            startup; a file named in the config must exist. With no key in it,
+            or no file named, the server still starts and refuses every client.{" "}
             <strong>Restart the server after adding or removing a key.</strong>
           </p>
         </>
@@ -195,8 +197,8 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.0/24"]
               [
                 <code>authorized_keys_file</code>,
                 <>
-                  The file of client public keys described above. Optional:
-                  without it the server starts and refuses every client.
+                  The file of client keys described above. Optional: without it
+                  the server starts and refuses every client.
                 </>,
               ],
               [
@@ -485,7 +487,9 @@ docker logs -f flextunnel-server`}
             <li>
               <code>relay_auth_token</code> is a shared bearer token for a
               private relay deployment; the server, its clients and the relays
-              must all use the same one.
+              must all use the same one. It is sent only over TLS: with a token
+              set, every relay URL must be <code>https://</code> or{" "}
+              <code>wss://</code>, or the server refuses to start.
             </li>
             <li>
               Set <code>relay_quic_addr_discovery = false</code> for relays
@@ -631,6 +635,22 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
               keep the same endpoint ID and fingerprint.
             </li>
           </Steps>
+          <p>
+            An upgrade can also change a file the server reads without changing
+            the protocol. Earlier releases listed each client in{" "}
+            <code>authorized_keys</code> by its whole public key, a{" "}
+            <code>mldsa87-pub:…</code> line, and the server no longer starts on
+            those. Replace each with the client's <code>mldsa87-sha384:…</code>{" "}
+            entry, from <code>flexaccess-keys show-auth-key</code> on the client
+            or from the key list in its app. Update whichever the client uses
+            first: an earlier <code>flexaccess-keys</code> prints the{" "}
+            <code>mldsa87-pub:…</code> key, and an earlier app shows only that
+            public key. The clients' key files and the server's fingerprint stay
+            as they are. A key file made with the current{" "}
+            <code>flexaccess-keys</code> has more lines than before, and a
+            client that has not been updated refuses it with{" "}
+            <code>multiple key lines</code>: update the client first.
+          </p>
         </>
       ),
     },
@@ -680,17 +700,18 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
               [
                 <code>flexaccess-keys generate-auth-key</code>,
                 <>
-                  <code>"COMMENT" -o FILE</code> writes a new authentication
-                  key, for the server or a client.
+                  <code>-o FILE</code> writes a new authentication key, for the
+                  server or a client.
                 </>,
               ],
               [
                 <code>flexaccess-keys show-auth-key</code>,
                 <>
-                  <code>--private-key-file FILE</code> prints a key's public
-                  entry for <code>authorized_keys</code>; with{" "}
-                  <code>--fingerprint</code>, the fingerprint clients pin, which
-                  the server also logs at startup.
+                  <code>--private-key-file FILE</code> prints a key's{" "}
+                  <code>mldsa87-sha384:…</code> entry for{" "}
+                  <code>authorized_keys</code>; with <code>--fingerprint</code>,
+                  the fingerprint clients pin, which the server also logs at
+                  startup.
                 </>,
               ],
             ]}

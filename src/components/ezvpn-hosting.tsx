@@ -7,7 +7,7 @@ import { SectionHeading } from "./section-heading";
 const easyToHost = [
   "One binary, one config file, and two server key files",
   "No public IP and no inbound port: clients dial the server's endpoint ID",
-  "No certificates or PKI: each client's public key is one line in an authorized-keys file",
+  "No certificates or PKI: each client's key is one short line in an authorized-keys file",
   "No client address plan: the server hands out client addresses itself",
 ];
 

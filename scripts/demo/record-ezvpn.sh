@@ -181,26 +181,24 @@ if [ "$INSTALL" = 1 ]; then
   pause 1
 fi
 
-# 1. Client: key pair.
+# 1. Client: a key, and the authorized-keys entry that names it.
+ENTRY_RE='mldsa87-sha384:[A-Za-z0-9_-]{64}'
 focus "$CLIENT_PANE"
-run "$CLIENT_PANE" "# client: make a key pair; the public half goes to the server"
+run "$CLIENT_PANE" "# client: make a key; its authorized-keys entry goes to the server"
 pause 0.6
-run "$CLIENT_PANE" "flexaccess-keys generate-auth-key \"$CLIENT_HOST\" -o client.key"
+run "$CLIENT_PANE" "flexaccess-keys generate-auth-key -o client.key"
 wait_prompt "$CLIENT_PANE"
 pause 0.8
 run "$CLIENT_PANE" "flexaccess-keys show-auth-key --private-key-file client.key"
-# The key wraps past the top of the pane: wait for its end, the comment.
-wait_for "$CLIENT_PANE" "[A-Za-z0-9_-]{40,} $CLIENT_HOST\$"
+wait_for "$CLIENT_PANE" "^$ENTRY_RE\$"
 wait_prompt "$CLIENT_PANE"
-CLIENT_PUB="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
-[[ "$CLIENT_PUB" == mldsa87-pub:* ]] || { echo "could not read the client public key" >&2; exit 1; }
+CLIENT_ENTRY="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
+[[ "$CLIENT_ENTRY" =~ ^$ENTRY_RE$ ]] || { echo "could not read the client key's authorized-keys entry" >&2; exit 1; }
 pause 2
-# An ML-DSA-87 public key is about 3.5 KB of text: clear it off the pane.
-clear_pane "$CLIENT_PANE"
 
 # 2. Server: identity, authentication key, authorized key, config, start.
 focus "$SERVER_PANE"
-run "$SERVER_PANE" "# server: an identity key to dial, a key to prove, the client's public key"
+run "$SERVER_PANE" "# server: an identity key to dial, a key to prove, the client's entry to admit"
 pause 0.6
 run "$SERVER_PANE" "ezvpn generate-server-key --output vpn-server.key"
 wait_for "$SERVER_PANE" '^EndpointId: [0-9a-f]{64}'
@@ -208,7 +206,7 @@ wait_prompt "$SERVER_PANE"
 SERVER_ID="$(on_server 'ezvpn show-server-id --secret-file ~/demo/vpn-server.key')"
 [[ "$SERVER_ID" =~ ^[0-9a-f]{64}$ ]] || { echo "could not read the server EndpointId" >&2; exit 1; }
 pause 1.2
-run "$SERVER_PANE" "flexaccess-keys generate-auth-key \"$SERVER_HOST\" -o vpn-server-auth.key"
+run "$SERVER_PANE" "flexaccess-keys generate-auth-key -o vpn-server-auth.key"
 wait_prompt "$SERVER_PANE"
 pause 0.8
 run "$SERVER_PANE" "flexaccess-keys show-auth-key --private-key-file vpn-server-auth.key --fingerprint"
@@ -218,7 +216,8 @@ SERVER_FP="$(on_server 'bash -lc "flexaccess-keys show-auth-key --private-key-fi
 [[ "$SERVER_FP" =~ ^SHA384:[A-Za-z0-9_-]{64}$ ]] || { echo "could not read the server key fingerprint" >&2; exit 1; }
 pause 1.5
 type_text "$SERVER_PANE" "echo '"
-paste_text "$SERVER_PANE" "$CLIENT_PUB"
+# The text after the entry is a comment: it names the key on the server.
+paste_text "$SERVER_PANE" "$CLIENT_ENTRY $CLIENT_HOST"
 run "$SERVER_PANE" "' > authorized_keys"
 wait_prompt "$SERVER_PANE"
 pause 1

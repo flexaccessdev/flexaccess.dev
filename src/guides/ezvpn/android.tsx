@@ -42,13 +42,15 @@ const text: GuideText = {
             </li>
             <li>
               Access to the server's <code>authorized_keys</code> file. The app
-              makes its own key; its public line goes in that file, and the
-              server reads the file when it starts:
+              makes its own key and shows its authorized key, a{" "}
+              <code>mldsa87-sha384:…</code> line. That line goes in the file,
+              with an optional name after it, and the server reads the file when
+              it starts:
             </li>
           </ul>
           <CodeBlock
             title="authorized_keys"
-            code={`mldsa87-pub:AAAA...  my phone`}
+            code={`mldsa87-sha384:AAAA...  my phone`}
             noCopy
           />
         </>
@@ -91,18 +93,19 @@ adb install ezvpn.apk`}
               <code>mldsa87-sec:…</code> secret from another device.
             </li>
             <li>
-              The list shows each key by its fingerprint, the name the server's
-              log uses for it. From the key's menu, <Ui>Copy public key</Ui> (or{" "}
-              <Ui>Share public key…</Ui> to send it to another app), add the{" "}
-              <code>mldsa87-pub:…</code> line to the server's{" "}
+              The list shows each key's authorized key, the{" "}
+              <code>mldsa87-sha384:…</code> line that goes on the server and
+              that the server's log names the key by. From the key's menu,{" "}
+              <Ui>Copy authorized key</Ui> (or <Ui>Share authorized key…</Ui> to
+              send it to another app), add the line to the server's{" "}
               <code>authorized_keys</code>, and restart the server.
             </li>
             <li>
               Back on the list, tap <Ui>+</Ui> (<Ui>Add profile</Ui>). Fill in{" "}
               <Ui>Name</Ui>, <Ui>Server node id</Ui>,{" "}
               <Ui>Server key fingerprint</Ui> and <Ui>Auth key</Ui> (the editor
-              shows the picked key's fingerprint, with copy and share buttons
-              for its public key), and optionally <Ui>IPv4 routes</Ui> and{" "}
+              shows the picked key's authorized key, with copy and share
+              buttons), and optionally <Ui>IPv4 routes</Ui> and{" "}
               <Ui>IPv6 routes</Ui> (comma-separated CIDRs, for example{" "}
               <code>10.0.0.0/8</code>; the server's gateway is always routed).
               Tap <Ui>Save</Ui>.
@@ -133,7 +136,10 @@ adb install ezvpn.apk`}
               <strong>Custom relays.</strong> Leave <Ui>Relay URLs</Ui> blank
               for the default relays. Otherwise list every relay the server is
               configured with, and turn <Ui>QUIC address discovery</Ui> off for
-              relays behind a Cloudflare Tunnel or another HTTP-only front.
+              relays behind a Cloudflare Tunnel or another HTTP-only front. A{" "}
+              <Ui>Relay token</Ui> is sent only over TLS: with one set, every
+              relay URL must be <code>https://</code> or <code>wss://</code>, or
+              the profile won't save.
             </li>
             <li>
               <strong>"server key not proven: …".</strong> The server did not

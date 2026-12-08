@@ -33,20 +33,23 @@ const text: GuideText = {
             <li>
               <p>
                 Make your key with <a href="/keys">flexaccess-keys</a> and print
-                its public entry:
+                its authorized-keys entry:
               </p>
               <CodeBlock
-                code={`flexaccess-keys generate-auth-key "alice laptop" -o client.key
+                code={`flexaccess-keys generate-auth-key -o client.key
 flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-pub:… alice laptop`}
+#   → mldsa87-sha384:…`}
               />
             </li>
             <li>
               <p>
-                Send the <code>mldsa87-pub:…</code> line to the server operator,
-                who adds it to the server's <code>authorized_keys</code> and
-                restarts the server. Keep <code>client.key</code> to yourself;
-                it never leaves this machine.
+                Send the <code>mldsa87-sha384:…</code> line to the server
+                operator, who adds it to the server's{" "}
+                <code>authorized_keys</code>, with a name for the key after it
+                if they like, and restarts the server. The line is also in{" "}
+                <code>client.key</code>, and the client logs it when it starts.
+                Keep <code>client.key</code> to yourself; it never leaves this
+                machine.
               </p>
             </li>
             <li>
@@ -493,7 +496,9 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
           <p>
             One custom relay is enough. Give the client the{" "}
             <strong>same relay URLs</strong> as the server and the same{" "}
-            <code>--relay-token</code> if the relays require one:
+            <code>--relay-token</code> if the relays require one. A token is
+            sent only over TLS, so with one set every relay URL must be{" "}
+            <code>https://</code> or <code>wss://</code>:
           </p>
           <CodeBlock
             code={`sudo ezvpn client start -c vpn_client.toml \\
@@ -584,7 +589,10 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
               [
                 <code>--relay-token &lt;TOKEN&gt;</code>,
                 <code>[iroh] relay_auth_token</code>,
-                "Bearer token for the custom relays.",
+                <>
+                  Bearer token for the custom relays, which must then all be{" "}
+                  <code>https://</code> or <code>wss://</code>.
+                </>,
               ],
               [
                 <code>--relay-quic-addr-discovery &lt;BOOL&gt;</code>,

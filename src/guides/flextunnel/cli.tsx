@@ -143,19 +143,21 @@ const text: GuideText = {
             On Windows it installs for your user only and refuses an elevated
             PowerShell; open a new PowerShell afterwards so that{" "}
             <code>flexaccess-keys</code> is on your <code>PATH</code>. Then make
-            the key and print its public entry:
+            the key and print its authorized-keys entry:
           </p>
           <CodeBlock
-            code={`flexaccess-keys generate-auth-key "alice laptop" -o client.key
+            code={`flexaccess-keys generate-auth-key -o client.key
 flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-pub:… alice laptop`}
+#   → mldsa87-sha384:…`}
           />
           <p>
             Keep <code>client.key</code> private, and send the server's operator
-            only the <code>mldsa87-pub:…</code> entry: a Linux server lists it
-            in its authorized keys file, and the desktop app under{" "}
-            <strong>Authorized clients</strong>. The entry is long, about 3.5
-            KB, so copy it whole.
+            only the <code>mldsa87-sha384:…</code> entry, which is the SHA-384
+            of the key's public half: a Linux server lists it in its authorized
+            keys file, and the desktop app under{" "}
+            <strong>Authorized clients</strong>. The operator names the key on
+            their side. The entry is also a line of <code>client.key</code>, and
+            the client logs it when it starts.
           </p>
         </>
       ),
@@ -247,25 +249,26 @@ curl -x socks5h://127.0.0.1:1080 https://example.com`}
             For a "route everything through this box for a few minutes" session,{" "}
             <code>--quick</code> skips all of the above: no key files and no
             config. Each side makes keys for the session and never stores them,
-            and the two sides exchange <strong>key fingerprints</strong> at the
-            prompts. The check is the same as with saved keys: the server proves
-            its key first, and admits the one client key whose fingerprint was
-            entered.
+            and you carry what each side prints to the other side's prompts. The
+            check is the same as with saved keys: the server proves its key
+            first, against the fingerprint entered on the client, and admits the
+            one client key that was entered on it.
           </p>
           <TerminalDemo demo={flextunnel.demos[1]} />
           <Steps>
             <li>
               <p>
                 On the client, run <code>flextunnel client start --quick</code>.
-                It prints this client's key fingerprint and waits for the
-                server's details.
+                It prints this client's key, as the{" "}
+                <code>mldsa87-sha384:…</code> entry a server would list, and
+                waits for the server's details.
               </p>
             </li>
             <li>
               <p>
                 On the server, run <code>flextunnel server start --quick</code>.
-                It asks for the client's key fingerprint, then prints its
-                endpoint ID and its own key fingerprint.
+                It asks for that client key, then prints its endpoint ID and its
+                own key fingerprint (<code>SHA384:…</code>).
               </p>
             </li>
             <li>
@@ -279,12 +282,17 @@ curl -x socks5h://127.0.0.1:1080 https://example.com`}
           </Steps>
           <p>
             Both sides need an interactive terminal. Start the client first: the
-            server asks for the fingerprint it prints. The quick server routes
-            everything and exits if the client does not connect within five
-            minutes. The client's one destination is named <code>quick</code>,
-            so <code>quick.localhost.flextunnel.internal:&lt;port&gt;</code> is
-            the server's own loopback. Quitting the panel (<kbd>q</kbd>)
-            disconnects and exits.
+            server asks for the key it prints. Each prompt takes only its own
+            kind of value, so a server fingerprint is refused where the client
+            key belongs. Both ends need a current release: an earlier one prints
+            and asks for a <code>SHA384:…</code> client key fingerprint, which
+            the other end refuses, so update the older end if a prompt keeps
+            asking for the key. The quick server routes everything and exits if
+            the client does not connect within five minutes. The client's one
+            destination is named <code>quick</code>, so{" "}
+            <code>quick.localhost.flextunnel.internal:&lt;port&gt;</code> is the
+            server's own loopback. Quitting the panel (<kbd>q</kbd>) disconnects
+            and exits.
           </p>
         </>
       ),

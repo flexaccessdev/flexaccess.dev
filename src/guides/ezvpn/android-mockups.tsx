@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  MBar,
   MButton,
   MCode,
   MField,
@@ -19,7 +20,7 @@ import {
 
 const NODE_ID = "9fc1d0a9…391a86d71";
 const FP = "SHA384:7Hn2c…4LwQx";
-const PUB = "mldsa87-pub:SuOB…d0ujI3oHtCA";
+const ENTRY = "mldsa87-sha384:SuOB…d0ujI3oHtCA";
 
 /** The key icon of the list's Auth keys button. */
 function KeyIcon() {
@@ -97,9 +98,13 @@ function EditorScreen() {
           control={<MSelect>Auth key: this phone</MSelect>}
         />
         <MNote>
-          Put this key's public key on the server's authorized_keys file.
+          Put this key's authorized key on the server's authorized_keys file.
         </MNote>
-        <MCode>{PUB}</MCode>
+        <MValue label="Authorized key" value={<MCode>{ENTRY}</MCode>} />
+        <MBar>
+          <MButton kind="link">Copy authorized key</MButton>
+          <MButton kind="link">Share…</MButton>
+        </MBar>
         <MButton kind="link">Manage keys…</MButton>
       </MSection>
     </>

@@ -24,7 +24,7 @@ import {
 
 const NODE_ID = "98d38e81…a839fc93344a";
 const FP = "SHA384:7Hn2c…4LwQx";
-const PUB = "mldsa87-pub:5qiW…KPXEDaCw";
+const ENTRY = "mldsa87-sha384:5qiW…KPXEDaCw";
 
 function Sidebar({ profile }: { profile?: boolean }) {
   return (
@@ -88,8 +88,8 @@ export function WelcomeMock({ caption }: { caption: ReactNode }) {
         </MHeading>
         <MNote>
           Setting up takes two steps. First create an auth key and add its
-          public key to the server's authorized_keys file. Then add a profile
-          with the server's node id.
+          authorized key to the server's authorized_keys file. Then add a
+          profile with the server's node id.
         </MNote>
         <div style={{ marginTop: 12 }}>
           <MBar>
@@ -109,12 +109,12 @@ export function KeysMock({ caption }: { caption: ReactNode }) {
     <Window caption={caption}>
       <Dialog title="Auth keys" buttons={<MButton>Done</MButton>}>
         <MNote>
-          A profile authenticates with the key it selects. Put a key's public
-          half on the server's authorized_keys file.
+          A profile authenticates with the key it selects. Put a key's
+          authorized key on the server's authorized_keys file.
         </MNote>
         <MRow
           title="this pc"
-          sub={<MCode>{PUB}</MCode>}
+          sub={<MCode>{ENTRY}</MCode>}
           side={
             <>
               <MButton>Copy</MButton>
@@ -171,8 +171,8 @@ export function ProfileEditorMock({ caption }: { caption: ReactNode }) {
           side={<MButton>Manage keys…</MButton>}
           hint={
             <>
-              Public key — must be in the server's authorized_keys:{" "}
-              <MCode>{PUB}</MCode>
+              Authorized key — must be in the server's authorized_keys:{" "}
+              <MCode>{ENTRY}</MCode>
             </>
           }
         />
@@ -211,7 +211,7 @@ export function ProfileAdvancedMock({ caption }: { caption: ReactNode }) {
           <MField
             stacked
             label="Relay token"
-            placeholder="Only with custom relays"
+            placeholder="Only with custom https:// or wss:// relays"
           />
           <MToggle on label="QUIC address discovery" />
           <MToggle
