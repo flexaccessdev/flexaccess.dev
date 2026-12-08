@@ -428,13 +428,14 @@ const text: GuideText = {
             read it today. Where it runs, every endpoint looks peers up over it,
             but only a server announces itself: its endpoint ID, its local
             addresses and its home relay. A client only dials out, so it
-            announces no record, and a network it joins does not learn its
-            endpoint ID, addresses or relay from mDNS. Its lookups are still
-            multicast questions for the iroh service, so anyone on the segment
-            can see that a device there is looking for iroh peers. An
-            announcement carries no keys, no proofs and no traffic, and what a
-            client finds over mDNS is only an address: the connection to it is
-            authenticated like any other.
+            publishes no record of its own: nothing with its endpoint ID, its
+            candidate addresses or its home relay. Its lookups are still
+            multicast questions for the iroh service, sent from its address on
+            that network, so anyone on the segment can see that the device at
+            that address is looking for iroh peers. An announcement carries no
+            keys, no proofs and no traffic, and what a client finds over mDNS is
+            only an address: the connection to it is authenticated like any
+            other.
           </p>
           <Table
             head={["Tool", "mDNS"]}
