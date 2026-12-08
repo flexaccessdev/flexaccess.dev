@@ -143,7 +143,7 @@ function SettingsScreen() {
         <MField
           stacked
           label=""
-          placeholder="Relay auth token (custom relays only)"
+          placeholder="Relay auth token (https:// relays only)"
         />
         <MBar>
           QUIC address discovery

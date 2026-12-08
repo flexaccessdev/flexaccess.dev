@@ -6,12 +6,12 @@ another repo, or that were left out of the site on purpose. Work an item in its 
 
 ## In the product repos
 
-- **flextunnel desktop and flextunnel-android: the relay token hint doesn't name the TLS
-  rule.** The desktop app's `Relay auth token` placeholder (`view.rs`, client and server
-  forms) and the Android app's `Relay auth token (custom relays only)` label still read
-  as before flexaccess-iroh v0.0.34. The ezvpn apps and flextunnel-ios say
-  `custom https:// or wss:// relays only`. The site's mockups copy the apps as they are,
-  and the guides state the rule in their text; update the mockups when the apps change.
+- **flextunnel-android: a token with an `http://` relay saves and then fails at start.**
+  `Rules.settings` takes `http://` and `https://` relay URLs (not `ws://` or `wss://`,
+  which the core accepts), and Save checks only that a token has a relay URL, so the core's
+  `relay_auth_token requires https:// or wss:// relay URLs` error appears only when the
+  session starts. The label and the guide name `https://`; if the app comes to take
+  `wss://`, or to refuse the pair at Save, change both.
 - **flextunnel desktop: say what happens to a `profiles.json` from before v0.0.123.**
   Keys and authorized clients were stored under `public_key` and are now under
   `authorized_key`, with no migration in the source. The desktop guide says nothing about

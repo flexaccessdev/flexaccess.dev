@@ -286,9 +286,9 @@ const text: GuideText = {
             <li>
               <Ui>Relays</Ui>: custom relay URLs, one per line (empty for the
               defaults), and a relay auth token. A token is sent only over TLS,
-              so with one set every relay URL must be <code>https://</code> or{" "}
-              <code>wss://</code>. Turn <Ui>QUIC address discovery</Ui> off for
-              relays behind a Cloudflare Tunnel or another HTTP-only front.
+              so with one set every relay URL must be <code>https://</code>.
+              Turn <Ui>QUIC address discovery</Ui> off for relays behind a
+              Cloudflare Tunnel or another HTTP-only front.
             </li>
             <li>
               <Ui>Other VPNs</Ui>: connections are kept off direct paths through

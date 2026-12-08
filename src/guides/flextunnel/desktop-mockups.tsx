@@ -235,7 +235,7 @@ export function DestinationEditorMock({ caption }: { caption: ReactNode }) {
           />
           <MField
             label="Relay auth token"
-            placeholder="optional, custom relays only"
+            placeholder="optional, custom https:// or wss:// relays only"
           />
           <MBar>
             <MButton kind="primary">Save</MButton>

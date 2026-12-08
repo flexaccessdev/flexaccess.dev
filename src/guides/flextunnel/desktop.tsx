@@ -242,8 +242,8 @@ const text: GuideText = {
             ]}
           />
           <p>
-            Click <Ui>Save</Ui>. The server must authorize the key's public
-            half.
+            Click <Ui>Save</Ui>. The server must authorize the key, by its{" "}
+            <Ui>Authorized key</Ui> line.
           </p>
           <DestinationEditorMock caption="Adding the destination nas: its server node id and server key fingerprint, the domains and CIDRs to send through it, and the auth key." />
 
