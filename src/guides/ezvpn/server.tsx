@@ -120,10 +120,16 @@ ezvpn show-server-id --secret-file ./vpn-server.key    # print the endpoint ID`}
             its own key or any traffic:
           </p>
           <CodeBlock
-            code={`flexaccess-keys generate-auth-key -o ./vpn-server-auth.key
-flexaccess-keys show-auth-key --private-key-file ./vpn-server-auth.key --fingerprint
+            code={`flexaccess-keys generate-server-key -o ./vpn-server-auth.key
+flexaccess-keys show-server-key --private-key-file ./vpn-server-auth.key
 #   → SHA384:…`}
           />
+          <p>
+            The two commands share a name and make different keys:{" "}
+            <code>ezvpn generate-server-key</code> the identity key,{" "}
+            <code>flexaccess-keys generate-server-key</code> the authentication
+            key.
+          </p>
           <p>
             Keep both keys safe. A new identity key means a new endpoint ID, and
             a new authentication key a new fingerprint; either way every client
@@ -140,9 +146,9 @@ flexaccess-keys show-auth-key --private-key-file ./vpn-server-auth.key --fingerp
           <p>
             Each client makes its own key, keeps the key file, and sends you
             only the key's <strong>public key ID</strong>: a line like{" "}
-            <code>mldsa87-sha384:…</code>, which is the SHA-384 of its public
-            key and not a secret. The CLI prints it with{" "}
-            <code>flexaccess-keys show-auth-key</code> (see{" "}
+            <code>mldsa87-id:…</code>, which is the SHA-384 of its public key
+            with a checksum, and not a secret. The CLI prints it with{" "}
+            <code>flexaccess-keys show-client-key</code> (see{" "}
             <a href="/ezvpn/cli#before-you-start">Install and make a key</a>);
             the <a href="/ezvpn/apple">macOS and iOS</a>,{" "}
             <a href="/ezvpn/windows">Windows</a>, and{" "}
@@ -158,15 +164,19 @@ flexaccess-keys show-auth-key --private-key-file ./vpn-server-auth.key --fingerp
           <CodeBlock
             title="authorized_clients"
             code={`# who may connect
-mldsa87-sha384:AAAA...  alice laptop
-mldsa87-sha384:BBBB...  build server`}
+mldsa87-id:AAAA...  alice laptop
+mldsa87-id:BBBB...  build server`}
           />
           <p>
-            Only <code>mldsa87-sha384:</code> lines belong here. The server
-            refuses to start on a file that holds a server fingerprint (
+            Only <code>mldsa87-id:</code> lines belong here. The server refuses
+            to start on a file that holds a server fingerprint (
             <code>SHA384:…</code>), a whole public key (
-            <code>mldsa87-pub:…</code>) or a secret key. It reads the file at
-            startup and needs at least one client in it.{" "}
+            <code>mldsa87-pub:…</code>) or a secret key, and on a public key ID
+            that was mistyped: the checksum catches it, and the error names the
+            line. It reads the file at startup, and the file must exist. With no
+            client in it the server still starts, so you can set it up before
+            its first client has a key: it logs a warning and refuses every
+            client.{" "}
             <strong>
               Restart the server after adding or removing a client.
             </strong>
@@ -492,11 +502,7 @@ relay_urls = ["https://relay.example.com"]
             prints the release and the protocol, as in{" "}
             <code>ezvpn X.Y.Z (protocol N)</code>. The Apple, Android and
             Windows apps show the same number in their footer, after the core
-            version: <code>core X.Y.Z · protocol N</code>. Older releases may
-            omit the protocol number. In that case, check{" "}
-            <code>VPN_PROTOCOL_VERSION</code> in{" "}
-            <code>src/tunnel/signaling.rs</code> at the reported core release
-            tag.
+            version: <code>core X.Y.Z · protocol N</code>.
           </p>
           <p>When an upgrade changes the protocol version:</p>
           <Steps>
@@ -510,14 +516,6 @@ relay_urls = ["https://relay.example.com"]
               startup.
             </li>
             <li>
-              Coming from a release that used Ed25519 keys (
-              <code>ed25519-pub:…</code>)? Those keys are no longer accepted.
-              Give the server an <a href="#server-key">authentication key</a>,
-              have every client make a new key and rebuild{" "}
-              <code>authorized_clients</code> from their public key IDs, and
-              give every client the server's fingerprint.
-            </li>
-            <li>
               Keep the server's identity key so clients can keep dialing the
               same endpoint ID. If a client still cannot connect, check that its
               public key ID is in <code>authorized_clients</code>, then its
@@ -526,29 +524,6 @@ relay_urls = ["https://relay.example.com"]
               ID, so update every client profile with the new one.
             </li>
           </Steps>
-          <p>
-            An upgrade can also change a file the server reads without changing
-            the protocol. Earlier releases listed each client by its whole
-            public key, a <code>mldsa87-pub:…</code> line, and the server no
-            longer starts on those. Replace each with the client's{" "}
-            <code>mldsa87-sha384:…</code> public key ID, from{" "}
-            <code>flexaccess-keys show-auth-key</code> on the client or from the
-            key list in its app. Update whichever the client uses first: an
-            earlier <code>flexaccess-keys</code> prints the{" "}
-            <code>mldsa87-pub:…</code> key, and an earlier app shows only that
-            public key. The clients' key files and the server's fingerprint stay
-            as they are. A key file made with the current{" "}
-            <code>flexaccess-keys</code> has more lines than before, and a
-            client that has not been updated refuses it with{" "}
-            <code>multiple key lines</code>: update the client first.
-          </p>
-          <p>
-            From v0.0.83 the setting that names the authorized-clients file is{" "}
-            <code>authorized_clients_file</code>. Earlier releases called it{" "}
-            <code>authorized_keys_file</code>, and a config that still does is
-            refused at startup as an unknown setting. Rename the setting: the
-            file's lines stay as they are, and the file can keep its name.
-          </p>
         </>
       ),
     },
@@ -597,13 +572,27 @@ relay_urls = ["https://relay.example.com"]
                 </>,
               ],
               [
-                <code>flexaccess-keys show-auth-key</code>,
+                <code>flexaccess-keys generate-server-key</code>,
                 <>
-                  <code>--private-key-file &lt;PATH&gt; --fingerprint</code>{" "}
-                  prints the fingerprint of the server's authentication key,
-                  which the server also logs at startup. Without{" "}
-                  <code>--fingerprint</code> it prints a client key's public key
-                  ID.
+                  <code>-o, --output &lt;PATH&gt;</code> writes a new
+                  authentication key for the server. <code>--force</code>{" "}
+                  overwrites an existing file; <code>--json</code>.
+                </>,
+              ],
+              [
+                <code>flexaccess-keys show-server-key</code>,
+                <>
+                  <code>--private-key-file &lt;PATH&gt;</code> prints the
+                  fingerprint of the server's authentication key, which the
+                  server also logs at startup. <code>--json</code>.
+                </>,
+              ],
+              [
+                <code>flexaccess-keys show-client-key</code>,
+                <>
+                  <code>--private-key-file &lt;PATH&gt;</code>, run on a client,
+                  prints its key's <code>mldsa87-id:…</code> public key ID, for{" "}
+                  <code>authorized_clients</code>. <code>--json</code>.
                 </>,
               ],
             ]}

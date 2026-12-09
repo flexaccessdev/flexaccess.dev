@@ -1,4 +1,4 @@
-import { Callout, Table } from "./visuals";
+import { Table } from "./visuals";
 import type { GuideText } from "./types";
 import { GITHUB_ORG_URL } from "../data";
 
@@ -6,11 +6,12 @@ const CRYPTO_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/cryptograph
 const LOOKUP_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/relays-and-address-lookup.md`;
 
 /**
- * The date this page was last checked against the releases it names. Update
- * it, the release table and the text together, from flexaccess-iroh's
- * docs/cryptography.md, whenever a release changes what is covered.
+ * The date this page was last checked against the current releases. Update it
+ * and the text together, from flexaccess-iroh's docs/cryptography.md, whenever
+ * a release changes what is covered. The page names no versions and keeps no
+ * history: it says what the current releases do.
  */
-export const REVIEWED = "8 December 2026";
+export const REVIEWED = "9 December 2026";
 
 /**
  * When n0's public relays and its dns.iroh.link lookup server were last
@@ -20,7 +21,7 @@ export const REVIEWED = "8 December 2026";
  */
 const N0_CHECKED = "5 December 2026 (UTC)";
 
-/** What is post-quantum and what is not, in the releases named on the page. */
+/** What is post-quantum and what is not, in the current releases. */
 const text: GuideText = {
   intro: (
     <>
@@ -36,8 +37,7 @@ const text: GuideText = {
         of your server.
       </p>
       <p className="pq-asof">
-        As of ezvpn v0.0.82, flextunnel v0.0.124 and tunnel-rs v0.8.1, all on
-        flexaccess-iroh v0.0.35. Reviewed {REVIEWED}.
+        Describes the current releases. Reviewed {REVIEWED}.
       </p>
     </>
   ),
@@ -151,97 +151,6 @@ const text: GuideText = {
       ),
     },
     {
-      id: "releases",
-      title: "Releases this page describes",
-      body: (
-        <>
-          <p>
-            Post-quantum cryptography arrived in these releases, published on 3
-            and 4 December 2026. This page was checked against the releases
-            named at its top on {REVIEWED}; a later release may change what it
-            covers, and the <a href={CRYPTO_DOC}>cryptography inventory</a> is
-            always current.
-          </p>
-          <Table
-            head={["Tool", "First post-quantum release", "Its apps"]}
-            rows={[
-              [
-                "ezvpn",
-                "v0.0.79",
-                <>macOS and iOS v0.0.24, Windows v0.0.23, Android v0.0.5</>,
-              ],
-              [
-                "flextunnel",
-                "v0.0.117",
-                <>
-                  macOS and Windows tray app v0.0.117, iOS v0.0.24, Android
-                  v0.0.5
-                </>,
-              ],
-              ["tunnel-rs", "v0.7.0", "none: command line only"],
-              [
-                "flexaccess-keys",
-                "v0.0.3",
-                <>
-                  ML-DSA-87 keys; the <code>SHA384:</code> fingerprints these
-                  releases pin came in v0.0.5, and the{" "}
-                  <code>mldsa87-sha384:</code> public key IDs in v0.0.6
-                </>,
-              ],
-            ]}
-          />
-          <Callout kind="warn" title="Earlier releases are classical">
-            <p>
-              ezvpn up to v0.0.78, flextunnel up to v0.0.116 and tunnel-rs up to
-              v0.6.19 use an X25519 key exchange and Ed25519 keys. They cannot
-              connect to the releases above, whose servers accept only
-              ML-KEM-1024, and their Ed25519 keys are not accepted. Upgrade both
-              ends and make new keys with <code>flexaccess-keys</code> or the
-              apps.
-            </p>
-          </Callout>
-          <p>
-            Two things changed after those first releases, neither of them an
-            algorithm:
-          </p>
-          <ul>
-            <li>
-              <strong>
-                A server lists each client key by its SHA-384, not the whole
-                key.
-              </strong>{" "}
-              From ezvpn v0.0.82, flextunnel v0.0.123 and tunnel-rs v0.8.0, on
-              flexaccess-keys v0.0.6, a line of a server's authorized-clients
-              file is a 79-character <code>mldsa87-sha384:</code> public key ID
-              in place of the 3.5 KB <code>mldsa87-pub:</code> key. The client
-              still sends its whole public key and its proof on the connection.
-              These servers refuse an authorized-clients file with{" "}
-              <code>mldsa87-pub:</code> lines: replace each with the public key
-              ID that <code>show-auth-key</code> of flexaccess-keys v0.0.6 or
-              later prints (v0.0.5 prints the <code>mldsa87-pub:</code> key), or
-              that the client's app shows for the key once the app is updated
-              (an earlier app shows only the public key). Server fingerprints
-              are unchanged, and key files from earlier releases still load. A
-              key file that flexaccess-keys v0.0.6 writes also holds the public
-              key ID and the fingerprint on lines of their own, and the tools'
-              earlier releases refuse it with <code>multiple key lines</code>:
-              update a client before giving it a newly made key file.
-            </li>
-            <li>
-              <strong>A relay token is sent only over TLS.</strong> From ezvpn
-              v0.0.82, flextunnel v0.0.124 and tunnel-rs v0.8.1, a token
-              together with a relay URL that is not <code>https://</code> or{" "}
-              <code>wss://</code> is a configuration error. In the same
-              flextunnel and tunnel-rs releases a client no longer announces
-              itself over mDNS (see{" "}
-              <a href="#mdns">mDNS on the local network</a>); ezvpn never uses
-              mDNS.
-            </li>
-          </ul>
-        </>
-      ),
-    },
-    {
       id: "covered",
       title: "Your data: covered",
       body: (
@@ -280,9 +189,9 @@ const text: GuideText = {
               </strong>{" "}
               Only then does the client send its public key and prove it. The
               server admits it only if its authorized-clients list holds that
-              key's SHA-384, as its <code>mldsa87-sha384:</code> public key ID,
-              and the proof is the key's. Anyone can make a key and prove it, so
-              the list is what admits a client. The pinned fingerprint and the
+              key's SHA-384, as its <code>mldsa87-id:</code> public key ID, and
+              the proof is the key's. Anyone can make a key and prove it, so the
+              list is what admits a client. The pinned fingerprint and the
               public key IDs are SHA-384, a CNSA 2.0 hash: a key forged to match
               one would be a second preimage of it. A flextunnel{" "}
               <code>--quick</code> server has no such file: it admits the one
@@ -493,9 +402,9 @@ const text: GuideText = {
         <>
           <p>
             Post-quantum cryptography is young: read this page as resistance to
-            the attacks known today, not a guarantee. It describes the releases
-            above as of {REVIEWED}. Every algorithm, where it is set, and what
-            remains classical is in{" "}
+            the attacks known today, not a guarantee. It describes the current
+            releases as of {REVIEWED}. Every algorithm, where it is set, and
+            what remains classical is in{" "}
             <a href={CRYPTO_DOC}>flexaccess-iroh's cryptography inventory</a>,
             which changes with the code.
           </p>

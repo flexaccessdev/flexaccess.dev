@@ -345,7 +345,9 @@ const text: GuideText = {
               Tap <Ui>+</Ui>, then <Ui>Generate New Key…</Ui> and give it a name
               (for example <code>this phone</code>); or{" "}
               <Ui>Enter Existing Key…</Ui> to paste an{" "}
-              <code>mldsa87-sec:…</code> secret key made elsewhere.
+              <code>mldsa87-sec:…</code> secret key made elsewhere. A secret key
+              ends in a checksum, so one with a wrong character is refused with
+              a message that says so.
             </li>
             <li>
               The checked key is the one the app uses; tap another key to
@@ -353,10 +355,10 @@ const text: GuideText = {
             </li>
             <li>
               Back on the setup screen, the key's public key ID (
-              <code>mldsa87-sha384:…</code>) is shown under <Ui>Auth key</Ui>.
-              Copy it with the copy button, or with <Ui>Copy Public Key ID</Ui>{" "}
-              in the key's <Ui>⋯</Ui> menu, and add it to each server's
-              authorized clients.
+              <code>mldsa87-id:…</code>) is shown under <Ui>Auth key</Ui>. Copy
+              it with the copy button, or with <Ui>Copy Public Key ID</Ui> in
+              the key's <Ui>⋯</Ui> menu, and add it to each server's authorized
+              clients.
             </li>
           </Steps>
           <p>
@@ -686,6 +688,20 @@ const text: GuideText = {
                 start button is disabled
               </>,
               <>Tap the destination and enter its server's key fingerprint.</>,
+            ],
+            [
+              <>
+                <Ui>Keys not read</Ui> next to <Ui>Auth key</Ui>
+              </>,
+              <>
+                The key list could not be read from the Keychain, or a stored
+                key could not be checked; the <Ui>Auth Keys</Ui> screen says
+                which. Until it is read, keys can't be added, renamed or
+                deleted, and nothing stored is overwritten: quit and reopen the
+                app. For a list that can't be decoded the screen offers{" "}
+                <Ui>Reset Key List…</Ui>, which removes it so that you can add
+                your keys again.
+              </>,
             ],
             [
               <>

@@ -90,11 +90,8 @@ const text: GuideText = {
             protocol, as in <code>flextunnel X.Y.Z (protocol N)</code>. The
             desktop app shows the same in its footer, and the iOS and Android
             apps show the number after the core version, as in{" "}
-            <code>core X.Y.Z · protocol N</code>. Older releases may omit the
-            number. In that case, check <code>PROTOCOL_VERSION</code> in{" "}
-            <code>crates/flextunnel-core/src/proxy/signaling.rs</code> at the
-            reported core release tag. A release that changes the protocol needs
-            the server and every client upgraded together.
+            <code>core X.Y.Z · protocol N</code>. A release that changes the
+            protocol needs the server and every client upgraded together.
           </p>
           <Callout title="Pasting into zsh">
             <p>
@@ -146,15 +143,16 @@ const text: GuideText = {
             the key and print its public key ID:
           </p>
           <CodeBlock
-            code={`flexaccess-keys generate-auth-key -o client.key
-flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-sha384:…`}
+            code={`flexaccess-keys generate-client-key -o client.key
+flexaccess-keys show-client-key --private-key-file client.key
+#   → mldsa87-id:…`}
           />
           <p>
             Keep <code>client.key</code> private, and send the server's operator
-            only the <code>mldsa87-sha384:…</code> public key ID, which is the
-            SHA-384 of the key's public half: a Linux server lists it in its
-            authorized-clients file, and the desktop app under{" "}
+            only the <code>mldsa87-id:…</code> public key ID, which is the
+            SHA-384 of the key's public half with a checksum, so a mistyped one
+            is refused instead of standing for another key: a Linux server lists
+            it in its authorized-clients file, and the desktop app under{" "}
             <strong>Authorized clients</strong>. The operator names the client
             on their side. The public key ID is also a line of{" "}
             <code>client.key</code>, and the client logs it when it starts.
@@ -260,8 +258,8 @@ curl -x socks5h://127.0.0.1:1080 https://example.com`}
               <p>
                 On the client, run <code>flextunnel client start --quick</code>.
                 It prints the public key ID of this client's key, the{" "}
-                <code>mldsa87-sha384:…</code> line a server would list, and
-                waits for the server's details.
+                <code>mldsa87-id:…</code> line a server would list, and waits
+                for the server's details.
               </p>
             </li>
             <li>
@@ -284,11 +282,8 @@ curl -x socks5h://127.0.0.1:1080 https://example.com`}
             Both sides need an interactive terminal. Start the client first: the
             server asks for the key it prints. Each prompt takes only its own
             kind of value, so a server fingerprint is refused where the client
-            key belongs. Both ends need a current release: an earlier one prints
-            and asks for a <code>SHA384:…</code> client key fingerprint, which
-            the other end refuses, so update the older end if a prompt keeps
-            asking for the key. The quick server routes everything and exits if
-            the client does not connect within five minutes. The client's one
+            key belongs. The quick server routes everything and exits if the
+            client does not connect within five minutes. The client's one
             destination is named <code>quick</code>, so{" "}
             <code>quick.localhost.flextunnel.internal:&lt;port&gt;</code> is the
             server's own loopback. Quitting the panel (<kbd>q</kbd>) disconnects

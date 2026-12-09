@@ -59,13 +59,13 @@ const text: GuideText = {
                 Access to the server's <code>authorized_clients</code> file.
               </strong>{" "}
               The app makes its own key and shows its public key ID, a{" "}
-              <code>mldsa87-sha384:…</code> line. That line goes in the file,
-              with an optional name after it:
+              <code>mldsa87-id:…</code> line. That line goes in the file, with
+              an optional name after it:
             </li>
           </ul>
           <CodeBlock
             title="authorized_clients"
-            code={`mldsa87-sha384:AAAA...  this mac`}
+            code={`mldsa87-id:AAAA...  this mac`}
             noCopy
           />
           <p>
@@ -145,18 +145,20 @@ const text: GuideText = {
             </li>
             <li>
               Open the key's <Ui>…</Ui> menu and choose{" "}
-              <Ui>Copy Public Key ID</Ui>. Add that{" "}
-              <code>mldsa87-sha384:…</code> line to the server's{" "}
-              <code>authorized_clients</code> file and restart the server.
+              <Ui>Copy Public Key ID</Ui>. Add that <code>mldsa87-id:…</code>{" "}
+              line to the server's <code>authorized_clients</code> file and
+              restart the server.
             </li>
           </Steps>
           <KeysMock caption="Auth Keys with one key and its public key ID, the line that goes on the server." />
           <p>
             To reuse a key from another device or from{" "}
-            <code>flexaccess-keys generate-auth-key</code>, choose{" "}
+            <code>flexaccess-keys generate-client-key</code>, choose{" "}
             <Ui>Enter Existing Key…</Ui> and paste its{" "}
-            <code>mldsa87-sec:…</code> secret. The key menu also has{" "}
-            <Ui>Copy Secret Key…</Ui>, <Ui>Rename…</Ui> and <Ui>Delete…</Ui>.
+            <code>mldsa87-sec:…</code> secret. A secret key ends in a checksum,
+            so one with a wrong character is refused with a message that says
+            so. The key menu also has <Ui>Copy Secret Key…</Ui>,{" "}
+            <Ui>Rename…</Ui> and <Ui>Delete…</Ui>.
           </p>
         </>
       ),
@@ -379,6 +381,26 @@ const text: GuideText = {
                   the menu-bar item reads{" "}
                   <Ui>&lt;name&gt; — No server key fingerprint</Ui> and is
                   disabled.
+                </>,
+              ],
+              [
+                "The secret key's checksum does not match: check it for a mistyped character.",
+                <>
+                  The secret pasted under <Ui>Enter Existing Key…</Ui> has a
+                  wrong character. Copy it again, whole.
+                </>,
+              ],
+              [
+                "Auth keys not read",
+                <>
+                  The key list could not be read from the Keychain, or a stored
+                  key could not be checked; the message says which. Until it is
+                  read, keys can't be added, renamed or deleted, and nothing
+                  stored is overwritten: quit and reopen ezvpn. Saved profiles
+                  keep their own copy of their key and still connect. For a list
+                  that can't be decoded the screen offers{" "}
+                  <Ui>Reset Key List…</Ui>, which removes it so that you can add
+                  your keys again.
                 </>,
               ],
               [
