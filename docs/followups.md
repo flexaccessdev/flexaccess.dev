@@ -4,15 +4,6 @@ Changes found while checking this site against the flexaccessdev repos that belo
 another repo, or that were left out of the site on purpose. Work an item in its repo
 (or here), then delete it from this list.
 
-## In the product repos
-
-- **flextunnel-android: a token with an `http://` relay saves and then fails at start.**
-  `Rules.settings` takes `http://` and `https://` relay URLs (not `ws://` or `wss://`,
-  which the core accepts), and Save checks only that a token has a relay URL, so the core's
-  `relay_auth_token requires https:// or wss:// relay URLs` error appears only when the
-  session starts. The label and the guide name `https://`; if the app comes to take
-  `wss://`, or to refuse the pair at Save, change both.
-
 ## Here
 
 - **`src/app.css`: the narrow-frame `.m-field` rule has no effect.** The
