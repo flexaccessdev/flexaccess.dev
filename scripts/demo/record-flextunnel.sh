@@ -74,9 +74,10 @@ fi
 mkdir -p "$(dirname "$OUT")"
 
 # The server pane on the left and the client's two panes stacked on the
-# right, 80 columns each with a one-column divider, and one border line (the
-# pane titles) above. The quick panel needs about 20 rows to show everything.
-PANE_COLS=80
+# right, 82 columns each with a one-column divider, and one border line (the
+# pane titles) above. 82 columns keep a public key ID, which is 81 characters,
+# on one line. The quick panel needs about 20 rows to show everything.
+PANE_COLS=82
 PANE_ROWS=38
 CLIENT_ROWS=20
 COLS=$((PANE_COLS * 2 + 1))
@@ -154,7 +155,7 @@ read_fp() {
 }
 
 # A key's public key ID: the same hash under the prefix a server lists.
-KEY_ID_RE='mldsa87-sha384:[A-Za-z0-9_-]{64}'
+KEY_ID_RE='mldsa87-id:[A-Za-z0-9_-]{70}'
 read_key_id() {
   tm capture-pane -p -J -t "$1" | grep -oE "$2: $KEY_ID_RE" | tail -n 1 | grep -oE "$KEY_ID_RE\$"
 }
@@ -281,14 +282,14 @@ keyed_demo() {
   focus "$CLIENT_PANE"
   run "$CLIENT_PANE" "# client: make a key; its public key ID goes to the server"
   pause 0.6
-  run "$CLIENT_PANE" "flexaccess-keys generate-auth-key -o client.key"
+  run "$CLIENT_PANE" "flexaccess-keys generate-client-key -o client.key"
   wait_prompt "$CLIENT_PANE"
   pause 0.8
-  run "$CLIENT_PANE" "flexaccess-keys show-auth-key --private-key-file client.key"
+  run "$CLIENT_PANE" "flexaccess-keys show-client-key --private-key-file client.key"
   wait_for "$CLIENT_PANE" "^$KEY_ID_RE\$"
   wait_prompt "$CLIENT_PANE"
   local client_key_id
-  client_key_id="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
+  client_key_id="$(on_client 'bash -lc "flexaccess-keys show-client-key --private-key-file ~/demo/client.key"')"
   [[ "$client_key_id" =~ ^$KEY_ID_RE$ ]] || { echo "could not read the client key's public key ID" >&2; exit 1; }
   pause 2
 
@@ -302,14 +303,14 @@ keyed_demo() {
   SERVER_ID="$(read_id "$SERVER_PANE" '^EndpointId')"
   [[ "$SERVER_ID" =~ ^[0-9a-f]{64}$ ]] || { echo "could not read the server EndpointId" >&2; exit 1; }
   pause 1.2
-  run "$SERVER_PANE" "flexaccess-keys generate-auth-key -o server-auth.key"
+  run "$SERVER_PANE" "flexaccess-keys generate-server-key -o server-auth.key"
   wait_prompt "$SERVER_PANE"
   pause 0.8
-  run "$SERVER_PANE" "flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint"
+  run "$SERVER_PANE" "flexaccess-keys show-server-key --private-key-file server-auth.key"
   wait_for "$SERVER_PANE" "^$FP_RE"
   wait_prompt "$SERVER_PANE"
   local server_fp
-  server_fp="$(on_server 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/server-auth.key --fingerprint"')"
+  server_fp="$(on_server 'bash -lc "flexaccess-keys show-server-key --private-key-file ~/demo/server-auth.key"')"
   [[ "$server_fp" =~ ^$FP_RE$ ]] || { echo "could not read the server key fingerprint" >&2; exit 1; }
   pause 1.5
   type_text "$SERVER_PANE" "echo '"

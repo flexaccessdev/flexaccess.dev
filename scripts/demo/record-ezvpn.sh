@@ -48,8 +48,9 @@ OUT="${OUT:-$REPO_DIR/public/demos/ezvpn.cast}"
 mkdir -p "$(dirname "$OUT")"
 
 # Two panes side by side with a one-column divider between them, and one
-# border line (the pane titles) above.
-PANE_COLS=80
+# border line (the pane titles) above. 82 columns keep a public key ID, which
+# is 81 characters, on one line.
+PANE_COLS=82
 PANE_ROWS=28
 COLS=$((PANE_COLS * 2 + 1))
 ROWS=$((PANE_ROWS + 1))
@@ -182,17 +183,17 @@ if [ "$INSTALL" = 1 ]; then
 fi
 
 # 1. Client: a key, and the public key ID that names it.
-KEY_ID_RE='mldsa87-sha384:[A-Za-z0-9_-]{64}'
+KEY_ID_RE='mldsa87-id:[A-Za-z0-9_-]{70}'
 focus "$CLIENT_PANE"
 run "$CLIENT_PANE" "# client: make a key; its public key ID goes to the server"
 pause 0.6
-run "$CLIENT_PANE" "flexaccess-keys generate-auth-key -o client.key"
+run "$CLIENT_PANE" "flexaccess-keys generate-client-key -o client.key"
 wait_prompt "$CLIENT_PANE"
 pause 0.8
-run "$CLIENT_PANE" "flexaccess-keys show-auth-key --private-key-file client.key"
+run "$CLIENT_PANE" "flexaccess-keys show-client-key --private-key-file client.key"
 wait_for "$CLIENT_PANE" "^$KEY_ID_RE\$"
 wait_prompt "$CLIENT_PANE"
-CLIENT_KEY_ID="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
+CLIENT_KEY_ID="$(on_client 'bash -lc "flexaccess-keys show-client-key --private-key-file ~/demo/client.key"')"
 [[ "$CLIENT_KEY_ID" =~ ^$KEY_ID_RE$ ]] || { echo "could not read the client key's public key ID" >&2; exit 1; }
 pause 2
 
@@ -206,13 +207,13 @@ wait_prompt "$SERVER_PANE"
 SERVER_ID="$(on_server 'ezvpn show-server-id --secret-file ~/demo/vpn-server.key')"
 [[ "$SERVER_ID" =~ ^[0-9a-f]{64}$ ]] || { echo "could not read the server EndpointId" >&2; exit 1; }
 pause 1.2
-run "$SERVER_PANE" "flexaccess-keys generate-auth-key -o vpn-server-auth.key"
+run "$SERVER_PANE" "flexaccess-keys generate-server-key -o vpn-server-auth.key"
 wait_prompt "$SERVER_PANE"
 pause 0.8
-run "$SERVER_PANE" "flexaccess-keys show-auth-key --private-key-file vpn-server-auth.key --fingerprint"
+run "$SERVER_PANE" "flexaccess-keys show-server-key --private-key-file vpn-server-auth.key"
 wait_for "$SERVER_PANE" '^SHA384:[A-Za-z0-9_-]{64}'
 wait_prompt "$SERVER_PANE"
-SERVER_FP="$(on_server 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/vpn-server-auth.key --fingerprint"')"
+SERVER_FP="$(on_server 'bash -lc "flexaccess-keys show-server-key --private-key-file ~/demo/vpn-server-auth.key"')"
 [[ "$SERVER_FP" =~ ^SHA384:[A-Za-z0-9_-]{64}$ ]] || { echo "could not read the server key fingerprint" >&2; exit 1; }
 pause 1.5
 type_text "$SERVER_PANE" "echo '"
