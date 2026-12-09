@@ -530,7 +530,7 @@ export const flextunnel: Product = {
       src: "/demos/flextunnel.cast",
       cols: 161,
       rows: 39,
-      poster: "npt:1:58",
+      poster: "npt:1:57",
       title: "Watch a tunnel come up",
       lede: "Two Linux hosts install flextunnel as ordinary users. On the right, the client makes a key pair with flexaccess-keys. On the left, the server gets an identity key, an authentication key, the client's public key ID, and a three-line config. The client names the server as a destination by its endpoint ID and key fingerprint, and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and that first request is what connects the destination.",
       label:
@@ -543,7 +543,7 @@ export const flextunnel: Product = {
       src: "/demos/flextunnel-quick.cast",
       cols: 161,
       rows: 39,
-      poster: "npt:1:11",
+      poster: "npt:1:10",
       title: "Or a throwaway tunnel with --quick",
       lede: "Two Linux hosts install flextunnel and run --quick as ordinary users. On the right, the client prints the public key ID of a key made for the session. On the left, the server admits exactly that key and prints its endpoint ID and its own key fingerprint. The client dials it and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and the panel shows the path went direct. Quitting the panel disconnects without saving keys or configuration.",
       label:
