@@ -329,7 +329,7 @@ const text: GuideText = {
               <code>flexaccess-keys</code>
             </a>{" "}
             command: <code>generate-auth-key</code> makes one,{" "}
-            <code>show-auth-key</code> prints its authorized-keys entry, and{" "}
+            <code>show-auth-key</code> prints its public key ID, and{" "}
             <code>show-auth-key --fingerprint</code> the fingerprint clients
             pin. The desktop, iOS and Android apps make their own.
           </p>
@@ -363,10 +363,10 @@ const text: GuideText = {
                 </>,
               ],
               [
-                <code>--authorized-keys-file FILE</code>,
+                <code>--authorized-clients-file FILE</code>,
                 <>
-                  The authorized client keys, one <code>mldsa87-sha384:…</code>{" "}
-                  entry per line.
+                  The authorized clients, one <code>mldsa87-sha384:…</code>{" "}
+                  public key ID per line.
                 </>,
               ],
               [
@@ -610,10 +610,9 @@ remote_port = 5432`}
                 "path",
                 <>
                   This client's key file, from{" "}
-                  <code>flexaccess-keys generate-auth-key</code>. Its
-                  authorized-keys entry (
-                  <code>flexaccess-keys show-auth-key</code>) goes in each
-                  server's authorized keys file.
+                  <code>flexaccess-keys generate-auth-key</code>. Its public key
+                  ID (<code>flexaccess-keys show-auth-key</code>) goes in each
+                  server's authorized-clients file.
                 </>,
               ),
               key(
@@ -801,9 +800,9 @@ remote_port = 5432`}
         <>
           <CodeBlock
             title="server.toml"
-            code={`secret_file          = "./server.key"
-auth_key_file        = "./server-auth.key"
-authorized_keys_file = "./authorized_keys"
+            code={`secret_file             = "./server.key"
+auth_key_file           = "./server-auth.key"
+authorized_clients_file = "./authorized_clients"
 
 # Top-level keys must come before the [host_aliases] table.
 routed_domains = ["*.corp.example"]
@@ -833,13 +832,14 @@ routed_cidrs   = ["10.0.0.0/8"]
                 </>,
               ),
               key(
-                "authorized_keys_file",
+                "authorized_clients_file",
                 "path, none",
                 <>
-                  The authorized client keys, one <code>mldsa87-sha384:…</code>{" "}
-                  entry per line, read at startup: restart the server after
-                  changing it. A file named here must exist. With no key in it,
-                  or none named, the server starts and refuses every client.
+                  The authorized clients, one <code>mldsa87-sha384:…</code>{" "}
+                  public key ID per line, read at startup: restart the server
+                  after changing it. A file named here must exist. With no
+                  client in it, or none named, the server starts and refuses
+                  every client.
                 </>,
               ),
               key(
@@ -1083,9 +1083,9 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
       title: "What protects the connection",
       body: (
         <ConnectionSecurity
-          authorizedKeys={
+          authorizedClients={
             <>
-              its <code>authorized_keys_file</code>
+              its <code>authorized_clients_file</code>
             </>
           }
           quick={

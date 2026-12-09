@@ -54,8 +54,8 @@ const text: GuideText = {
               role.
             </li>
             <li>
-              This app's auth key on that server's authorized keys, by the key's
-              authorized-keys entry (see <a href="#setup">Set it up</a>).
+              The public key ID of this app's auth key in that server's
+              authorized clients (see <a href="#setup">Set it up</a>).
             </li>
             <li>A phone on Android 14 or later, arm64-v8a or x86_64.</li>
           </ul>
@@ -105,10 +105,10 @@ const text: GuideText = {
                 <Ui>Auth key</Ui>, then save.
               </p>
               <p>
-                The <Ui>Auth keys</Ui> list shows each key's authorized-keys
-                entry (<code>mldsa87-sha384:…</code>). Copy it with{" "}
-                <Ui>Copy authorized-keys entry</Ui> in the key's menu, and put
-                it in each server's authorized keys.
+                The <Ui>Auth keys</Ui> list shows each key's public key ID (
+                <code>mldsa87-sha384:…</code>). Copy it with{" "}
+                <Ui>Copy public key ID</Ui> in the key's menu, and add it to
+                each server's authorized clients.
               </p>
             </li>
             <li>
@@ -128,9 +128,9 @@ const text: GuideText = {
               server must route them too. <Ui>Fetch from server</Ui>, once the
               node id and the fingerprint are in, fills the routes with the
               server's own lists. If the server refuses this device's key, it
-              says so: put the key's authorized-keys entry in the server's{" "}
-              <code>authorized_keys</code> first. Any other refusal is shown as
-              the server reports it. Save.
+              says so: add the key's public key ID to the server's{" "}
+              <code>authorized_clients</code> first. Any other refusal is shown
+              as the server reports it. Save.
             </li>
             <li>
               <strong>Port forwards</strong> (optional). Tap <Ui>+</Ui> next to{" "}
@@ -331,9 +331,8 @@ const text: GuideText = {
           <li>
             A destination showing <code>Refused</code> means its server doesn't
             authorize the auth key, or doesn't prove the key its{" "}
-            <Ui>Server key fingerprint</Ui> names: add the key's authorized-keys
-            entry there, and check the fingerprint against the one the server
-            shows.
+            <Ui>Server key fingerprint</Ui> names: add the key's public key ID
+            there, and check the fingerprint against the one the server shows.
           </li>
           <li>
             A destination that never connects, though its server runs and its

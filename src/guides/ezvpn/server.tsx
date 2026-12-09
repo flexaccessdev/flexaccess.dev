@@ -139,7 +139,7 @@ flexaccess-keys show-auth-key --private-key-file ./vpn-server-auth.key --fingerp
         <>
           <p>
             Each client makes its own key, keeps the key file, and sends you
-            only the key's <strong>authorized-keys entry</strong>: a line like{" "}
+            only the key's <strong>public key ID</strong>: a line like{" "}
             <code>mldsa87-sha384:…</code>, which is the SHA-384 of its public
             key and not a secret. The CLI prints it with{" "}
             <code>flexaccess-keys show-auth-key</code> (see{" "}
@@ -147,16 +147,16 @@ flexaccess-keys show-auth-key --private-key-file ./vpn-server-auth.key --fingerp
             the <a href="/ezvpn/apple">macOS and iOS</a>,{" "}
             <a href="/ezvpn/windows">Windows</a>, and{" "}
             <a href="/ezvpn/android">Android</a> apps generate keys themselves
-            and show the entry as the key's authorized key.
+            and show each key's public key ID.
           </p>
           <p>
-            On the server, collect the entries in an{" "}
-            <code>authorized_keys</code> file, one per line. Anything after an
-            entry is a comment, which is where you name the key. Lines starting
-            with <code>#</code> and blank lines are ignored.
+            On the server, collect the public key IDs in an{" "}
+            <code>authorized_clients</code> file, one per line. Anything after a
+            public key ID is a comment, which is where you name the client.
+            Lines starting with <code>#</code> and blank lines are ignored.
           </p>
           <CodeBlock
-            title="authorized_keys"
+            title="authorized_clients"
             code={`# who may connect
 mldsa87-sha384:AAAA...  alice laptop
 mldsa87-sha384:BBBB...  build server`}
@@ -166,8 +166,10 @@ mldsa87-sha384:BBBB...  build server`}
             refuses to start on a file that holds a server fingerprint (
             <code>SHA384:…</code>), a whole public key (
             <code>mldsa87-pub:…</code>) or a secret key. It reads the file at
-            startup and needs at least one key in it.{" "}
-            <strong>Restart the server after adding or removing a key.</strong>
+            startup and needs at least one client in it.{" "}
+            <strong>
+              Restart the server after adding or removing a client.
+            </strong>
           </p>
         </>
       ),
@@ -179,7 +181,7 @@ mldsa87-sha384:BBBB...  build server`}
         <>
           <p>
             The smallest config sets an IPv4 address pool, the authentication
-            key, the authorized keys, and the identity key:
+            key, the authorized clients, and the identity key:
           </p>
           <CodeBlock
             title="vpn_server.toml"
@@ -190,7 +192,7 @@ network = "10.0.0.0/24"
 
 [auth]
 auth_key_file = "./vpn-server-auth.key"
-authorized_keys_file = "./authorized_keys"
+authorized_clients_file = "./authorized_clients"
 
 [iroh]
 secret_file = "./vpn-server.key"`}
@@ -245,8 +247,8 @@ secret_file = "./vpn-server.key"`}
                 </>,
               ],
               [
-                <code>[auth] authorized_keys_file</code>,
-                <>The file of client keys described above.</>,
+                <code>[auth] authorized_clients_file</code>,
+                <>The authorized-clients file described above.</>,
               ],
               [
                 <code>[iroh] secret_file</code>,
@@ -438,7 +440,9 @@ relay_urls = ["https://relay.example.com"]
       id: "security",
       title: "What protects the connection",
       body: (
-        <ConnectionSecurity authorizedKeys={<code>authorized_keys</code>} />
+        <ConnectionSecurity
+          authorizedClients={<code>authorized_clients</code>}
+        />
       ),
     },
     {
@@ -510,32 +514,40 @@ relay_urls = ["https://relay.example.com"]
               <code>ed25519-pub:…</code>)? Those keys are no longer accepted.
               Give the server an <a href="#server-key">authentication key</a>,
               have every client make a new key and rebuild{" "}
-              <code>authorized_keys</code> from their entries, and give every
-              client the server's fingerprint.
+              <code>authorized_clients</code> from their public key IDs, and
+              give every client the server's fingerprint.
             </li>
             <li>
               Keep the server's identity key so clients can keep dialing the
-              same endpoint ID. If a client still cannot connect, check its
-              authorized key, relay settings, and the logs on both ends. As a
-              last resort, regenerate the server's identity key. That changes
-              the endpoint ID, so update every client profile with the new one.
+              same endpoint ID. If a client still cannot connect, check that its
+              public key ID is in <code>authorized_clients</code>, then its
+              relay settings and the logs on both ends. As a last resort,
+              regenerate the server's identity key. That changes the endpoint
+              ID, so update every client profile with the new one.
             </li>
           </Steps>
           <p>
             An upgrade can also change a file the server reads without changing
-            the protocol. Earlier releases listed each client in{" "}
-            <code>authorized_keys</code> by its whole public key, a{" "}
-            <code>mldsa87-pub:…</code> line, and the server no longer starts on
-            those. Replace each with the client's <code>mldsa87-sha384:…</code>{" "}
-            entry, from <code>flexaccess-keys show-auth-key</code> on the client
-            or from the key list in its app. Update whichever the client uses
-            first: an earlier <code>flexaccess-keys</code> prints the{" "}
+            the protocol. Earlier releases listed each client by its whole
+            public key, a <code>mldsa87-pub:…</code> line, and the server no
+            longer starts on those. Replace each with the client's{" "}
+            <code>mldsa87-sha384:…</code> public key ID, from{" "}
+            <code>flexaccess-keys show-auth-key</code> on the client or from the
+            key list in its app. Update whichever the client uses first: an
+            earlier <code>flexaccess-keys</code> prints the{" "}
             <code>mldsa87-pub:…</code> key, and an earlier app shows only that
             public key. The clients' key files and the server's fingerprint stay
             as they are. A key file made with the current{" "}
             <code>flexaccess-keys</code> has more lines than before, and a
             client that has not been updated refuses it with{" "}
             <code>multiple key lines</code>: update the client first.
+          </p>
+          <p>
+            From v0.0.83 the setting that names the authorized-clients file is{" "}
+            <code>authorized_clients_file</code>. Earlier releases called it{" "}
+            <code>authorized_keys_file</code>, and a config that still does is
+            refused at startup as an unknown setting. Rename the setting: the
+            file's lines stay as they are, and the file can keep its name.
           </p>
         </>
       ),
@@ -590,8 +602,8 @@ relay_urls = ["https://relay.example.com"]
                   <code>--private-key-file &lt;PATH&gt; --fingerprint</code>{" "}
                   prints the fingerprint of the server's authentication key,
                   which the server also logs at startup. Without{" "}
-                  <code>--fingerprint</code> it prints a client key's
-                  authorized-keys entry.
+                  <code>--fingerprint</code> it prints a client key's public key
+                  ID.
                 </>,
               ],
             ]}

@@ -33,7 +33,7 @@ const sharedIdeas: {
   {
     icon: KeyRound,
     title: "Mutually authenticated",
-    body: "Both ends prove ML-DSA-87 keys, a post-quantum signature, bound to the connection. The server proves the key a client pinned before the client sends its own key, its proof or any traffic; then the server checks the client's key against its authorized-keys file.",
+    body: "Both ends prove ML-DSA-87 keys, a post-quantum signature, bound to the connection. The server proves the key a client pinned before the client sends its own key, its proof or any traffic; then the server checks the client's key against its authorized-clients file.",
     more: { href: "/keys", label: "The shared key format" },
   },
 ];

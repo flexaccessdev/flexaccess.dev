@@ -75,9 +75,10 @@ const text: GuideText = {
                 "Client access, like SSH authorized keys",
                 <>
                   Each client's ML-DSA-87 key, proved after the server's, and
-                  admitted only if its SHA-384 is on the server's authorized
-                  keys, or in flextunnel's <code>--quick</code> mode is the one
-                  client key entered at the server's prompt
+                  admitted only if its public key ID, the key's SHA-384, is
+                  among the server's authorized clients, or in flextunnel's{" "}
+                  <code>--quick</code> mode is the one client key entered at the
+                  server's prompt
                 </>,
               ],
               ["Keys", "ML-DSA-87 key files in the flexaccess-keys format"],
@@ -184,7 +185,7 @@ const text: GuideText = {
                 <>
                   ML-DSA-87 keys; the <code>SHA384:</code> fingerprints these
                   releases pin came in v0.0.5, and the{" "}
-                  <code>mldsa87-sha384:</code> authorized-keys entries in v0.0.6
+                  <code>mldsa87-sha384:</code> public key IDs in v0.0.6
                 </>,
               ],
             ]}
@@ -210,22 +211,21 @@ const text: GuideText = {
                 key.
               </strong>{" "}
               From ezvpn v0.0.82, flextunnel v0.0.123 and tunnel-rs v0.8.0, on
-              flexaccess-keys v0.0.6, a line of a server's authorized-keys file
-              is a 79-character <code>mldsa87-sha384:</code> entry in place of
-              the 3.5 KB <code>mldsa87-pub:</code> key. The client still sends
-              its whole public key and its proof on the connection. These
-              servers refuse an authorized-keys file with{" "}
-              <code>mldsa87-pub:</code> lines: replace each with the entry that{" "}
-              <code>show-auth-key</code> of flexaccess-keys v0.0.6 or later
-              prints (v0.0.5 prints the <code>mldsa87-pub:</code> key), or that
-              the client's app shows as its authorized key once the app is
-              updated (an earlier app shows only the public key). Server
-              fingerprints are unchanged, and key files from earlier releases
-              still load. A key file that flexaccess-keys v0.0.6 writes also
-              holds the entry and the fingerprint on lines of their own, and the
-              tools' earlier releases refuse it with{" "}
-              <code>multiple key lines</code>: update a client before giving it
-              a newly made key file.
+              flexaccess-keys v0.0.6, a line of a server's authorized-clients
+              file is a 79-character <code>mldsa87-sha384:</code> public key ID
+              in place of the 3.5 KB <code>mldsa87-pub:</code> key. The client
+              still sends its whole public key and its proof on the connection.
+              These servers refuse an authorized-clients file with{" "}
+              <code>mldsa87-pub:</code> lines: replace each with the public key
+              ID that <code>show-auth-key</code> of flexaccess-keys v0.0.6 or
+              later prints (v0.0.5 prints the <code>mldsa87-pub:</code> key), or
+              that the client's app shows for the key once the app is updated
+              (an earlier app shows only the public key). Server fingerprints
+              are unchanged, and key files from earlier releases still load. A
+              key file that flexaccess-keys v0.0.6 writes also holds the public
+              key ID and the fingerprint on lines of their own, and the tools'
+              earlier releases refuse it with <code>multiple key lines</code>:
+              update a client before giving it a newly made key file.
             </li>
             <li>
               <strong>A relay token is sent only over TLS.</strong> From ezvpn
@@ -279,14 +279,14 @@ const text: GuideText = {
                 Client access: ML-DSA-87, like SSH authorized keys.
               </strong>{" "}
               Only then does the client send its public key and prove it. The
-              server admits it only if its ssh-style authorized-keys list holds
-              that key's SHA-384, as an <code>mldsa87-sha384:</code> entry, and
-              the proof is the key's. Anyone can make a key and prove it, so the
-              list is what admits a client. The pinned fingerprint and the
-              entries are SHA-384, a CNSA 2.0 hash: a key forged to match one
-              would be a second preimage of it. A flextunnel{" "}
+              server admits it only if its authorized-clients list holds that
+              key's SHA-384, as its <code>mldsa87-sha384:</code> public key ID,
+              and the proof is the key's. Anyone can make a key and prove it, so
+              the list is what admits a client. The pinned fingerprint and the
+              public key IDs are SHA-384, a CNSA 2.0 hash: a key forged to match
+              one would be a second preimage of it. A flextunnel{" "}
               <code>--quick</code> server has no such file: it admits the one
-              client key whose entry was typed at its prompt.
+              client key whose public key ID was typed at its prompt.
             </li>
           </ul>
           <p>

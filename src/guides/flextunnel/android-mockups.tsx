@@ -121,8 +121,8 @@ function SettingsScreen() {
           side={<MButton kind="link">Manage</MButton>}
         />
         <MNote>
-          Every destination's server must list this key's authorized-keys entry
-          in its authorized_keys file.
+          Every destination's server must list this key's public key ID in its
+          authorized_clients file.
         </MNote>
       </MSection>
       <MSection label="SOCKS5 proxy">

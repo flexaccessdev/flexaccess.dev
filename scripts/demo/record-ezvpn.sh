@@ -181,24 +181,24 @@ if [ "$INSTALL" = 1 ]; then
   pause 1
 fi
 
-# 1. Client: a key, and the authorized-keys entry that names it.
-ENTRY_RE='mldsa87-sha384:[A-Za-z0-9_-]{64}'
+# 1. Client: a key, and the public key ID that names it.
+KEY_ID_RE='mldsa87-sha384:[A-Za-z0-9_-]{64}'
 focus "$CLIENT_PANE"
-run "$CLIENT_PANE" "# client: make a key; its authorized-keys entry goes to the server"
+run "$CLIENT_PANE" "# client: make a key; its public key ID goes to the server"
 pause 0.6
 run "$CLIENT_PANE" "flexaccess-keys generate-auth-key -o client.key"
 wait_prompt "$CLIENT_PANE"
 pause 0.8
 run "$CLIENT_PANE" "flexaccess-keys show-auth-key --private-key-file client.key"
-wait_for "$CLIENT_PANE" "^$ENTRY_RE\$"
+wait_for "$CLIENT_PANE" "^$KEY_ID_RE\$"
 wait_prompt "$CLIENT_PANE"
-CLIENT_ENTRY="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
-[[ "$CLIENT_ENTRY" =~ ^$ENTRY_RE$ ]] || { echo "could not read the client key's authorized-keys entry" >&2; exit 1; }
+CLIENT_KEY_ID="$(on_client 'bash -lc "flexaccess-keys show-auth-key --private-key-file ~/demo/client.key"')"
+[[ "$CLIENT_KEY_ID" =~ ^$KEY_ID_RE$ ]] || { echo "could not read the client key's public key ID" >&2; exit 1; }
 pause 2
 
-# 2. Server: identity, authentication key, authorized key, config, start.
+# 2. Server: identity, authentication key, authorized clients, config, start.
 focus "$SERVER_PANE"
-run "$SERVER_PANE" "# server: an identity key to dial, a key to prove, the client's entry to admit"
+run "$SERVER_PANE" "# server: an identity key, a key to prove, the client's public key ID to admit"
 pause 0.6
 run "$SERVER_PANE" "ezvpn generate-server-key --output vpn-server.key"
 wait_for "$SERVER_PANE" '^EndpointId: [0-9a-f]{64}'
@@ -216,9 +216,9 @@ SERVER_FP="$(on_server 'bash -lc "flexaccess-keys show-auth-key --private-key-fi
 [[ "$SERVER_FP" =~ ^SHA384:[A-Za-z0-9_-]{64}$ ]] || { echo "could not read the server key fingerprint" >&2; exit 1; }
 pause 1.5
 type_text "$SERVER_PANE" "echo '"
-# The text after the entry is a comment: it names the key on the server.
-paste_text "$SERVER_PANE" "$CLIENT_ENTRY $CLIENT_HOST"
-run "$SERVER_PANE" "' > authorized_keys"
+# The text after the public key ID is a comment: it names the client on the server.
+paste_text "$SERVER_PANE" "$CLIENT_KEY_ID $CLIENT_HOST"
+run "$SERVER_PANE" "' > authorized_clients"
 wait_prompt "$SERVER_PANE"
 pause 1
 clear_pane "$SERVER_PANE"
@@ -229,7 +229,7 @@ for line in \
   "network = \"$VPN_NET\"" \
   '[auth]' \
   'auth_key_file = "./vpn-server-auth.key"' \
-  'authorized_keys_file = "./authorized_keys"' \
+  'authorized_clients_file = "./authorized_clients"' \
   '[iroh]' \
   'secret_file = "./vpn-server.key"' \
   'EOF'; do
