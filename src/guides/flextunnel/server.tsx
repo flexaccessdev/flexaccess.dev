@@ -91,8 +91,8 @@ flextunnel show-iroh-id --secret-file server.key`}
             prove the key before a client sends it its own key or any traffic:
           </p>
           <CodeBlock
-            code={`flexaccess-keys generate-auth-key -o server-auth.key
-flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
+            code={`flexaccess-keys generate-server-key -o server-auth.key
+flexaccess-keys show-server-key --private-key-file server-auth.key
 #   → SHA384:…`}
           />
           <p>
@@ -112,9 +112,9 @@ flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
           <p>
             Each client makes its own key, keeps the key file, and sends you
             only the key's <strong>public key ID</strong>: a line like{" "}
-            <code>mldsa87-sha384:…</code>, which is the SHA-384 of its public
-            key and not a secret. CLI clients print it with{" "}
-            <code>flexaccess-keys show-auth-key</code> (see{" "}
+            <code>mldsa87-id:…</code>, which is the SHA-384 of its public key
+            with a checksum, and not a secret. CLI clients print it with{" "}
+            <code>flexaccess-keys show-client-key</code> (see{" "}
             <a href="/flextunnel/cli#make-keys">Make your key</a>); the{" "}
             <a href="/flextunnel/desktop">desktop</a>,{" "}
             <a href="/flextunnel/ios">iOS</a> and{" "}
@@ -130,17 +130,18 @@ flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
           <CodeBlock
             title="authorized_clients"
             code={`# who may connect
-mldsa87-sha384:AAAA...  alice laptop
-mldsa87-sha384:BBBB...  build server`}
+mldsa87-id:AAAA...  alice laptop
+mldsa87-id:BBBB...  build server`}
           />
           <p>
-            Only <code>mldsa87-sha384:</code> lines belong here. The server
-            refuses to start on a file that holds a server fingerprint (
+            Only <code>mldsa87-id:</code> lines belong here. The server refuses
+            to start on a file that holds a server fingerprint (
             <code>SHA384:…</code>), a whole public key (
-            <code>mldsa87-pub:…</code>) or a secret key. It reads the file at
-            startup; a file named in the config must exist. With no client in
-            it, or no file named, the server still starts and refuses every
-            client.{" "}
+            <code>mldsa87-pub:…</code>) or a secret key, and on a public key ID
+            that was mistyped: the checksum catches it, and the error names the
+            line. It reads the file at startup; a file named in the config must
+            exist. With no client in it, or no file named, the server still
+            starts and refuses every client.{" "}
             <strong>
               Restart the server after adding or removing a client.
             </strong>
@@ -639,31 +640,6 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
               keep the same endpoint ID and fingerprint.
             </li>
           </Steps>
-          <p>
-            An upgrade can also change a file the server reads without changing
-            the protocol. Earlier releases listed each client by its whole
-            public key, a <code>mldsa87-pub:…</code> line, and the server no
-            longer starts on those. Replace each with the client's{" "}
-            <code>mldsa87-sha384:…</code> public key ID, from{" "}
-            <code>flexaccess-keys show-auth-key</code> on the client or from the
-            key list in its app. Update whichever the client uses first: an
-            earlier <code>flexaccess-keys</code> prints the{" "}
-            <code>mldsa87-pub:…</code> key, and an earlier app shows only that
-            public key. The clients' key files and the server's fingerprint stay
-            as they are. A key file made with the current{" "}
-            <code>flexaccess-keys</code> has more lines than before, and a
-            client that has not been updated refuses it with{" "}
-            <code>multiple key lines</code>: update the client first.
-          </p>
-          <p>
-            From v0.0.126 the setting that names the authorized-clients file is{" "}
-            <code>authorized_clients_file</code>, and the flag{" "}
-            <code>--authorized-clients-file</code>. Earlier releases called them{" "}
-            <code>authorized_keys_file</code> and{" "}
-            <code>--authorized-keys-file</code>, and a server still given either
-            is refused at startup. Rename it: the file's lines stay as they are,
-            and the file can keep its name.
-          </p>
         </>
       ),
     },
@@ -711,20 +687,27 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
                 </>,
               ],
               [
-                <code>flexaccess-keys generate-auth-key</code>,
+                <code>flexaccess-keys generate-server-key</code>,
                 <>
-                  <code>-o FILE</code> writes a new authentication key, for the
-                  server or a client.
+                  <code>-o FILE</code> writes a new authentication key for the
+                  server. <code>--force</code> overwrites an existing file;{" "}
+                  <code>--json</code>.
                 </>,
               ],
               [
-                <code>flexaccess-keys show-auth-key</code>,
+                <code>flexaccess-keys show-server-key</code>,
                 <>
-                  <code>--private-key-file FILE</code> prints a key's{" "}
-                  <code>mldsa87-sha384:…</code> public key ID, for{" "}
-                  <code>authorized_clients</code>; with{" "}
-                  <code>--fingerprint</code>, the fingerprint clients pin, which
-                  the server also logs at startup.
+                  <code>--private-key-file FILE</code> prints the fingerprint
+                  clients pin, which the server also logs at startup.{" "}
+                  <code>--json</code>.
+                </>,
+              ],
+              [
+                <code>flexaccess-keys show-client-key</code>,
+                <>
+                  <code>--private-key-file FILE</code>, run on a client, prints
+                  its key's <code>mldsa87-id:…</code> public key ID, for{" "}
+                  <code>authorized_clients</code>. <code>--json</code>.
                 </>,
               ],
             ]}

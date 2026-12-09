@@ -20,7 +20,7 @@ import {
 
 const NODE_ID = "9fc1d0a9…391a86d71";
 const FP = "SHA384:7Hn2c…4LwQx";
-const KEY_ID = "mldsa87-sha384:SuOB…d0ujI3oHtCA";
+const KEY_ID = "mldsa87-id:SuOB…d0ujI3oHtCA";
 
 /** The key icon of the list's Auth keys button. */
 function KeyIcon() {

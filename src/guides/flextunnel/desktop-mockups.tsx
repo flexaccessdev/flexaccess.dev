@@ -26,7 +26,7 @@ const SERVER_ID =
 const NAS_FP = "SHA384:7Hn2c…4LwQx";
 const SERVER_FP =
   "SHA384:q3Yt0hX9aLr2mPz6uWc1Jd8sNfE4kGvR7yTb5QoHi0nM3xZaSl9pUe2DgCw6Vb8K";
-const KEY_ID = "mldsa87-sha384:3fJq…Zm0w";
+const KEY_ID = "mldsa87-id:3fJq…Zm0w";
 
 type Selected = "client" | "nas" | "new" | "server" | "setup" | "keys";
 

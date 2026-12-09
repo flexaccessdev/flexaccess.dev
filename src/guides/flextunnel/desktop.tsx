@@ -156,11 +156,11 @@ const text: GuideText = {
               click <Ui>Save</Ui>.
             </li>
             <li>
-              Copy the key's <Ui>Public key ID</Ui> (
-              <code>mldsa87-sha384:…</code>, the SHA-384 of its public half and
-              not a secret) to each server that should accept it: into a Linux
-              server's authorized-clients file, or under{" "}
-              <Ui>Authorized clients</Ui> on a desktop server.
+              Copy the key's <Ui>Public key ID</Ui> (<code>mldsa87-id:…</code>,
+              the SHA-384 of its public half with a checksum, and not a secret)
+              to each server that should accept it: into a Linux server's
+              authorized-clients file, or under <Ui>Authorized clients</Ui> on a
+              desktop server.
             </li>
           </Steps>
           <p>
@@ -423,13 +423,14 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             <li>
               Under <Ui>AUTHORIZED CLIENTS</Ui>, click{" "}
               <Ui>+ Authorize client</Ui>. Paste the client's{" "}
-              <Ui>Public key ID</Ui> (<code>mldsa87-sha384:…</code>), or pick{" "}
-              <Ui>or use one of my keys…</Ui>. Give it a <Ui>Name</Ui> (for
-              example <code>alice laptop</code>) and click <Ui>Authorize</Ui>.
-              The apps show a key's public key ID in their key lists, and a line
-              of an authorized-clients file can be pasted as it is. A
-              command-line client makes its key and prints the public key ID
-              with <code>flexaccess-keys</code>; see{" "}
+              <Ui>Public key ID</Ui> (<code>mldsa87-id:…</code>), give it a{" "}
+              <Ui>Name</Ui> (for example <code>alice laptop</code>) and click{" "}
+              <Ui>Authorize</Ui>. The apps show a key's public key ID in their
+              key lists. A line of an authorized-clients file can be pasted as
+              it is: the text after the public key ID becomes the name, unless
+              you typed one. A mistyped public key ID fails its checksum and
+              can't be authorized. A command-line client makes its key and
+              prints the public key ID with <code>flexaccess-keys</code>; see{" "}
               <a href="/flextunnel/cli#make-keys">Make your key</a>.
             </li>
             <li>
@@ -608,26 +609,6 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               <>
                 Usually a local port another program holds. Pick a free port,
                 then switch the client off and on.
-              </>,
-            ],
-            [
-              <>No destinations, keys or server after an update</>,
-              <>
-                Releases up to v0.0.126 kept every setting in one file,{" "}
-                <code>profiles.json</code>, which later releases do not read or
-                change. The release you updated from still opens it: install
-                that one again and export the destinations (see{" "}
-                <a href="#import-export">
-                  Move destinations to another computer
-                </a>
-                ), each key (<Ui>Export…</Ui> under <Ui>Keys</Ui>) and a
-                server's two keys (<Ui>Export key…</Ui>). The server's{" "}
-                <Ui>Authorized clients</Ui> have no export, so note their names
-                and each one's <Ui>Public key ID</Ui>. Then update and bring
-                back what you exported. The update also sets the app to start at
-                login again, as a first launch does: if you had cleared{" "}
-                <Ui>Open at Login</Ui> (macOS) or <Ui>Start with Windows</Ui>{" "}
-                (Windows) in the tray menu, clear it again.
               </>,
             ],
             [

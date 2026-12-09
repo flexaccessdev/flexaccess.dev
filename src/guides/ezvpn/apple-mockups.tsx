@@ -23,7 +23,7 @@ import {
 
 const NODE_ID = "92dda922…d135790f24e";
 const FP = "SHA384:7Hn2c…4LwQx";
-const KEY_ID = "mldsa87-sha384:gU6s…dIFc41xU0";
+const KEY_ID = "mldsa87-id:gU6s…dIFc41xUQ";
 
 function Sheet({
   title,

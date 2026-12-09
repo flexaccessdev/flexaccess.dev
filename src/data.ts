@@ -239,7 +239,7 @@ export const ezvpn: Product = {
     {
       id: "demo",
       src: "/demos/ezvpn.cast",
-      cols: 161,
+      cols: 165,
       rows: 29,
       poster: "npt:1:45",
       title: "Watch a tunnel come up",
@@ -256,18 +256,18 @@ export const ezvpn: Product = {
       body: "The server gets an identity key, which is what clients dial, and an authentication key, whose fingerprint clients pin. Each client gets its own auth key. Install flexaccess-keys on both ends.",
       code: `# on the server
 ezvpn generate-server-key --output ./vpn-server.key
-flexaccess-keys generate-auth-key -o vpn-server-auth.key
-flexaccess-keys show-auth-key --private-key-file vpn-server-auth.key --fingerprint
+flexaccess-keys generate-server-key -o vpn-server-auth.key
+flexaccess-keys show-server-key --private-key-file vpn-server-auth.key
 #   → SHA384:…
 
 # on each client
-flexaccess-keys generate-auth-key -o client.key
-flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-sha384:…`,
+flexaccess-keys generate-client-key -o client.key
+flexaccess-keys show-client-key --private-key-file client.key
+#   → mldsa87-id:…`,
     },
     {
       title: "Write the server config",
-      body: "Paste each client's public key ID, its mldsa87-sha384: line, into ./authorized_clients, one per line, with a name after it if you like. Choose a VPN prefix that doesn't overlap the LAN you want to reach.",
+      body: "Paste each client's public key ID, its mldsa87-id: line, into ./authorized_clients, one per line, with a name after it if you like. Choose a VPN prefix that doesn't overlap the LAN you want to reach.",
       code: `role = "vpnserver"
 
 [network]
@@ -388,7 +388,7 @@ secret_file = "./vpn-server.key"`,
     },
     {
       title: "Pre-1.0 · Match protocol versions",
-      body: "The server and clients must speak the same protocol version. Check it with ezvpn --version or in the app footer. When the protocol changes, upgrade both ends together and compare your configs with the current examples. Coming from Ed25519 keys: those no longer work, so give the server an authentication key, make new client keys, and give every client the server's fingerprint. Keep the server's identity key so clients can continue using its endpoint ID; if the upgraded deployment still can't connect, regenerating it is the last resort, and every client profile then needs the new endpoint ID.",
+      body: "The server and clients must speak the same protocol version. Check it with ezvpn --version or in the app footer. When the protocol changes, upgrade both ends together and compare your configs with the current examples. Keep the server's identity key so clients can continue using its endpoint ID; if the upgraded deployment still can't connect, regenerating it is the last resort, and every client profile then needs the new endpoint ID.",
       link: {
         label: "Upgrade both ends together",
         href: "/ezvpn/server#upgrades",
@@ -528,9 +528,9 @@ export const flextunnel: Product = {
     {
       id: "demo",
       src: "/demos/flextunnel.cast",
-      cols: 161,
+      cols: 165,
       rows: 39,
-      poster: "npt:1:57",
+      poster: "npt:1:58",
       title: "Watch a tunnel come up",
       lede: "Two Linux hosts install flextunnel as ordinary users. On the right, the client makes a key pair with flexaccess-keys. On the left, the server gets an identity key, an authentication key, the client's public key ID, and a three-line config. The client names the server as a destination by its endpoint ID and key fingerprint, and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and that first request is what connects the destination.",
       label:
@@ -541,9 +541,9 @@ export const flextunnel: Product = {
     {
       id: "demo-quick",
       src: "/demos/flextunnel-quick.cast",
-      cols: 161,
+      cols: 165,
       rows: 39,
-      poster: "npt:1:10",
+      poster: "npt:1:11",
       title: "Or a throwaway tunnel with --quick",
       lede: "Two Linux hosts install flextunnel and run --quick as ordinary users. On the right, the client prints the public key ID of a key made for the session. On the left, the server admits exactly that key and prints its endpoint ID and its own key fingerprint. The client dials it and opens a SOCKS5 port. A second client shell fetches a page served only on the server's loopback, and the panel shows the path went direct. Quitting the panel disconnects without saving keys or configuration.",
       label:
@@ -558,18 +558,18 @@ export const flextunnel: Product = {
       body: "The server gets an identity key, which is what clients dial, and an authentication key, whose fingerprint clients pin. Each client gets its own auth key. On the command line flexaccess-keys makes the auth keys, so install it on both ends.",
       code: `# on the server
 flextunnel generate-iroh-key -o server.key
-flexaccess-keys generate-auth-key -o server-auth.key
-flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
+flexaccess-keys generate-server-key -o server-auth.key
+flexaccess-keys show-server-key --private-key-file server-auth.key
 #   → SHA384:…
 
 # on each client
-flexaccess-keys generate-auth-key -o client.key
-flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-sha384:…`,
+flexaccess-keys generate-client-key -o client.key
+flexaccess-keys show-client-key --private-key-file client.key
+#   → mldsa87-id:…`,
     },
     {
       title: "Write the server config",
-      body: "Paste each client's public key ID, its mldsa87-sha384: line, into ./authorized_clients, with a name after it if you like. Add the domains and IP ranges this server should accept. Its own loopback is always reachable by authorized clients.",
+      body: "Paste each client's public key ID, its mldsa87-id: line, into ./authorized_clients, with a name after it if you like. Add the domains and IP ranges this server should accept. Its own loopback is always reachable by authorized clients.",
       code: `secret_file = "./server.key"
 auth_key_file = "./server-auth.key"
 authorized_clients_file = "./authorized_clients"
@@ -700,7 +700,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
     },
     {
       title: "Check configs when upgrading",
-      body: "Compare your server and client configs with the current examples before upgrading. A server now needs an authentication key (auth_key_file) and every destination its server_fingerprint; Ed25519 keys from earlier releases no longer work, so make new keys with flexaccess-keys.",
+      body: "Compare your server and client configs with the current examples before upgrading: unknown or removed settings are rejected at startup.",
     },
   ],
   withOther: {
@@ -748,7 +748,7 @@ export const sharedKeys = {
   name: "flexaccess-keys",
   repo: `${GITHUB_ORG_URL}/flexaccess-keys`,
   tagline: "One key format for every FlexAccess tool.",
-  body: "Both tools use the same app-independent key format, with ML-DSA-87, the post-quantum signature in NSA's CNSA 2.0 suite. A client keeps its private key file and the server lists one mldsa87-sha384: public key ID per client, the SHA-384 of that client's public key, in an authorized-clients file kept like SSH's authorized_keys; the server has a key of its own, and clients pin its SHA384: fingerprint. flexaccess-keys is the small CLI that generates and inspects those keys — install it once and use it for ezvpn and flextunnel alike, or run its standalone Node.js or Python script, which takes the same commands and prints the same output. The GUI apps generate client keys in-app, so a phone or a Mac needs no CLI at all.",
+  body: "Both tools use the same app-independent key format, with ML-DSA-87, the post-quantum signature in NSA's CNSA 2.0 suite. A client keeps its private key file and the server lists one mldsa87-id: public key ID per client, the SHA-384 of that client's public key with a checksum that catches a mistyped one, in an authorized-clients file kept like SSH's authorized_keys; the server has a key of its own, and clients pin its SHA384: fingerprint. flexaccess-keys is the small CLI that generates and inspects those keys, with one pair of commands for a client's key and one for a server's — install it once and use it for ezvpn and flextunnel alike, or run its standalone Node.js or Python script, which takes the same commands and prints the same output. The GUI apps generate client keys in-app, so a phone or a Mac needs no CLI at all.",
   install: [
     {
       label: "Linux / macOS",
@@ -762,18 +762,18 @@ export const sharedKeys = {
     },
   ] satisfies InstallCommand[],
   example: `# on the server: its own key, and the fingerprint clients pin
-flexaccess-keys generate-auth-key -o server-auth.key
-flexaccess-keys show-auth-key --private-key-file server-auth.key --fingerprint
+flexaccess-keys generate-server-key -o server-auth.key
+flexaccess-keys show-server-key --private-key-file server-auth.key
 #   → SHA384:…
 
 # on each client: generate a key, then print its public key ID
-flexaccess-keys generate-auth-key -o client.key
-flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-sha384:…
+flexaccess-keys generate-client-key -o client.key
+flexaccess-keys show-client-key --private-key-file client.key
+#   → mldsa87-id:…
 
 # on the server: authorized_clients, one client per line, each with an optional name
-mldsa87-sha384:<hash> alice laptop
-mldsa87-sha384:<hash> build server`,
+mldsa87-id:<hash and checksum> alice laptop
+mldsa87-id:<hash and checksum> build server`,
 };
 
 export const sharedRepos: SharedRepo[] = [
@@ -788,7 +788,7 @@ export const sharedRepos: SharedRepo[] = [
     name: "flexaccess-keys",
     kind: "key format",
     summary:
-      "The shared ML-DSA-87 key format, its mldsa87-sha384: public key IDs and SHA384: server fingerprints — generate-auth-key / show-auth-key on the CLI — used by both tools, with the same library embedded in their GUI apps.",
+      "The shared ML-DSA-87 key format, its mldsa87-id: public key IDs and SHA384: server fingerprints — generate-client-key / generate-server-key and the matching show commands on the CLI — used by both tools, with the same library embedded in their GUI apps.",
     repo: `${GITHUB_ORG_URL}/flexaccess-keys`,
   },
   {

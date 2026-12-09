@@ -58,13 +58,13 @@ const text: GuideText = {
                 Access to the server's <code>authorized_clients</code> file.
               </strong>{" "}
               The app makes its own key and shows its public key ID, a{" "}
-              <code>mldsa87-sha384:…</code> line. That line goes in the file,
-              with an optional name after it:
+              <code>mldsa87-id:…</code> line. That line goes in the file, with
+              an optional name after it:
             </li>
           </ul>
           <CodeBlock
             title="authorized_clients"
-            code={`mldsa87-sha384:AAAA...  this pc`}
+            code={`mldsa87-id:AAAA...  this pc`}
             noCopy
           />
           <p>
@@ -98,13 +98,7 @@ const text: GuideText = {
           </Steps>
           <p>
             It installs to <code>%ProgramFiles%\ezvpn</code>. To update, install
-            a newer release the same way. A release from before the service ran
-            the whole app as administrator and kept its profiles in{" "}
-            <code>%ProgramData%\ezvpn\profiles</code>. Profiles are now each
-            user's own, in <code>%LOCALAPPDATA%\ezvpn\profiles</code>, and the
-            old ones are not carried over: add them again after updating. Auth
-            keys stay where they were, in the Credential Manager of the account
-            that ran the app.
+            a newer release the same way.
           </p>
         </>
       ),
@@ -146,15 +140,17 @@ const text: GuideText = {
             </li>
             <li>
               Click the key's copy button (<Ui>Copy public key ID</Ui>). Add
-              that <code>mldsa87-sha384:…</code> line to the server's{" "}
+              that <code>mldsa87-id:…</code> line to the server's{" "}
               <code>authorized_clients</code> file and restart the server.
             </li>
           </Steps>
           <KeysMock caption="Auth keys with one key, its public key ID below its name, and the form to add another." />
           <p>
             To reuse a key from another device or from{" "}
-            <code>flexaccess-keys generate-auth-key</code>, paste its{" "}
-            <code>mldsa87-sec:…</code> secret into the secret field instead.
+            <code>flexaccess-keys generate-client-key</code>, paste its{" "}
+            <code>mldsa87-sec:…</code> secret into the secret field instead. A
+            secret key ends in a checksum, so one with a wrong character is
+            refused with a message that says so.
           </p>
         </>
       ),
@@ -306,6 +302,22 @@ const text: GuideText = {
               <strong>The key is refused.</strong> Check that the key's public
               key ID is in the server's <code>authorized_clients</code> and that
               the server was restarted after it was added.
+            </li>
+            <li>
+              <strong>
+                "The secret key's checksum does not match: check it for a
+                mistyped character."
+              </strong>{" "}
+              The secret pasted into <Ui>Add a key</Ui> has a wrong character.
+              Copy it again, whole.
+            </li>
+            <li>
+              <strong>"Auth keys not read", or "Auth key not listed".</strong>{" "}
+              The profile editor shows these when the key list could not be read
+              from Credential Manager, or a stored key could not be checked; the
+              message says which. Until the list is read, keys can't be changed
+              and nothing stored is overwritten: restart the app. A profile
+              keeps its own copy of its key and still connects.
             </li>
             <li>
               <strong>Off-LAN connects time out with custom relays.</strong>{" "}

@@ -36,20 +36,22 @@ const text: GuideText = {
                 its public key ID:
               </p>
               <CodeBlock
-                code={`flexaccess-keys generate-auth-key -o client.key
-flexaccess-keys show-auth-key --private-key-file client.key
-#   → mldsa87-sha384:…`}
+                code={`flexaccess-keys generate-client-key -o client.key
+flexaccess-keys show-client-key --private-key-file client.key
+#   → mldsa87-id:…`}
               />
             </li>
             <li>
               <p>
-                Send that public key ID, the <code>mldsa87-sha384:…</code> line,
-                to the server operator, who adds it to the server's{" "}
+                Send that public key ID, the <code>mldsa87-id:…</code> line, to
+                the server operator, who adds it to the server's{" "}
                 <code>authorized_clients</code>, with a name for the client
-                after it if they like, and restarts the server. The line is also
-                in <code>client.key</code>, and the client logs it when it
-                starts. Keep <code>client.key</code> to yourself; it never
-                leaves this machine.
+                after it if they like, and restarts the server. It ends in a
+                checksum, so the server refuses a mistyped one instead of taking
+                it for another key. The line is also in <code>client.key</code>,
+                and the client logs it when it starts. Keep{" "}
+                <code>client.key</code> to yourself; it never leaves this
+                machine.
               </p>
             </li>
             <li>
@@ -560,7 +562,7 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
                 <code>[auth] auth_key_file</code>,
                 <>
                   The key file from{" "}
-                  <code>flexaccess-keys generate-auth-key</code>.
+                  <code>flexaccess-keys generate-client-key</code>.
                 </>,
               ],
               [

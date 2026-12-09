@@ -328,10 +328,12 @@ const text: GuideText = {
             <a href="https://github.com/flexaccessdev/flexaccess-keys">
               <code>flexaccess-keys</code>
             </a>{" "}
-            command: <code>generate-auth-key</code> makes one,{" "}
-            <code>show-auth-key</code> prints its public key ID, and{" "}
-            <code>show-auth-key --fingerprint</code> the fingerprint clients
-            pin. The desktop, iOS and Android apps make their own.
+            command, which has a pair of commands for each role.{" "}
+            <code>generate-client-key</code> makes a client's key and{" "}
+            <code>show-client-key</code> prints its public key ID;{" "}
+            <code>generate-server-key</code> makes the server's and{" "}
+            <code>show-server-key</code> prints the fingerprint clients pin. The
+            desktop, iOS and Android apps make their own.
           </p>
         </>
       ),
@@ -365,8 +367,8 @@ const text: GuideText = {
               [
                 <code>--authorized-clients-file FILE</code>,
                 <>
-                  The authorized clients, one <code>mldsa87-sha384:…</code>{" "}
-                  public key ID per line.
+                  The authorized clients, one <code>mldsa87-id:…</code> public
+                  key ID per line.
                 </>,
               ],
               [
@@ -610,9 +612,9 @@ remote_port = 5432`}
                 "path",
                 <>
                   This client's key file, from{" "}
-                  <code>flexaccess-keys generate-auth-key</code>. Its public key
-                  ID (<code>flexaccess-keys show-auth-key</code>) goes in each
-                  server's authorized-clients file.
+                  <code>flexaccess-keys generate-client-key</code>. Its public
+                  key ID (<code>flexaccess-keys show-client-key</code>) goes in
+                  each server's authorized-clients file.
                 </>,
               ),
               key(
@@ -827,7 +829,7 @@ routed_cidrs   = ["10.0.0.0/8"]
                 "path, required",
                 <>
                   The server's authentication key, from{" "}
-                  <code>flexaccess-keys generate-auth-key</code>. Clients pin
+                  <code>flexaccess-keys generate-server-key</code>. Clients pin
                   its fingerprint.
                 </>,
               ),
@@ -835,11 +837,10 @@ routed_cidrs   = ["10.0.0.0/8"]
                 "authorized_clients_file",
                 "path, none",
                 <>
-                  The authorized clients, one <code>mldsa87-sha384:…</code>{" "}
-                  public key ID per line, read at startup: restart the server
-                  after changing it. A file named here must exist. With no
-                  client in it, or none named, the server starts and refuses
-                  every client.
+                  The authorized clients, one <code>mldsa87-id:…</code> public
+                  key ID per line, read at startup: restart the server after
+                  changing it. A file named here must exist. With no client in
+                  it, or none named, the server starts and refuses every client.
                 </>,
               ),
               key(

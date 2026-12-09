@@ -24,7 +24,7 @@ import {
 
 const NODE_ID = "98d38e81…a839fc93344a";
 const FP = "SHA384:7Hn2c…4LwQx";
-const KEY_ID = "mldsa87-sha384:5qiW…KPXEDaCw";
+const KEY_ID = "mldsa87-id:5qiW…KPXEDaCw";
 
 function Sidebar({ profile }: { profile?: boolean }) {
   return (

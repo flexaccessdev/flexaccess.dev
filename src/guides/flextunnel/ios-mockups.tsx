@@ -24,7 +24,7 @@ import {
 const SITE_ID = "84bb65d4…2ffd6986e329";
 const PLAIN_ID = "e9fbbc1b…79091f63fcf";
 const FP = "SHA384:7Hn2c…4LwQx";
-const KEY_ID = "mldsa87-sha384:7om3X…ZSEy7IiSC7";
+const KEY_ID = "mldsa87-id:7om3X…ZSEy7IiSCg";
 
 /* ---------------------------- Setup screen ---------------------------- */
 

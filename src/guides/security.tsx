@@ -64,8 +64,8 @@ export function ConnectionSecurity({
       </ul>
       <p>
         Post-quantum cryptography is young: read this as resistance to the
-        attacks known today, not a guarantee. Which releases are post-quantum,
-        and what stays classical across all the tools, is on the{" "}
+        attacks known today, not a guarantee. What is post-quantum and what
+        stays classical across all the tools is on the{" "}
         <a href="/post-quantum">post-quantum scope</a> page; every algorithm,
         what it protects, and what remains classical is listed in{" "}
         <a href={CRYPTO_DOC}>flexaccess-iroh's cryptography inventory</a>.

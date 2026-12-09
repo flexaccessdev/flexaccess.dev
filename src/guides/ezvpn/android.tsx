@@ -43,14 +43,14 @@ const text: GuideText = {
             <li>
               Access to the server's <code>authorized_clients</code> file. The
               app makes its own key and shows its public key ID, a{" "}
-              <code>mldsa87-sha384:…</code> line. That line goes in the file,
-              with an optional name after it, and the server reads the file when
-              it starts:
+              <code>mldsa87-id:…</code> line. That line goes in the file, with
+              an optional name after it, and the server reads the file when it
+              starts:
             </li>
           </ul>
           <CodeBlock
             title="authorized_clients"
-            code={`mldsa87-sha384:AAAA...  my phone`}
+            code={`mldsa87-id:AAAA...  my phone`}
             noCopy
           />
         </>
@@ -90,12 +90,13 @@ adb install ezvpn.apk`}
               Tap the key icon (<Ui>Auth keys</Ui>), then <Ui>+</Ui> ›{" "}
               <Ui>Generate new key…</Ui>, and name it. Or{" "}
               <Ui>Enter existing key…</Ui> to paste an{" "}
-              <code>mldsa87-sec:…</code> secret from another device.
+              <code>mldsa87-sec:…</code> secret from another device; a secret
+              with a wrong character fails its checksum and is refused.
             </li>
             <li>
               The list shows each key's public key ID, the{" "}
-              <code>mldsa87-sha384:…</code> line that goes on the server and
-              that the server's log names the key by. From the key's menu,{" "}
+              <code>mldsa87-id:…</code> line that goes on the server and that
+              the server's log names the key by. From the key's menu,{" "}
               <Ui>Copy public key ID</Ui> (or <Ui>Share public key ID…</Ui> to
               send it to another app), add the line to the server's{" "}
               <code>authorized_clients</code>, and restart the server.
@@ -151,6 +152,15 @@ adb install ezvpn.apk`}
               <strong>"No server key fingerprint".</strong> The profile was
               saved without one, so it can't connect. Edit it and enter the
               fingerprint.
+            </li>
+            <li>
+              <strong>"Auth keys not read".</strong> The key list could not be
+              read, or a stored key could not be checked; the message says
+              which. Until it is read, keys can't be added, renamed or deleted:
+              close and reopen the app. Saved profiles keep their own copy of
+              their key. For a list that can't be decoded the screen offers{" "}
+              <Ui>Reset key list…</Ui>, which removes it so that you can add
+              your keys again.
             </li>
             <li>
               <strong>Network changes.</strong> A change of the phone's network

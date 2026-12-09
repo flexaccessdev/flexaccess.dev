@@ -101,12 +101,13 @@ const text: GuideText = {
                 and next to <Ui>Auth key</Ui> tap <Ui>Manage</Ui>. Tap{" "}
                 <Ui>+</Ui>, then <Ui>Generate new key…</Ui>, or{" "}
                 <Ui>Enter existing key…</Ui> to paste an{" "}
-                <code>mldsa87-sec:…</code> key. Go back and choose the key under{" "}
+                <code>mldsa87-sec:…</code> key; one with a wrong character fails
+                its checksum and is refused. Go back and choose the key under{" "}
                 <Ui>Auth key</Ui>, then save.
               </p>
               <p>
                 The <Ui>Auth keys</Ui> list shows each key's public key ID (
-                <code>mldsa87-sha384:…</code>). Copy it with{" "}
+                <code>mldsa87-id:…</code>). Copy it with{" "}
                 <Ui>Copy public key ID</Ui> in the key's menu, and add it to
                 each server's authorized clients.
               </p>
