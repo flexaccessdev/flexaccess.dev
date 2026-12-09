@@ -624,7 +624,10 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
                 server's two keys (<Ui>Export key…</Ui>). The server's{" "}
                 <Ui>Authorized clients</Ui> have no export, so note their names
                 and each one's <Ui>Public key ID</Ui>. Then update and bring
-                back what you exported.
+                back what you exported. The update also sets the app to start at
+                login again, as a first launch does: if you had cleared{" "}
+                <Ui>Open at Login</Ui> (macOS) or <Ui>Start with Windows</Ui>{" "}
+                (Windows) in the tray menu, clear it again.
               </>,
             ],
             [
@@ -638,9 +641,12 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
                 why. The other role is not affected: it keeps running and its
                 settings are kept. <Ui>Quit</Ui> leaves the file as it is, to
                 fix it or to open it with the release that saved it.{" "}
-                <Ui>Start fresh</Ui> empties that role for good: every
-                destination, key and forward for the client, the server and its
-                identity for the server.
+                <Ui>Not now</Ui> leaves it too and closes the message until the
+                app is next opened, so you can use the other role; the affected
+                role stays off and can't be changed, and its panes show{" "}
+                <Ui>Review…</Ui> to bring the message back. <Ui>Start fresh</Ui>{" "}
+                empties that role for good: every destination, key and forward
+                for the client, the server and its identity for the server.
               </>,
             ],
             [
@@ -653,9 +659,10 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
                 saved in a format this release stores differently, or the{" "}
                 <code>Flextunnel Safe Storage</code> keychain entry was deleted
                 or replaced. <Ui>Quit</Ui> keeps them on disk, for the release
-                that saved them or until the keychain entry is restored.{" "}
+                that saved them or until the keychain entry is restored, and so
+                does <Ui>Not now</Ui>, with that role off until you decide.{" "}
                 <Ui>Start fresh</Ui> deletes them, and you enter that role's
-                secrets again. The other role's secrets are kept either way.
+                secrets again. The other role's secrets are kept in every case.
               </>,
             ],
             [
