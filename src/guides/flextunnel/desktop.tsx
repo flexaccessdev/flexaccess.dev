@@ -518,12 +518,14 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
       title: "Where settings live",
       body: (
         <p>
-          Settings are in <code>profiles.json</code>, in{" "}
-          <code>~/Library/Application Support/flextunnel</code> on macOS and{" "}
-          <code>%LOCALAPPDATA%\flextunnel</code> on Windows. Secrets are sealed
-          in that file with a master key kept in the system keychain under{" "}
-          <code>Flextunnel Safe Storage</code>. If the store or the server
-          identity can't be loaded, see{" "}
+          Settings are in <code>~/Library/Application Support/flextunnel</code>{" "}
+          on macOS and <code>%LOCALAPPDATA%\flextunnel</code> on Windows, in a
+          file for each role: <code>client.json</code> holds the keys, the
+          destinations and the forwards, and <code>server.json</code> the
+          server. A file that can't be read affects its own role only. Each
+          role's secrets are sealed in its file with a master key kept in the
+          system keychain under <code>Flextunnel Safe Storage</code>. If a file
+          or the server identity can't be loaded, see{" "}
           <a href="https://github.com/flexaccessdev/flextunnel/blob/main/crates/flextunnel-desktop/README.md#recovery">
             Recovery
           </a>{" "}
@@ -609,29 +611,51 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               </>,
             ],
             [
+              <>No destinations, keys or server after an update</>,
               <>
-                <Ui>Saved settings can't be read</Ui> after an update
-              </>,
-              <>
-                A release before v0.0.126 wrote settings this one does not read:
-                those releases saved each key's public key ID under another
-                name, and the earliest listed each key by its{" "}
-                <code>mldsa87-pub:…</code> public key. Click <Ui>Quit</Ui>,
-                which leaves the file as it is. The release you updated from
-                still opens it: install that one again and export the
-                destinations (see{" "}
+                Releases up to v0.0.126 kept every setting in one file,{" "}
+                <code>profiles.json</code>, which later releases do not read or
+                change. The release you updated from still opens it: install
+                that one again and export the destinations (see{" "}
                 <a href="#import-export">
                   Move destinations to another computer
                 </a>
                 ), each key (<Ui>Export…</Ui> under <Ui>Keys</Ui>) and a
                 server's two keys (<Ui>Export key…</Ui>). The server's{" "}
-                <Ui>Authorized clients</Ui> have no export, so note their names.
-                Then update. The same screen appears again: this time click{" "}
-                <Ui>Start fresh</Ui>, which deletes every destination, every key
-                and the server for good, and bring back what you exported. On a
-                server, authorize each client again by its{" "}
-                <code>mldsa87-sha384:…</code> <Ui>Public key ID</Ui>, which the
-                client's app shows once it is updated too.
+                <Ui>Authorized clients</Ui> have no export, so note their names
+                and each one's <Ui>Public key ID</Ui>. Then update and bring
+                back what you exported.
+              </>,
+            ],
+            [
+              <>
+                <Ui>Saved client settings can't be read</Ui> or{" "}
+                <Ui>Saved server settings can't be read</Ui>
+              </>,
+              <>
+                That role's file (<code>client.json</code> or{" "}
+                <code>server.json</code>) could not be loaded; the message says
+                why. The other role is not affected: it keeps running and its
+                settings are kept. <Ui>Quit</Ui> leaves the file as it is, to
+                fix it or to open it with the release that saved it.{" "}
+                <Ui>Start fresh</Ui> empties that role for good: every
+                destination, key and forward for the client, the server and its
+                identity for the server.
+              </>,
+            ],
+            [
+              <>
+                <Ui>Saved client secrets can't be read</Ui> or{" "}
+                <Ui>Saved server secrets can't be read</Ui>
+              </>,
+              <>
+                That role's settings loaded without their secrets: they were
+                saved in a format this release stores differently, or the{" "}
+                <code>Flextunnel Safe Storage</code> keychain entry was deleted
+                or replaced. <Ui>Quit</Ui> keeps them on disk, for the release
+                that saved them or until the keychain entry is restored.{" "}
+                <Ui>Start fresh</Ui> deletes them, and you enter that role's
+                secrets again. The other role's secrets are kept either way.
               </>,
             ],
             [
