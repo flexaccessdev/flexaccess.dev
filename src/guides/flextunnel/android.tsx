@@ -38,10 +38,7 @@ const text: GuideText = {
           <Callout kind="warn" title="Alpha">
             <p>
               Every Android release is a GitHub prerelease. The app still needs
-              more testing: so far it has run on the emulator. After an update
-              you may have to set it up again: a port forward whose destination
-              didn't carry over is removed, and stays gone when you add a
-              destination of the same name again.
+              more testing: so far it has run on the emulator.
             </p>
           </Callout>
           <ul>
@@ -83,8 +80,9 @@ const text: GuideText = {
           <p>
             The app asks to post notifications and, on Android 17 and later, for
             local network access. Both permissions are optional. Local network
-            access enables discovery and direct connections on the LAN. The app
-            can still reach servers through relays without it.
+            access enables discovery and direct connections to servers on the
+            LAN, and lets the proxy connect directly to hosts on the phone's own
+            network. The app can still reach servers through relays without it.
           </p>
         </>
       ),

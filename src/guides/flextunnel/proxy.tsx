@@ -77,12 +77,14 @@ routed_domains     = ["*.corp.example"]`}
               ],
               [
                 <>
-                  speaks SOCKS5 but only with <strong>client-side</strong> DNS:
-                  the JVM's <code>socksProxyHost</code>
+                  speaks SOCKS5 but looks names up on the{" "}
+                  <strong>client</strong> first: the JVM's{" "}
+                  <code>socksProxyHost</code>
                 </>,
                 <>
                   <strong>HTTP proxy</strong>, if the tool has an HTTP proxy
-                  setting, since client DNS cannot resolve routed names
+                  setting, so a name that also resolves on the client is still
+                  sent as a name
                 </>,
               ],
               [
@@ -94,8 +96,8 @@ routed_domains     = ["*.corp.example"]`}
             ]}
           />
           <p>
-            Neither listener is on by default. Set them in the config, or pass
-            both flags:
+            In the CLI neither listener is on by default. Set them in the
+            config, or pass both flags:
           </p>
           <CodeBlock code="flextunnel client start -c client.toml --socks-port 1080 --http-port 8081" />
         </>
@@ -201,9 +203,9 @@ git config --global http.https://git.corp.example/.proxy socks5h://127.0.0.1:108
           <ul>
             <li>
               <strong>Firefox</strong>: in its network settings, set a manual
-              SOCKS v5 proxy of <code>127.0.0.1:1080</code> and turn on proxying
-              DNS through SOCKS v5 (
-              <code>network.proxy.socks_remote_dns = true</code>).
+              SOCKS v5 proxy of <code>127.0.0.1:1080</code> and keep proxying
+              DNS through SOCKS v5 on (
+              <code>network.proxy.socks5_remote_dns = true</code>, the default).
             </li>
             <li>
               <strong>Chrome / Chromium</strong>: set a SOCKS5 proxy of{" "}
@@ -269,9 +271,9 @@ wget http://wiki.corp.example/file`}
           />
           <ul>
             <li>
-              <strong>The JVM</strong> resolves names locally with{" "}
-              <code>-DsocksProxyHost</code>; use its HTTP proxy properties
-              instead:{" "}
+              <strong>The JVM</strong> with <code>-DsocksProxyHost</code> looks
+              each name up locally first and sends the proxy an IP whenever that
+              succeeds. Its HTTP proxy properties always send the name:{" "}
               <code>
                 -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=8081
                 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=8081
@@ -320,7 +322,9 @@ wget http://wiki.corp.example/file`}
           <p>
             A destination's loopback name reaches that server machine's own sshd
             with no routing config. Any other host must be routed by a
-            destination and allowed by its server. To make it permanent:
+            destination and allowed by its server. To make it permanent, list
+            one <code>Host</code> name per destination; here a second
+            destination named <code>nas</code> is assumed:
           </p>
           <CodeBlock
             title="~/.ssh/config"
@@ -493,8 +497,8 @@ socat TCP-LISTEN:5432,bind=127.0.0.3,reuseaddr,fork TCP:127.0.0.1:25432`}
 netsh interface portproxy show all`}
           />
           <p>
-            Remote access also needs a Windows Firewall rule. Remove the rule
-            when you are done:
+            Remote access also needs a Windows Firewall rule. When you are done,
+            remove the portproxy entry, and the firewall rule if you added one:
           </p>
           <CodeBlock code="netsh interface portproxy delete v4tov4 listenaddress=192.168.1.10 listenport=15432" />
           <p>

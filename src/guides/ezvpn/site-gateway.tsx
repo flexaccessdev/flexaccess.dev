@@ -341,7 +341,10 @@ sudo iptables -A FORWARD -d 10.0.0.0/24 -m conntrack --ctstate RELATED,ESTABLISH
           <p>
             The same applies to IPv6, with <code>ip6tables</code> and the{" "}
             <code>network6</code> prefix. A host whose firewall forwards
-            everything already can skip this step.
+            everything already can skip this step. firewalld filters forwarded
+            traffic in tables of its own, so on a firewalld host allow the
+            forwarding there instead, for example with a policy from the tunnel
+            interface's zone to the LAN's.
           </p>
         </>
       ),

@@ -336,7 +336,7 @@ secret_file = "./vpn-server.key"`,
         note: "Place the amd64 wintun.dll from wintun.net next to ezvpn.exe or in the system PATH.",
       },
     ],
-    note: "The CLI installer downloads the latest stable release and verifies its checksum. Prebuilt CLI binaries cover Linux amd64/arm64, Apple Silicon macOS, and Windows amd64. The apps generate client keys in-app; on the command line, use flexaccess-keys.",
+    note: "The CLI installer downloads the latest stable release and verifies its checksum. Prebuilt CLI binaries cover Linux amd64/arm64 with glibc 2.38 or newer (Debian 13, Ubuntu 24.04, and later), Apple Silicon macOS, and Windows amd64. The apps generate client keys in-app; on the command line, use flexaccess-keys.",
   },
   clients: [
     {
@@ -644,7 +644,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
         note: "Elevation is only for the installer, which writes to Program Files. Running flextunnel needs none.",
       },
     ],
-    note: "No root needed to run the CLI: on Linux/macOS the installer places the binary in ~/.local/bin. Prebuilt CLI binaries cover Linux amd64/arm64, Apple Silicon macOS, and Windows amd64; a container image is published at ghcr.io/flexaccessdev/flextunnel. The desktop, iOS and Android apps make their own keys; flexaccess-keys is for the command line only.",
+    note: "No root needed to run the CLI: on Linux/macOS the installer places the binary in ~/.local/bin. Prebuilt CLI binaries cover Linux amd64/arm64 with glibc 2.38 or newer (Debian 13, Ubuntu 24.04, and later), Apple Silicon macOS, and Windows amd64; a container image is published at ghcr.io/flexaccessdev/flextunnel. The desktop, iOS and Android apps make their own keys; flexaccess-keys is for the command line only.",
   },
   clients: [
     {

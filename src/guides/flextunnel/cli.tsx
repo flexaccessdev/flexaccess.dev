@@ -48,7 +48,9 @@ const text: GuideText = {
             needed. On Windows it installs to{" "}
             <code>C:\Program Files\flextunnel</code>, which is why the installer
             needs an Administrator PowerShell; running <code>flextunnel</code>{" "}
-            afterwards does not. Every binary is on the{" "}
+            afterwards does not. Prebuilt binaries cover Linux on amd64 and
+            arm64 with glibc 2.38 or newer (Debian 13, Ubuntu 24.04, and later),
+            Apple Silicon Macs, and 64-bit Windows; each is on the{" "}
             <a href={`${REPO}/releases`}>GitHub Releases</a> page.
           </p>
           <h3>Install a specific release or download only</h3>
@@ -66,11 +68,9 @@ const text: GuideText = {
 & $install vX.Y.Z`}
           />
           <p>
-            In place of the tag, <code>--prerelease</code> (
-            <code>-PreRelease</code> in PowerShell) installs the latest
-            prerelease. <code>--download-only</code> (<code>-DownloadOnly</code>
-            ), alone or with a tag, saves the binary to the current directory
-            without installing it.
+            <code>--download-only</code> (<code>-DownloadOnly</code> in
+            PowerShell), alone or with a tag, saves the binary to the current
+            directory without installing it.
           </p>
           <p>
             A container image is published too, for running a server; see{" "}
@@ -312,10 +312,13 @@ curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.txt
 curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.json`}
           />
           <p>
-            It shows what each destination is doing (idle, connecting,
-            connected, retrying) and the whole routing table, most specific rule
-            first. A destination's rules show as <code>unchecked</code> until
-            its first use, when the client first reads its server's lists.
+            It shows what each destination is doing (<code>idle</code>,{" "}
+            <code>connecting</code>, <code>connected</code>,{" "}
+            <code>backoff</code> while it waits to retry, or <code>failed</code>{" "}
+            when the server refused this client) and the whole routing table,
+            most specific rule first. A destination's rules show as{" "}
+            <code>unchecked</code> until its first use, when the client first
+            reads its server's lists.
           </p>
           <p>
             Every status page starts with the release and the protocol it
@@ -414,7 +417,10 @@ flextunnel client control -n work        # or by the client's name`}
                 <a href="/flextunnel/config#client-config">
                   client config reference
                 </a>
-                ).
+                ). Give the key as a <code>~/</code> or absolute path, such as{" "}
+                <code>auth_key_file = "~/.config/flextunnel/client.key"</code>:
+                a relative path is read from the directory the client starts in,
+                not the config file's.
               </p>
             </li>
             <li>

@@ -250,8 +250,9 @@ const text: GuideText = {
           <p>
             Select a destination in the sidebar to see its state, its routes,
             and its server's status page, <code>{SERVER_PAGE}</code>. A rule the
-            server doesn't fully route is marked <code>server: partial</code> or{" "}
-            <code>server: none</code>.
+            server doesn't fully route is marked{" "}
+            <code>server: partly allowed</code> or{" "}
+            <code>server: not allowed</code>.
           </p>
           <DestinationMock caption="A connected destination: its settings with the pinned server key, the server's own loopback name, its routes, and its server's status page." />
 
@@ -376,8 +377,9 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
           </p>
           <p>
             Saved changes take effect at once, without a restart. A change the
-            client can't apply, such as a port another program holds, is shown
-            as <code>not applied</code>.
+            client can't apply, such as a port another program holds, is
+            reported on the client's pane as <code>Not applied: …</code>, and
+            the client runs on as it was.
           </p>
         </>
       ),
@@ -390,7 +392,8 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
           <Ui>Export</Ui> at the bottom of the sidebar saves the destinations
           and port forwards to a JSON file; <Ui>Import</Ui> reads one back on
           another computer. Auth keys and relay tokens are not in the file, so
-          you re-enter them after an import.
+          you re-enter them after an import. Imported port forwards arrive
+          switched off: switch on the ones you want.
         </p>
       ),
     },
@@ -408,8 +411,8 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
           <h3 id="server-setup">Set it up</h3>
           <Steps>
             <li>
-              Click <Ui>Set up server…</Ui> in the sidebar or the tray, then{" "}
-              <Ui>Set up server</Ui>.
+              Click <Ui>Set up server…</Ui> in the sidebar, or{" "}
+              <Ui>Set Up Server…</Ui> in the tray, then <Ui>Set up server</Ui>.
             </li>
             <li>
               Under <Ui>Identity</Ui>, choose <Ui>New identity</Ui>, or{" "}
@@ -585,8 +588,8 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             ],
             [
               <>
-                A rule marked <code>server: none</code> or{" "}
-                <code>server: partial</code>
+                A rule marked <code>server: not allowed</code> or{" "}
+                <code>server: partly allowed</code>
               </>,
               <>
                 Add it to the server's tunnel set, or use{" "}
@@ -604,11 +607,24 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             ],
             [
               <>
-                <code>not applied</code> after a save, or the client failed
+                <code>Not applied: …</code> on the client's pane after a save,
+                or the client shows <code>failed</code>
               </>,
               <>
-                Usually a local port another program holds. Pick a free port,
-                then switch the client off and on.
+                Usually a local port another program holds; the message names
+                it. Pick a free port under <Ui>PROXIES</Ui> › <Ui>Edit</Ui> and
+                save: the client takes it at once. To try the same port again
+                once it is free, switch the client off and on.
+              </>,
+            ],
+            [
+              <>
+                A destination shows <code>not applied</code>
+              </>,
+              <>
+                Its pane says why: usually it has no server key or no auth key
+                yet, as after an import, or its key's secret is missing. Edit
+                the destination, or enter the key again under <Ui>Keys</Ui>.
               </>,
             ],
             [
@@ -617,14 +633,16 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
                 <Ui>Saved server settings can't be read</Ui>
               </>,
               <>
-                That role's file (<code>client.json</code> or{" "}
-                <code>server.json</code>) could not be loaded; the message says
-                why. The other role is not affected: it keeps running and its
-                settings are kept. <Ui>Quit</Ui> leaves the file as it is, to
-                fix it or to open it with the release that saved it.{" "}
-                <Ui>Not now</Ui> leaves it too and closes the message until the
-                app is next opened, so you can use the other role; the affected
-                role stays off and can't be changed, and its panes show{" "}
+                That role's settings could not be loaded: its file (
+                <code>client.json</code> or <code>server.json</code>) does not
+                read, or the app was not allowed to read its{" "}
+                <code>Flextunnel Safe Storage</code> keychain entry; the message
+                says which. An unreadable file leaves the other role alone: it
+                keeps running and its settings are kept. <Ui>Quit</Ui> leaves
+                the file as it is, to fix it or to open it with the release that
+                saved it. <Ui>Not now</Ui> leaves it too and closes the message
+                until the app is next opened, so you can use the other role; the
+                affected role stays off and can't be changed, and its panes show{" "}
                 <Ui>Review…</Ui> to bring the message back. <Ui>Start fresh</Ui>{" "}
                 empties that role for good: every destination, key and forward
                 for the client, the server and its identity for the server.

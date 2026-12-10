@@ -76,9 +76,9 @@ export default function EzvpnPage() {
           lede={
             <>
               Set up a server and client: the CLI flow in brief. You'll need
-              ezvpn on both ends and <a href="/keys">flexaccess-keys</a> on each
-              client. The <a href="/ezvpn/server">Set up a server</a> guide
-              covers every step in full.
+              ezvpn and <a href="/keys">flexaccess-keys</a> on both ends. The{" "}
+              <a href="/ezvpn/server">Set up a server</a> guide covers every
+              step in full.
             </>
           }
         />

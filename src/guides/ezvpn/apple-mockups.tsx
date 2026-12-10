@@ -97,6 +97,10 @@ export function ProfileEditorMocks({
               <MSection label="Profile">
                 <MCard>
                   <MField stacked label="Name" value="home" />
+                </MCard>
+              </MSection>
+              <MSection label="Server">
+                <MCard>
                   <MField stacked label="Server node id" value={NODE_ID} mono />
                   <MField
                     stacked
@@ -140,13 +144,25 @@ export function ProfileEditorMocks({
                 <MCard>
                   <MField
                     stacked
-                    label="Relay URLs"
-                    placeholder="comma-separated, optional"
+                    label={
+                      <>
+                        Relay URLs{" "}
+                        <span className="m-note">
+                          comma-separated, optional
+                        </span>
+                      </>
+                    }
                   />
                   <MField
                     stacked
-                    label="Relay token"
-                    placeholder="optional, custom https:// or wss:// relays only"
+                    label={
+                      <>
+                        Relay token{" "}
+                        <span className="m-note">
+                          optional, custom https:// or wss:// relays only
+                        </span>
+                      </>
+                    }
                   />
                   <MBar>
                     QUIC address discovery
@@ -260,7 +276,7 @@ export function StatusMocks({
                 <MRow
                   dot="ok"
                   mono
-                  title="Direct 192.168.1.20:48798 (rtt 1ms)"
+                  title="Direct 203.0.113.20:48798 (rtt 12ms)"
                   side={<MPill>active</MPill>}
                 />
               </MCard>

@@ -500,9 +500,11 @@ const text: GuideText = {
 
           <h3 id="tunnel-status">Tunnel status</h3>
           <p>
-            The tunnel status button in the toolbar opens the <Ui>Tunnel</Ui>{" "}
-            sheet: each destination's state and routes, <Ui>Restart Session</Ui>
-            , and <Ui>Disconnect</Ui>, which returns to the setup screen.
+            The tunnel status button, to the right of the address bar, opens the{" "}
+            <Ui>Tunnel</Ui> sheet: each destination's state and routes, and{" "}
+            <Ui>Disconnect</Ui>, which returns to the setup screen.{" "}
+            <Ui>Restart Session</Ui> appears there when the session has stopped
+            or a destination can't be reached.
           </p>
           <TunnelSheetMock caption="The Tunnel sheet: each destination with what it reaches, its connection path and its server's status page." />
 
@@ -600,7 +602,7 @@ const text: GuideText = {
               ). Tap <Ui>Save</Ui>.
             </li>
             <li>
-              Switch the forward on, then point the other app at{" "}
+              A new forward starts switched on. Point the other app at{" "}
               <code>localhost:2222</code>.
             </li>
           </Steps>
@@ -613,13 +615,14 @@ const text: GuideText = {
           <PortForwardingMock caption="Port Forwarding: one forward listening via its destination and in use, and one marked no route because no destination routes its host." />
           <p>
             Forwards are saved across launches, but every fresh session starts
-            with them all off. Nothing is exposed on the LAN.
+            with them all off: switch on the ones you need. Nothing is exposed
+            on the LAN.
           </p>
           <h3 id="what-forwards-suit">What forwards suit</h3>
           <p>
             A forward is a raw TCP pipe: good for SSH, RDP, VNC and databases,
-            poor for public websites behind a CDN, which may reject the{" "}
-            <code>127.0.0.1</code> <code>Host</code> header. Use the in-app
+            poor for public websites behind a CDN, which may reject a{" "}
+            <code>localhost</code> <code>Host</code> header. Use the in-app
             browser for websites.
           </p>
         </>

@@ -272,12 +272,12 @@ routes6 = ["64:ff9b::/96"]`}
         <>
           <p>
             When one of your routes contains a public address of the server or
-            of a configured relay, the client pins that exact address (a{" "}
-            <code>/32</code> or <code>/128</code>) to the physical gateway for
-            the session, so the tunnel is not routed into itself. Private
-            addresses are never pinned. In a split tunnel this usually means no
-            bypass routes at all; in a full tunnel the server and relay
-            addresses are always pinned.
+            of a relay the client uses, custom or default, the client pins that
+            exact address (a <code>/32</code> or <code>/128</code>) to the
+            physical gateway for the session, so the tunnel is not routed into
+            itself. Private addresses are never pinned. In a split tunnel this
+            usually means no bypass routes at all; in a full tunnel the server
+            and relay addresses are always pinned.
           </p>
           <p>
             A pinned address is not reachable through the tunnel, so reach the
@@ -349,8 +349,9 @@ exclude_direct_paths = ["100.64.0.0/10", "fd7a:115c:a1e0::/48"]  # Tailscale`}
           <p>
             A dead connection is noticed after 30 seconds of silence. On
             reconnect, a new client address is accepted with a warning, but a
-            changed VPN prefix or gateway makes the client exit; start it again
-            to pick up the new settings.
+            changed server VPN address, or IPv4 or IPv6 added or removed on the
+            server, makes the client exit; start it again to pick up the new
+            settings.
           </p>
         </>
       ),
@@ -368,10 +369,10 @@ sudo ezvpn client stop --instance work`}
           />
           <p>
             <code>client status</code> shows the connection state, VPN address,
-            the iroh path (direct or relay), and relay health.{" "}
-            <code>status</code> and <code>list</code> need no root or
-            Administrator; <code>client stop</code> needs root, or an elevated
-            prompt on Windows. Background and service setups are in{" "}
+            the iroh path (direct or relay), and, with custom relays, each
+            relay's health. <code>status</code> and <code>list</code> need no
+            root or Administrator; <code>client stop</code> needs root, or an
+            elevated prompt on Windows. Background and service setups are in{" "}
             <a href="/ezvpn/service">Run it as a service</a>.
           </p>
         </>
@@ -472,9 +473,13 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
           />
           <p>
             The leading <code>~</code> makes it a routing-only domain, so only
-            that zone goes to the internal resolver. To make it permanent, put
-            the same two settings in your network manager's config for that
-            interface.
+            that zone goes to the internal resolver. The two settings last only
+            while that interface exists, and the client creates a new tunnel
+            interface on every connect and reconnect, under a name that can
+            change. To have them applied each time, put the same two settings in
+            your network manager's config and match the interface there, for
+            example a systemd-networkd <code>.network</code> file with{" "}
+            <code>Name=tun*</code>.
           </p>
 
           <h3>iOS and Android</h3>

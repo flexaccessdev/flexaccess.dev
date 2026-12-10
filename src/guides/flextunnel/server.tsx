@@ -47,8 +47,8 @@ const text: GuideText = {
             wrap
           />
           <p>
-            It goes to <code>~/.local/bin</code>. Pinning a release, a
-            prerelease, or downloading without installing are in{" "}
+            It goes to <code>~/.local/bin</code>. Pinning a release and
+            downloading without installing are in{" "}
             <a href="/flextunnel/cli#install">the CLI guide</a>. A container
             image is published too; see <a href="#container">In a container</a>.
           </p>
@@ -292,7 +292,8 @@ routed_cidrs   = ["0.0.0.0/0", "::/0"]`}
           </p>
           <p>
             On startup the server logs its endpoint ID and key fingerprint, then
-            a destination table a client can paste into its config as it is:
+            a destination table a client can paste into its config, filling in
+            the name:
           </p>
           <CodeBlock
             code={`flextunnel server Node ID: SERVER_ENDPOINT_ID

@@ -540,6 +540,10 @@ flextunnel client start -c client.toml
 flextunnel client start --socks-port 1080    # loads ~/.config/flextunnel/client.toml`}
           />
           <p>
+            Each needs at least one flag: with none, <code>client start</code>{" "}
+            and <code>server start</code> print their help and start nothing.
+          </p>
+          <p>
             A flag overrides the file, and a list given as a flag replaces the
             file's list. Unknown keys are rejected, and paths take{" "}
             <code>~</code>. Destinations, forwards, routed lists and host
@@ -659,7 +663,8 @@ remote_port = 5432`}
                 "seconds, 300",
                 <>
                   How long an unused connection is kept. <code>0</code> never
-                  closes it.
+                  closes it. At most one year (<code>31536000</code>); the
+                  client refuses a longer value at start.
                 </>,
               ),
               key(
@@ -730,7 +735,9 @@ remote_port = 5432`}
                 <>
                   Relays for this destination only, with its own{" "}
                   <code>relay_auth_token</code> and{" "}
-                  <code>relay_quic_addr_discovery</code>. See{" "}
+                  <code>relay_quic_addr_discovery</code>, which a destination
+                  can set only with its own <code>relay_urls</code>: either one
+                  without them stops the client at start. See{" "}
                   <a href="#relays">Per-destination relays</a>.
                 </>,
               ),
@@ -945,8 +952,10 @@ routed_domains     = ["*.dev.corp.example"]`}
               server's loopback.
             </li>
             <li>
-              The rest of <code>flextunnel.internal</code>: the client's own{" "}
-              <a href="/flextunnel/cli#status-pages">status pages</a>.
+              <code>flextunnel.internal</code> itself: the client's own{" "}
+              <a href="/flextunnel/cli#status-pages">status pages</a>. Any other
+              name under it is reserved: the client answers it with a 404 and
+              never tunnels it.
             </li>
             <li>
               An exact <code>routed_domains</code> entry, then the longest{" "}
@@ -998,8 +1007,9 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
           <h3 id="checking-server-lists">Keeping the two sides in step</h3>
           <p>
             Each time a destination connects, the client reads that server's
-            lists and flags any of its rules the server does not route, in the
-            log and on its status page. The{" "}
+            lists and flags any of its rules the server does not route on its
+            status page, and in the log the first time and whenever the server's
+            lists change. The{" "}
             <a href="/flextunnel/desktop#fetch-from-server">desktop app</a> can
             fill a destination's lists from the server with{" "}
             <strong>Fetch from server</strong>.
@@ -1241,8 +1251,8 @@ exclude_direct_paths = ["10.147.0.0/16"]   # a ZeroTier network`}
             it, and a network in <code>exclude_direct_paths</code> named on
             both. Where the two ends differ, the path may still carry one
             direction of the connection. In a client's config the settings go
-            for every destination. At start, the log says which paths are kept
-            off.
+            for every destination. The log says which paths are kept off: a
+            server's at start, a client's each time a destination connects.
           </p>
         </>
       ),
@@ -1279,7 +1289,14 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
             Logs go to stderr at <code>info</code>. Set <code>RUST_LOG</code> to
             change that:
           </p>
-          <CodeBlock code="RUST_LOG=flextunnel=debug flextunnel client start -c client.toml" />
+          <CodeBlock code="RUST_LOG=info,iroh=warn,tracing=warn,flextunnel=debug flextunnel client start -c client.toml" />
+          <p>
+            <code>RUST_LOG</code> replaces the default filter,{" "}
+            <code>info,iroh=warn,tracing=warn</code>, so the example repeats it
+            and adds flextunnel's own crates at <code>debug</code>. With{" "}
+            <code>flextunnel=debug</code> alone, the other crates, the relay
+            warnings among them, log nothing.
+          </p>
           <p>
             Under systemd, see{" "}
             <a href="/flextunnel/cli#run-as-a-service">Run it as a service</a>.

@@ -4,6 +4,7 @@ import {
   MButton,
   MCard,
   MCode,
+  MDot,
   MField,
   MHeading,
   MNote,
@@ -203,11 +204,13 @@ function Browser({
 }) {
   return (
     <>
-      <span
-        className="m-input"
-        style={{ display: "block", textAlign: "center" }}
-      >
-        {address}
+      <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <span className="m-input" style={{ flex: 1, textAlign: "center" }}>
+          {address}
+        </span>
+        <span title="Tunnel status">
+          <MDot tone="ok" />
+        </span>
       </span>
       <div style={{ minHeight: 300, display: "grid", alignContent: "start" }}>
         {children}
@@ -221,11 +224,12 @@ function Browser({
             width: "100%",
           }}
         >
+          <span>Tabs</span>
+          <span>Library</span>
           <span>‹</span>
           <span>›</span>
           <span>Share</span>
-          <span>Tabs</span>
-          <span>Tunnel</span>
+          <span>⋯</span>
         </span>
       </MBar>
     </>
@@ -296,7 +300,7 @@ function StatusPage({
   return (
     <Browser address="flextunnel.internal">
       <MHeading>{title}</MHeading>
-      <MNote>flextunnel vX.Y.Z</MNote>
+      <MNote>flextunnel X.Y.Z (protocol N)</MNote>
       {children}
     </Browser>
   );
@@ -419,7 +423,7 @@ export function PortForwardingMock({ caption }: { caption: ReactNode }) {
             side={<MToggle />}
           />
           <MRow
-            title="plain.localhost.flextunnel.internal"
+            title="plain.localhost.flextunnel.internal:50926"
             sub={
               <>
                 <MCode>localhost:50927 → plain.localhost…</MCode>
