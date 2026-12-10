@@ -47,8 +47,8 @@ const text: GuideText = {
             wrap
           />
           <p>
-            It goes to <code>~/.local/bin</code>. Pinning a release and
-            downloading without installing are in{" "}
+            It goes to <code>~/.local/bin</code>. Pinning a release, installing
+            a prerelease, and downloading without installing are in{" "}
             <a href="/flextunnel/cli#install">the CLI guide</a>. A container
             image is published too; see <a href="#container">In a container</a>.
           </p>

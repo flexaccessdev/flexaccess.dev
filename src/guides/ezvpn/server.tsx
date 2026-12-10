@@ -46,8 +46,8 @@ const text: GuideText = {
           <p>
             The binary goes in <code>/usr/local/bin</code>. Prebuilt binaries
             cover Linux <code>amd64</code> and <code>arm64</code> with glibc
-            2.38 or newer (Debian 13, Ubuntu 24.04, and later) and Apple Silicon
-            macOS; on an older Linux, or other Macs,{" "}
+            2.28 or newer (RHEL 8, Debian 10, Ubuntu 20.04, and later) and Apple
+            Silicon macOS; on an older Linux, or other Macs,{" "}
             <a href="#from-source">build from source</a>.
           </p>
           <h3>Windows</h3>
@@ -75,15 +75,21 @@ const text: GuideText = {
             <code>Failed to create TUN device: LoadLibraryExW failed</code>{" "}
             means Windows cannot find the DLL.
           </p>
-          <h3>A specific release</h3>
+          <h3>A specific release, or a prerelease</h3>
           <CodeBlock
             title="Linux and macOS"
-            code="curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s <RELEASE_TAG>"
+            code={`curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s <RELEASE_TAG>
+curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s -- --prerelease`}
           />
           <CodeBlock
             title="Windows PowerShell"
-            code="& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) <RELEASE_TAG>"
+            code={`& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) <RELEASE_TAG>
+& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) -PreRelease`}
           />
+          <p>
+            <code>--prerelease</code> (<code>-PreRelease</code>) installs the
+            newest release, prereleases included.
+          </p>
           <h3 id="from-source">From source</h3>
           <p>With a Rust toolchain, from a clone of the repository:</p>
           <CodeBlock

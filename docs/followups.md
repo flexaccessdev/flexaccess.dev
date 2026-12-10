@@ -20,17 +20,6 @@ another repo, or that were left out of the site on purpose. Work an item in its 
   says the app "runs elevated", and `docs/Windows-App.md` describes an elevated WinUI app
   with no Windows service and no IPC (`requireAdministrator`). ezvpn-windows is now
   `asInvoker` and runs the tunnel in the `EzvpnService` service; the site says so.
-- **The prebuilt Linux binaries need glibc 2.38 or newer.** `release.yml` builds on
-  `ubuntu-latest` and `ubuntu-24.04-arm`, and the binaries reference
-  `__isoc23_sscanf@GLIBC_2.38`, so `install.sh` fails its `--version` check on Debian 12,
-  Raspberry Pi OS Bookworm, Ubuntu 22.04, RHEL 9 and Amazon Linux 2023. The site now
-  states the requirement; an older glibc baseline or a musl build would lift it. The same
-  holds for flextunnel.
-- **`--prerelease` / `-PreRelease` installs fail.** A prerelease gets no
-  `ezvpn-windows-amd64.exe` (`build-windows` is skipped), so `install.ps1 -PreRelease`
-  aborts on the missing checksum; and both scripts look for a prerelease only in the 30
-  newest releases, which hold none today. The site no longer shows these options (nor
-  flextunnel's); show them again once they work.
 
 ## ezvpn-apple
 
@@ -47,4 +36,3 @@ another repo, or that were left out of the site on purpose. Work an item in its 
   the client prints its public key ID, the server its endpoint ID and key fingerprint.
 - **`server.toml.example:148-149`** says a bracketed `[::1]` host-alias value "would fail
   to parse"; the code accepts it.
-- **Linux glibc baseline and prerelease installs:** as under ezvpn above.
