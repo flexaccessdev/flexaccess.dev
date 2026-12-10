@@ -48,8 +48,3 @@ another repo, or that were left out of the site on purpose. Work an item in its 
 - **`server.toml.example:148-149`** says a bracketed `[::1]` host-alias value "would fail
   to parse"; the code accepts it.
 - **Linux glibc baseline and prerelease installs:** as under ezvpn above.
-
-## flexaccessdev-dotgithub
-
-- **`profile/README.md`**: "The CLI and Windows app require elevated privileges." The
-  ezvpn Windows app runs without administrator rights; only its installer needs them.
