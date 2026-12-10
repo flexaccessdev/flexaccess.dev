@@ -2702,11 +2702,6 @@ ol.steps > li:not(:last-child)::after {
   .m-sidebar {
     display: none;
   }
-
-  .m-field {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 3px;
-  }
 }
 
 .m-label {
@@ -2812,6 +2807,19 @@ ol.steps > li:not(:last-child)::after {
 
 .m-field-stacked .m-field-label {
   padding-top: 0;
+}
+
+/* In a narrow frame every field stacks, its label above the control. Kept
+   after the rules it overrides, which would win if it came first. */
+@container (max-width: 540px) {
+  .m-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .m-field-label {
+    padding-top: 0;
+  }
 }
 
 .m-field-control {
