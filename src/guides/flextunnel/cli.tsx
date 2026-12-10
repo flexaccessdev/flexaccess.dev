@@ -51,11 +51,15 @@ const text: GuideText = {
             afterwards does not. Prebuilt binaries cover Linux on amd64 and
             arm64 with glibc 2.28 or newer (RHEL 8, Debian 10, Ubuntu 20.04, and
             later), Apple Silicon Macs, and 64-bit Windows; each is on the{" "}
-            <a href={`${REPO}/releases`}>GitHub Releases</a> page.
+            <a href={`${REPO}/releases`}>GitHub Releases</a> page, gzipped for
+            Linux and macOS (<code>.gz</code>) and zipped for Windows (
+            <code>.zip</code>).
           </p>
           <h3>Install a specific release or download only</h3>
           <p>
-            To pin a release, pass its tag in place of <code>vX.Y.Z</code>:
+            To pin a release, pass its tag in place of <code>vX.Y.Z</code>; the
+            installers take v0.0.133 or later, the releases that ship their
+            binaries compressed:
           </p>
           <CodeBlock
             title="Linux and macOS"

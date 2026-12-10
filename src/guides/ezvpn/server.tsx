@@ -88,7 +88,9 @@ curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s -- --p
           />
           <p>
             <code>--prerelease</code> (<code>-PreRelease</code>) installs the
-            newest release, prereleases included.
+            newest release, prereleases included. A tag must be v0.0.89 or
+            later, the releases that ship their binaries compressed, which is
+            what the installers download.
           </p>
           <h3 id="from-source">From source</h3>
           <p>With a Rust toolchain, from a clone of the repository:</p>
