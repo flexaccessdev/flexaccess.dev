@@ -452,9 +452,9 @@ export function TrayMock({ caption }: { caption: ReactNode }) {
           { label: "Copy Endpoint ID" },
           { label: "Copy Key Fingerprint" },
           "-",
-          { label: "Open at Login", muted: true },
+          { label: "✓ Open at Login" },
           "-",
-          { label: "flextunnel vX.Y.Z", muted: true },
+          { label: "flextunnel vX.Y.Z (protocol N)", muted: true },
           { label: "Quit flextunnel" },
         ]}
       />

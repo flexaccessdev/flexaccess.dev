@@ -90,10 +90,10 @@ const text: GuideText = {
               then <Ui>Run anyway</Ui>.
             </li>
             <li>
-              Go through the wizard and approve the administrator prompt. This
-              is the only time ezvpn asks for one: the installer adds the app,
-              its Start menu entry, and the <code>EzvpnService</code> Windows
-              service that runs the tunnel.
+              Go through the wizard and approve the administrator prompt: the
+              installer adds the app, its Start menu entry, and the{" "}
+              <code>EzvpnService</code> Windows service that runs the tunnel.
+              After that the app runs without administrator rights.
             </li>
           </Steps>
           <p>
@@ -294,9 +294,8 @@ const text: GuideText = {
               logs at startup.
             </li>
             <li>
-              <strong>"No server key fingerprint".</strong> The profile was
-              saved without one, so it can't connect. Edit it and enter the
-              fingerprint.
+              <strong>"No server key fingerprint".</strong> The profile has
+              none, so it can't connect. Edit it and enter the fingerprint.
             </li>
             <li>
               <strong>The key is refused.</strong> Check that the key's public
@@ -328,15 +327,18 @@ const text: GuideText = {
               connects through the <code>EzvpnService</code> Windows service,
               which the installer adds and Windows starts with the PC. Click{" "}
               <Ui>Set up service</Ui> on that message and approve the
-              administrator prompt, or reinstall from the MSI. The same message
-              appears when the service and the app are different versions.
+              administrator prompt, or reinstall from the MSI. When the service
+              and the app are different versions, the message names the two
+              versions instead and the same button fixes it.
             </li>
             <li>
               <strong>
                 "Another ezvpn session on this PC has the tunnel. Disconnect it
                 there first."
               </strong>{" "}
-              One tunnel runs per PC, and another signed-in user has it.
+              One tunnel runs per PC, and another copy of the app has it: your
+              own, if ezvpn was started twice and the first copy is hidden in
+              the system tray, or another signed-in user's.
             </li>
             <li>
               <strong>"ezvpn cannot start".</strong> Reinstall from the MSI. The

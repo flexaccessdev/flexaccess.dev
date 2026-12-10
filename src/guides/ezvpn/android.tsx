@@ -149,31 +149,36 @@ adb install ezvpn.apk`}
               logs at startup.
             </li>
             <li>
-              <strong>"No server key fingerprint".</strong> The profile was
-              saved without one, so it can't connect. Edit it and enter the
-              fingerprint.
+              <strong>"No server key fingerprint".</strong> The profile has
+              none, so it can't connect. Edit it and enter the fingerprint.
             </li>
             <li>
-              <strong>"Auth keys not read".</strong> The key list could not be
-              read, or a stored key could not be checked; the message says
-              which. Until it is read, keys can't be added, renamed or deleted:
-              close and reopen the app. Saved profiles keep their own copy of
-              their key. For a list that can't be decoded the screen offers{" "}
-              <Ui>Reset key list…</Ui>, which removes it so that you can add
-              your keys again.
+              <strong>
+                "Auth keys not read", or a note above the key list.
+              </strong>{" "}
+              The key list could not be read, or a stored key could not be
+              checked; the message says which. Until it is read, keys can't be
+              added, renamed or deleted: close and reopen the app. Saved
+              profiles keep their own copy of their key. For a list that can't
+              be decoded the screen offers <Ui>Reset key list…</Ui>, which
+              removes it so that you can add your keys again.
             </li>
             <li>
               <strong>Network changes.</strong> A change of the phone's network
               disconnects the tunnel; connect again on the new network.
             </li>
             <li>
-              <strong>Local networks.</strong> A route that overlaps the Wi-Fi
-              or Ethernet subnet the phone is on is refused.
+              <strong>Local networks.</strong> A profile whose route overlaps
+              the Wi-Fi or Ethernet subnet the phone is on is refused when it
+              connects on that network.
             </li>
             <li>
               <strong>Always-on VPN.</strong> Turn it on in{" "}
-              <UiPath parts={["Settings", "Network", "VPN", "ezvpn"]} />. When
-              the system starts the VPN, it connects the last-used profile.
+              <UiPath
+                parts={["Settings", "Network & internet", "VPN", "ezvpn"]}
+              />
+              ; the path varies by phone maker. When the system starts the VPN,
+              it connects the last-used profile.
             </li>
           </ul>
         </>

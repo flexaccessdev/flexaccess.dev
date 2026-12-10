@@ -98,9 +98,7 @@ const text: GuideText = {
               Launch ezvpn. On the first launch an orange banner asks you to
               allow the network extension. Click <Ui>Open System Settings</Ui>{" "}
               and allow it, under{" "}
-              <UiPath parts={["General", "Login Items & Extensions"]} /> on
-              recent releases or <UiPath parts={["Privacy & Security"]} /> on
-              older ones.
+              <UiPath parts={["General", "Login Items & Extensions"]} />.
             </li>
           </Steps>
           <Still
@@ -219,8 +217,8 @@ const text: GuideText = {
             .
           </p>
           <p>
-            A profile saved without a server key fingerprint can't connect: its
-            row and its page show{" "}
+            A profile with no server key fingerprint can't connect: its row and
+            its page show{" "}
             <Ui>No server key fingerprint — edit the profile to enter it</Ui>,
             its switch stays off, and trying it leaves the connected profile up.
             Edit it and enter the fingerprint the server logs at startup.
@@ -278,7 +276,7 @@ const text: GuideText = {
             <li>
               <Ui>Relay URLs</Ui>: comma-separated, every relay the server is
               configured with. A missing one makes connects from outside the LAN
-              time out.
+              time out whenever the server is homed on it.
             </li>
             <li>
               <Ui>Relay token</Ui>: optional, if the relays require one. A token
@@ -375,10 +373,9 @@ const text: GuideText = {
               [
                 "No server key fingerprint — edit the profile to enter it",
                 <>
-                  The profile was saved without a{" "}
-                  <Ui>Server key fingerprint</Ui>, so it can't connect. Edit it
-                  and enter the fingerprint the server logs at startup. On macOS
-                  the menu-bar item reads{" "}
+                  The profile has no <Ui>Server key fingerprint</Ui>, so it
+                  can't connect. Edit it and enter the fingerprint the server
+                  logs at startup. On macOS the menu-bar item reads{" "}
                   <Ui>&lt;name&gt; — No server key fingerprint</Ui> and is
                   disabled.
                 </>,

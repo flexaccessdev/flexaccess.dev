@@ -45,8 +45,9 @@ const text: GuideText = {
           />
           <p>
             The binary goes in <code>/usr/local/bin</code>. Prebuilt binaries
-            cover Linux <code>amd64</code> and <code>arm64</code> and Apple
-            Silicon macOS; on other Macs,{" "}
+            cover Linux <code>amd64</code> and <code>arm64</code> with glibc
+            2.38 or newer (Debian 13, Ubuntu 24.04, and later) and Apple Silicon
+            macOS; on an older Linux, or other Macs,{" "}
             <a href="#from-source">build from source</a>.
           </p>
           <h3>Windows</h3>
@@ -74,16 +75,14 @@ const text: GuideText = {
             <code>Failed to create TUN device: LoadLibraryExW failed</code>{" "}
             means Windows cannot find the DLL.
           </p>
-          <h3>A specific release, or a prerelease</h3>
+          <h3>A specific release</h3>
           <CodeBlock
             title="Linux and macOS"
-            code={`curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s <RELEASE_TAG>
-curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s -- --prerelease`}
+            code="curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s <RELEASE_TAG>"
           />
           <CodeBlock
             title="Windows PowerShell"
-            code={`& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) <RELEASE_TAG>
-& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) -PreRelease`}
+            code="& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) <RELEASE_TAG>"
           />
           <h3 id="from-source">From source</h3>
           <p>With a Rust toolchain, from a clone of the repository:</p>
@@ -500,9 +499,10 @@ relay_urls = ["https://relay.example.com"]
             To see which protocol each end speaks, run{" "}
             <code>ezvpn --version</code> on the server and on any CLI client. It
             prints the release and the protocol, as in{" "}
-            <code>ezvpn X.Y.Z (protocol N)</code>. The Apple, Android and
-            Windows apps show the same number in their footer, after the core
-            version: <code>core X.Y.Z · protocol N</code>.
+            <code>ezvpn X.Y.Z (protocol N)</code>. The apps show the same number
+            after the core version, as in <code>core X.Y.Z · protocol N</code>:
+            in the footer on Apple and Android, and under the app's name at the
+            top of the profile list on Windows.
           </p>
           <p>When an upgrade changes the protocol version:</p>
           <Steps>
@@ -575,8 +575,10 @@ relay_urls = ["https://relay.example.com"]
                 <code>flexaccess-keys generate-server-key</code>,
                 <>
                   <code>-o, --output &lt;PATH&gt;</code> writes a new
-                  authentication key for the server. <code>--force</code>{" "}
-                  overwrites an existing file; <code>--json</code>.
+                  authentication key for the server; <code>--force</code>{" "}
+                  overwrites an existing file. <code>--json</code>, without{" "}
+                  <code>-o</code>, prints the fingerprint and the private key as
+                  JSON instead of writing a file.
                 </>,
               ],
               [

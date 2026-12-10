@@ -341,7 +341,7 @@ export function TrayMock({ caption }: { caption: ReactNode }) {
               <span style={{ display: "flex", gap: 12 }}>
                 ✓ work
                 <span className="m-note" style={{ marginLeft: "auto" }}>
-                  Connected · 10.77.0.2
+                  Connected
                 </span>
               </span>
             ),

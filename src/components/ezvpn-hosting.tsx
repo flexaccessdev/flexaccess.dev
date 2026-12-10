@@ -57,11 +57,11 @@ export function EzvpnHosting() {
       <div className="product-prose">
         <p>
           Install the server on an always-on machine at home, such as a home
-          server or a Raspberry Pi with a 64-bit OS, and reach the home LAN from
-          anywhere: the NAS, the router's admin page, printers and cameras, each
-          at the address it already has. Nothing changes on the router: no port
-          forwarding and no dynamic DNS, and it works behind CGNAT. Set up
-          forwarding once with{" "}
+          server or a Raspberry Pi with a current 64-bit OS, and reach the home
+          LAN from anywhere: the NAS, the router's admin page, printers and
+          cameras, each at the address it already has. Nothing changes on the
+          router: no port forwarding and no dynamic DNS, and it works behind
+          CGNAT. Set up forwarding once with{" "}
           <a href={guidePath("ezvpn", "site-gateway")}>
             Reach the whole site LAN
           </a>

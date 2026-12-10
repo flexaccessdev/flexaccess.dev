@@ -307,8 +307,9 @@ ezvpn server list`}
         <>
           <p>
             <code>ezvpn.exe</code> is a console program, not a native service,
-            so <code>sc.exe create</code> pointed at it fails. Use a wrapper
-            such as <a href="https://git.nssm.cc/nssm/nssm">NSSM</a> (
+            so a service made with <code>sc.exe create</code> pointed at it
+            fails to start. Use a wrapper such as{" "}
+            <a href="https://nssm.cc/">NSSM</a> (
             <code>winget install --id NSSM.NSSM</code>), shown here;{" "}
             <a href="https://github.com/winsw/winsw">WinSW</a> works too.{" "}
             <code>wintun.dll</code> must be next to <code>ezvpn.exe</code> or on
@@ -422,10 +423,10 @@ nssm remove  ezvpn-server confirm   # uninstall`}
           </Steps>
           <p>
             NSSM restarts the server if it exits, and the service starts at
-            boot. The log rotates at each start and at 10 MiB; nothing deletes
-            the old files. Redirect <code>AppStderr</code> only: adding{" "}
-            <code>AppStdout</code> with online rotation can leave the service
-            stuck in "stop pending".
+            boot. The log rotates once it reaches 10 MiB, while the service runs
+            or at its next start; nothing deletes the old files. Redirect{" "}
+            <code>AppStderr</code> only: adding <code>AppStdout</code> with
+            online rotation can leave the service stuck in "stop pending".
           </p>
           <p>
             <strong>Upgrading:</strong> stop the service, run the installer
@@ -538,8 +539,9 @@ New-NetFirewallRule -DisplayName "ezvpn clients RDP" -Direction Inbound -Action 
             Each client is identified by <code>--instance &lt;NAME&gt;</code>{" "}
             (default <code>default</code>), so run one service per instance as
             above; <code>ezvpn client list</code> shows them together. A stopped
-            instance may show as <code>not responding (stale lock)</code> for a
-            while. More in{" "}
+            instance stays listed as <code>not responding (stale lock)</code>{" "}
+            until it is started again: its lock file is kept, and on Linux and
+            macOS a reboot clears it. More in{" "}
             <a href="/ezvpn/cli#instances">Several clients on one host</a>.
           </p>
         </>
