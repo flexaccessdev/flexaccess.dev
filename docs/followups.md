@@ -29,10 +29,3 @@ another repo, or that were left out of the site on purpose. Work an item in its 
 - **Privacy & Security mentions.** `docs/building.md:104` and the comment at
   `TunnelListView.swift:202` still send the user to Privacy & Security; on macOS 15 the
   extension is approved under General › Login Items & Extensions, as the site says.
-
-## flextunnel
-
-- **README quick mode.** "each side shows its key's fingerprint for the other's prompt":
-  the client prints its public key ID, the server its endpoint ID and key fingerprint.
-- **`server.toml.example:148-149`** says a bracketed `[::1]` host-alias value "would fail
-  to parse"; the code accepts it.
