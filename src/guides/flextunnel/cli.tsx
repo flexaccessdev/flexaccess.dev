@@ -49,8 +49,8 @@ const text: GuideText = {
             <code>C:\Program Files\flextunnel</code>, which is why the installer
             needs an Administrator PowerShell; running <code>flextunnel</code>{" "}
             afterwards does not. Prebuilt binaries cover Linux on amd64 and
-            arm64 with glibc 2.38 or newer (Debian 13, Ubuntu 24.04, and later),
-            Apple Silicon Macs, and 64-bit Windows; each is on the{" "}
+            arm64 with glibc 2.28 or newer (RHEL 8, Debian 10, Ubuntu 20.04, and
+            later), Apple Silicon Macs, and 64-bit Windows; each is on the{" "}
             <a href={`${REPO}/releases`}>GitHub Releases</a> page.
           </p>
           <h3>Install a specific release or download only</h3>
@@ -68,9 +68,11 @@ const text: GuideText = {
 & $install vX.Y.Z`}
           />
           <p>
-            <code>--download-only</code> (<code>-DownloadOnly</code> in
-            PowerShell), alone or with a tag, saves the binary to the current
-            directory without installing it.
+            In place of the tag, <code>--prerelease</code> (
+            <code>-PreRelease</code> in PowerShell) installs the newest release,
+            prereleases included. <code>--download-only</code> (
+            <code>-DownloadOnly</code>), alone or with a tag, saves the binary
+            to the current directory without installing it.
           </p>
           <p>
             A container image is published too, for running a server; see{" "}
