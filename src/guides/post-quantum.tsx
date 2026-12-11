@@ -11,15 +11,16 @@ const LOOKUP_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/relays-and-
  * a release changes what is covered. The page names no versions and keeps no
  * history: it says what the current releases do.
  */
-export const REVIEWED = "9 December 2026";
+export const REVIEWED = "11 December 2026";
 
 /**
  * When n0's public relays and its dns.iroh.link lookup server were last
- * probed for ML-KEM key exchange (openssl s_client -groups, 00:08 UTC on
- * 5 December 2026). n0 can upgrade them at any time: re-probe before
+ * probed for their key exchange (openssl s_client -tls1_3 -groups
+ * MLKEM1024:X25519MLKEM768, then MLKEM1024 alone, 16:28 UTC on
+ * 11 December 2026). n0 can change them at any time: re-probe before
  * changing it.
  */
-const N0_CHECKED = "5 December 2026 (UTC)";
+const N0_CHECKED = "11 December 2026 (UTC)";
 
 /** What is post-quantum and what is not, in the current releases. */
 const text: GuideText = {
@@ -84,7 +85,7 @@ const text: GuideText = {
               ["Keys", "ML-DSA-87 key files in the flexaccess-keys format"],
             ]}
           />
-          <h3>Metadata: not post-quantum</h3>
+          <h3>Metadata: not fully post-quantum</h3>
           <p>
             Some of what it takes to find and reach a peer is classical, and
             mDNS, like a relay reached over plain <code>http://</code> or{" "}
@@ -112,10 +113,10 @@ const text: GuideText = {
                   relay token, which grants use of the relay, not of your server
                 </>,
                 <>
-                  TLS with classical certificates, and X25519 with a server that
-                  lacks ML-KEM-1024, as public relays do; nothing at all for an{" "}
-                  <code>http://</code> or <code>ws://</code> URL, which is
-                  accepted only without a token
+                  TLS with a post-quantum key exchange, the hybrid
+                  X25519MLKEM768 with public relays, but classical certificates;
+                  nothing at all for an <code>http://</code> or{" "}
+                  <code>ws://</code> URL, which is accepted only without a token
                 </>,
               ],
               [
@@ -132,7 +133,7 @@ const text: GuideText = {
                   where the system is set to encrypted DNS; if the system's
                   nameservers fail, Cloudflare, Google or Quad9 get the query,
                   over plain DNS or DNS over HTTPS. Publishing: HTTPS to{" "}
-                  <code>dns.iroh.link</code>, with X25519
+                  <code>dns.iroh.link</code>, with X25519MLKEM768
                 </>,
               ],
               [
@@ -226,15 +227,19 @@ const text: GuideText = {
             Each endpoint keeps its own TLS connection to its relay, separate
             from the end-to-end connection it relays. That TLS, and with the
             default relays the HTTPS by which a server publishes its address
-            record to n0, uses ML-KEM-1024 only with a server that offers it and
-            falls back to X25519 with one that does not. The stock{" "}
-            <code>iroh-relay</code> does not speak ML-KEM, and neither did n0's
-            services when checked on {N0_CHECKED}: its four public relays and{" "}
-            <code>dns.iroh.link</code>, where servers publish, each picked
-            X25519 when offered ML-KEM-1024 or the hybrid X25519MLKEM768, and
-            the relays refused a handshake offering ML-KEM-1024 alone. So in
-            practice it is X25519, until n0 upgrades them. The relays'
-            certificates are classical (ECDSA or RSA) too.
+            record to n0, takes a post-quantum key exchange or none at all:
+            ML-KEM-1024 with a server that offers it, otherwise the hybrid
+            X25519MLKEM768, and never a classical key exchange alone. The stock{" "}
+            <code>iroh-relay</code> serving its own TLS speaks the hybrid from
+            version 1.7.0, as Cloudflare's edge does for a relay behind a
+            Cloudflare Tunnel; a relay or front that speaks neither is not
+            reached. n0's services speak the hybrid too: checked on {N0_CHECKED}
+            , its four public relays and <code>dns.iroh.link</code>, where
+            servers publish, each picked X25519MLKEM768 when offered it with
+            ML-KEM-1024, and none completed a handshake offering ML-KEM-1024
+            alone. So in practice it is the hybrid, whose ML-KEM half is
+            ML-KEM-768: post-quantum, but short of the ML-KEM-1024 that CNSA 2.0
+            asks for. The relays' certificates are classical (ECDSA or RSA).
           </p>
           <p>It carries no traffic, but it does carry metadata:</p>
           <ul>
@@ -259,11 +264,12 @@ const text: GuideText = {
           </p>
           <p>
             Someone who records these connections today and breaks X25519 later
-            could read that metadata and the token; rotating the token limits
-            how long a recovered one is useful. Someone with a quantum computer
-            at connection time could pose as a relay, through its classical
-            certificate, and receive the token. Neither gives them your traffic
-            or lets them pass either end's authentication.
+            still faces the hybrid's ML-KEM-768, so the recording does not give
+            up that metadata or the token. Someone with a quantum computer at
+            connection time could pose as a relay, through its classical
+            certificate, and receive the token; rotating the token limits how
+            long a captured one is useful. Neither gives them your traffic or
+            lets them pass either end's authentication.
           </p>
           <h3 id="address-lookup">Address lookup</h3>
           <p>
@@ -291,10 +297,11 @@ const text: GuideText = {
             much they send.
           </p>
           <p>
-            Closing this needs a relay that speaks ML-KEM-1024 and presents an
-            ML-DSA-87 certificate. It is not implemented, as it means building
-            and maintaining a relay of our own for metadata only; the{" "}
-            <a href={`${CRYPTO_DOC}#not-implemented-closing-the-relay-tls-too`}>
+            Bringing this to the CNSA 2.0 level needs a relay that speaks
+            ML-KEM-1024 and presents an ML-DSA-87 certificate. It is not
+            implemented, as it means building and maintaining a relay of our own
+            for metadata only; the{" "}
+            <a href={`${CRYPTO_DOC}#relay-tls-what-is-closed-and-what-is-not`}>
               inventory
             </a>{" "}
             lays out the path.
@@ -377,14 +384,15 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            Two classical outcomes are possible only when one end is not one of
-            these tools:
+            Two outcomes short of the algorithms above are possible only when
+            one end is not one of these tools:
           </p>
           <ul>
             <li>
-              A client dialing a program that picks X25519 can complete that
-              handshake, but refuses the server's proof on it, so it closes the
-              connection before sending its key, its proof or any data.
+              A client dialing a program that picks the hybrid X25519MLKEM768
+              over ML-KEM-1024 can complete that handshake, but refuses the
+              server's proof on it, so it closes the connection before sending
+              its key, its proof or any data.
             </li>
             <li>
               A dialer that offers only AES-128-GCM can get it, because iroh

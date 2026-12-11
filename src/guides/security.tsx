@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 const CRYPTO_DOC =
   "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs/cryptography.md";
+const SELF_HOSTING_DOC =
+  "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs/self-hosting.md";
 
 /**
  * What protects a connection, and what is still classical: the same for both
@@ -55,11 +57,16 @@ export function ConnectionSecurity({
           long-lived client ID can be linked.
         </li>
         <li>
-          <strong>The TLS to relays and address lookup services</strong> uses
-          X25519 when they offer nothing better, as the public relays and the
-          stock <code>iroh-relay</code> do today. It carries which endpoint uses
-          which relay and, with custom relays, the shared relay token; rotating
-          the token limits what a later break could expose.
+          <strong>
+            The certificates of relays and address lookup services
+          </strong>{" "}
+          are ECDSA or RSA, from the public web PKI. The key exchange of the TLS
+          to them is post-quantum, the hybrid X25519MLKEM768, with no classical
+          one to fall back to, so a connection recorded today is not exposed by
+          a later break of X25519; but someone able to forge a certificate at
+          connection time could pose as a relay. That TLS carries which endpoint
+          uses which relay and, with custom relays, the shared relay token;
+          rotating the token limits how long a captured one is useful.
         </li>
       </ul>
       <p>
@@ -79,11 +86,23 @@ export function RelayTlsNote() {
   return (
     <>
       A relay reached over HTTPS, or the proxy or CDN in front of it, must offer
-      TLS 1.3 with X25519 or ML-KEM-1024 key exchange and the cipher suite{" "}
-      <code>TLS_AES_256_GCM_SHA384</code> or <code>TLS_AES_128_GCM_SHA256</code>
-      . A front limited to TLS 1.2, or to P-256 / P-384, or to ChaCha20, fails
-      the handshake even though the relay is up. Upstream{" "}
-      <code>iroh-relay</code> and Cloudflare work as configured by default.
+      TLS 1.3 with a post-quantum key exchange, X25519MLKEM768 or ML-KEM-1024,
+      and the cipher suite <code>TLS_AES_256_GCM_SHA384</code> or{" "}
+      <code>TLS_AES_128_GCM_SHA256</code>. There is no classical key exchange to
+      fall back to. <code>iroh-relay</code> 1.7.0 or later serving its own TLS
+      works as configured by default, and so does a relay behind a Cloudflare
+      Tunnel, whatever its <code>iroh-relay</code> version, since the TLS ends
+      at Cloudflare's edge. An older <code>iroh-relay</code> serving its own
+      TLS, or a front limited to TLS 1.2, to classical key exchange (X25519,
+      P-256, P-384) or to ChaCha20, fails the handshake even though the relay
+      answers <code>curl</code> and a browser: starting up then fails with{" "}
+      <code>did not come online within …: no home relay selected</code>. Give an
+      HTTPS relay a host name: at a bracketed IPv6 address, such as{" "}
+      <code>https://[2001:db8::1]</code>, no relay is reached. The{" "}
+      <a href={`${SELF_HOSTING_DOC}#production-relay-with-tls`}>
+        self-hosting guide
+      </a>{" "}
+      shows how to check a relay.
     </>
   );
 }

@@ -227,7 +227,7 @@ export const ezvpn: Product = {
     {
       group: "Security & performance",
       title: "Post-quantum resistant",
-      body: "The key exchange is ML-KEM-1024 and both ends authenticate with ML-DSA-87, the CNSA 2.0 post-quantum algorithms, so recorded traffic and the handshake are built to hold up against a future quantum computer. iroh's Ed25519 endpoint IDs and the TLS to relays are still classical; they carry routing, metadata and the relay token, not your traffic.",
+      body: "The key exchange is ML-KEM-1024 and both ends authenticate with ML-DSA-87, the CNSA 2.0 post-quantum algorithms, so recorded traffic and the handshake are built to hold up against a future quantum computer. iroh's Ed25519 endpoint IDs and the relays' certificates are still classical, and the TLS to relays takes the post-quantum hybrid X25519MLKEM768 rather than ML-KEM-1024; they carry routing, metadata and the relay token, not your traffic.",
     },
     {
       group: "Security & performance",
@@ -491,7 +491,7 @@ export const flextunnel: Product = {
     {
       group: "Security",
       title: "Post-quantum resistant",
-      body: "The key exchange is ML-KEM-1024 and both ends authenticate with ML-DSA-87, the CNSA 2.0 post-quantum algorithms, so recorded traffic and the handshake are built to hold up against a future quantum computer. iroh's Ed25519 endpoint IDs and the TLS to relays are still classical; they carry routing, metadata and the relay token, not your traffic.",
+      body: "The key exchange is ML-KEM-1024 and both ends authenticate with ML-DSA-87, the CNSA 2.0 post-quantum algorithms, so recorded traffic and the handshake are built to hold up against a future quantum computer. iroh's Ed25519 endpoint IDs and the relays' certificates are still classical, and the TLS to relays takes the post-quantum hybrid X25519MLKEM768 rather than ML-KEM-1024; they carry routing, metadata and the relay token, not your traffic.",
     },
     {
       group: "Security",
