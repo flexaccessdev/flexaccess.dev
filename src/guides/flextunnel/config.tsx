@@ -1037,9 +1037,10 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
           <p>
             The server rewrites a matching name to the value and keeps the port.
             Keys are exact names or <code>*.suffix</code> wildcards (an exact
-            key wins); write IPv6 values without brackets. The name must be
-            routed by the client's destination and allowed by the server, and
-            sent unresolved (<code>socks5h://</code>
+            key wins); write IPv6 values without brackets, as the server refuses
+            to start on a bracketed one. The name must be routed by the client's
+            destination and allowed by the server, and sent unresolved (
+            <code>socks5h://</code>
             ).
           </p>
         </>

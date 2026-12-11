@@ -394,8 +394,23 @@ ezvpn server list            # server instances on this host`}
           <p>
             A client finds the server by endpoint ID, then iroh hole-punches a
             direct path when it can, and falls back to a relay when it cannot.
-            Traffic stays end-to-end encrypted, so a relay cannot read it. With
-            no relay settings, both ends use the public default relays and
+            Traffic stays end-to-end encrypted, so a relay cannot read it.
+          </p>
+          <p>
+            ezvpn is built for the direct path. A relay is the last resort, for
+            the few networks that leave no direct path, such as some
+            carrier-grade NATs or networks that block UDP, and a tunnel that
+            stays on one works as best effort. The public default relays limit
+            the rate of what they carry. A relay of your own need not, but even
+            through one a packet the relay connection cannot take at once is
+            dropped rather than queued, so that a slow relay never holds up a
+            direct path. The tunnel does not send it again: TCP inside the
+            tunnel retransmits, and a UDP application gets it back only if it
+            retries itself. <code>ezvpn client status</code> shows the path in
+            use.
+          </p>
+          <p>
+            With no relay settings, both ends use the public default relays and
             iroh's{" "}
             <a href="https://docs.iroh.computer/concepts/address-lookup">
               address lookup
