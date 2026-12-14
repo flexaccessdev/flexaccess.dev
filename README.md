@@ -50,10 +50,10 @@ The build runs `react-router build`, then three post-build steps:
 The user guides for both tools and their apps live here, not in the product repos, which keep only their development docs. A product's landing page ends in a slash (`/ezvpn/`, `/flextunnel/`) and its guides sit under it (`/ezvpn/server`, `/flextunnel/ios`, …): `ezvpn/index.html` shares its folder with the guides, so GitHub Pages serves it from the directory and redirects `/ezvpn` there.
 
 - `src/guides/catalog.ts` — every guide's slug, title, one-line description and group; the landing pages, the guide footers and the page titles read it
-- `src/guides/<product>/<slug>.tsx` — one guide each, a `GuideText`: an intro and sections with stable `id`s (the product repos link to them)
+- `src/guides/<product>/<slug>.tsx` — one guide each, a `GuideText`: an intro and sections with stable `id`s (the product repos link to them). A subheading inside a section is an `<h3 id="…">` in its body: the contents list it under the section, and the build fails on one without an `id` or on an `id` used twice in a page
 - `src/guides/visuals.tsx` — `Steps`, `Ui`, `UiPath`, `Callout`, `Table`, and `Still` for the few screenshots
 - `src/guides/mockups.tsx` — the kit the apps' screens are drawn with; each guide with pictures has its own `<slug>-mockups.tsx`
-- `src/components/guide.tsx` — the guide layout: title, the sticky "On this page" contents, the sections, and the product's other guides
+- `src/components/guide.tsx` — the guide layout: title, the sticky "On this page" contents (`use-contents.tsx`: the sections and, under each, its subheadings), the sections, and the product's other guides
 
 A new guide needs its catalog entry, its content file, a route module in `src/routes/` (copy an existing one), and its path in `src/routes.ts` and `site.config.mjs`.
 

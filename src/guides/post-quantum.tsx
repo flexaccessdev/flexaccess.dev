@@ -48,7 +48,7 @@ const text: GuideText = {
       title: "At a glance",
       body: (
         <>
-          <h3>Your data: post-quantum</h3>
+          <h3 id="your-data">Your data: post-quantum</h3>
           <p>
             What you send through the tunnel, which server you are talking to,
             and who is allowed to connect at all are protected end to end with
@@ -85,7 +85,7 @@ const text: GuideText = {
               ["Keys", "ML-DSA-87 key files in the flexaccess-keys format"],
             ]}
           />
-          <h3>Metadata: not fully post-quantum</h3>
+          <h3 id="metadata">Metadata: not fully post-quantum</h3>
           <p>
             Some of what it takes to find and reach a peer is classical, and
             mDNS, like a relay reached over plain <code>http://</code> or{" "}

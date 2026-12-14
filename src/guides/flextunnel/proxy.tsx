@@ -221,7 +221,7 @@ git config --global http.https://git.corp.example/.proxy socks5h://127.0.0.1:108
             If Firefox's DNS over HTTPS is on, exempt your internal suffixes
             from it, or routed names fail.
           </p>
-          <h3>FoxyProxy: only some sites</h3>
+          <h3 id="foxyproxy">FoxyProxy: only some sites</h3>
           <p>
             The FoxyProxy extension sends only the domains you list through
             flextunnel. Add a proxy entry with <Ui>Type</Ui> <code>SOCKS5</code>
@@ -242,7 +242,7 @@ git config --global http.https://git.corp.example/.proxy socks5h://127.0.0.1:108
             <strong>Proxy by Patterns</strong>; until then the patterns are not
             used.
           </p>
-          <h3>Phones</h3>
+          <h3 id="phones">Phones</h3>
           <p>
             On Android, the flextunnel app runs the SOCKS5 proxy for other apps;
             its guide covers{" "}
@@ -349,7 +349,7 @@ Host workstation
             which has no <code>client nc</code>, use its SOCKS port with OpenBSD
             netcat: <code>ProxyCommand nc -X 5 -x 127.0.0.1:1080 %h %p</code>.
           </p>
-          <h3>ssh's own forwards</h3>
+          <h3 id="ssh-forwards">ssh's own forwards</h3>
           <p>
             Once ssh rides the tunnel, its forwards reach further from the ssh
             host's network:
@@ -421,7 +421,7 @@ remote_port = 5432`}
             <a href="/flextunnel/config#port-forwards">Port forwards</a> for the
             details.
           </p>
-          <h3>A socat adapter</h3>
+          <h3 id="socat">A socat adapter</h3>
           <p>
             For a temporary forward without editing the config,{" "}
             <code>socat</code> can dial through the SOCKS5 listener and send the
@@ -466,7 +466,7 @@ local_port  = 25432
 remote_host = "db-b.corp.example"
 remote_port = 5432`}
           />
-          <h3>Linux and macOS</h3>
+          <h3 id="bind-linux-macos">Linux and macOS</h3>
           <p>
             On Linux, further <code>127.x.y.z</code> addresses can be bound
             directly. On macOS, add them to <code>lo0</code> first (they do not
@@ -486,7 +486,7 @@ socat TCP-LISTEN:5432,bind=127.0.0.3,reuseaddr,fork TCP:127.0.0.1:25432`}
             Apps can now use <code>127.0.0.2:5432</code> and{" "}
             <code>127.0.0.3:5432</code>.
           </p>
-          <h3>Windows</h3>
+          <h3 id="bind-windows">Windows</h3>
           <p>
             <code>netsh interface portproxy</code> can expose a forward on
             another address while the IP Helper service (<code>iphlpsvc</code>)

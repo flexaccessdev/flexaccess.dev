@@ -1925,6 +1925,17 @@
   font-weight: 600;
 }
 
+/* A section's subheadings, indented under it on the same rail */
+.contents ol a {
+  padding: 3px 12px 3px 26px;
+  font-size: 0.94em;
+}
+
+.contents li[data-open] > a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .toc-folded,
 .toc-folded-group {
   display: none;

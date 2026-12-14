@@ -491,7 +491,7 @@ const text: GuideText = {
             a SOCKS5 nor an HTTP port, the client serves only its port forwards,{" "}
             <code>client nc</code> and the control panel.
           </p>
-          <h3>Running more than one client</h3>
+          <h3 id="multiple-clients">Running more than one client</h3>
           <p>
             One client reaches every server you configure, so one is usually
             enough. To run a second, give its config a different{" "}
@@ -582,7 +582,7 @@ local_port  = 5432
 remote_host = "db.corp.example"
 remote_port = 5432`}
           />
-          <h3>Top-level keys</h3>
+          <h3 id="client-top-level">Top-level keys</h3>
           <Table
             head={["Key", "Type, default", "Meaning"]}
             rows={[
@@ -679,7 +679,7 @@ remote_port = 5432`}
               ),
             ]}
           />
-          <h3>[[destinations]]</h3>
+          <h3 id="destinations">[[destinations]]</h3>
           <Table
             head={["Key", "Type, default", "Meaning"]}
             rows={[
@@ -743,7 +743,7 @@ remote_port = 5432`}
               ),
             ]}
           />
-          <h3>[[forwards]]</h3>
+          <h3 id="forwards">[[forwards]]</h3>
           <Table
             head={["Key", "Type, default", "Meaning"]}
             rows={[
@@ -1173,7 +1173,7 @@ relay_auth_token = "shared-relay-secret"   # optional`}
               <RelayTlsNote />
             </li>
           </ul>
-          <h3>Per-destination relays</h3>
+          <h3 id="per-destination-relays">Per-destination relays</h3>
           <p>
             A destination with its own <code>relay_urls</code> uses only its own
             token and discovery setting, so servers on different relays can

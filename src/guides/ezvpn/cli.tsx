@@ -196,7 +196,7 @@ sudo ezvpn client start --default-config     # vpn_client.toml in the system con
             Devices in those ranges are then reached at their own addresses, as
             long as the server host forwards them.
           </p>
-          <h3>An IPv6-only client through NAT64</h3>
+          <h3 id="nat64">An IPv6-only client through NAT64</h3>
           <p>
             With a NAT64 on the server's side, set the system's DNS to a DNS64
             resolver (such as Google's <code>2001:4860:4860::6464</code>) and
@@ -482,7 +482,7 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
             <code>Name=tun*</code>.
           </p>
 
-          <h3>iOS and Android</h3>
+          <h3 id="split-dns-mobile">iOS and Android</h3>
           <p>
             The mobile apps are the exception, because the OS leaves no other
             way. The iOS app applies split DNS in the tunnel itself, with match
@@ -528,7 +528,7 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
       title: "Command reference",
       body: (
         <>
-          <h3>
+          <h3 id="client-start">
             <code>ezvpn client start</code>
           </h3>
           <Table
@@ -661,7 +661,7 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
               ],
             ]}
           />
-          <h3>Other client commands</h3>
+          <h3 id="other-commands">Other client commands</h3>
           <Table
             head={["Command", "Options"]}
             rows={[

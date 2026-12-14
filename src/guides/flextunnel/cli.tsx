@@ -55,7 +55,9 @@ const text: GuideText = {
             Linux and macOS (<code>.gz</code>) and zipped for Windows (
             <code>.zip</code>).
           </p>
-          <h3>Install a specific release or download only</h3>
+          <h3 id="install-release">
+            Install a specific release or download only
+          </h3>
           <p>
             To pin a release, pass its tag in place of <code>vX.Y.Z</code>; the
             installers take v0.0.133 or later, the releases that ship their
@@ -480,7 +482,7 @@ loginctl enable-linger "$USER"`}
             code={`systemctl --user restart flextunnel-client
 journalctl --user -u flextunnel-client -f     # follow its log`}
           />
-          <h3>More than one client</h3>
+          <h3 id="more-than-one-client">More than one client</h3>
           <p>
             A second client is only needed for a second set of local ports. Give
             each config its own <code>name</code> and ports, and use a template
