@@ -56,7 +56,9 @@ function outline(text: GuideText): OutlineSection[] {
  * The "On this page" list of a page's sections and, under each, the
  * subheadings (`<h3 id>`) of its body. It marks the heading being read: the
  * last to have passed the top third of the window, or the last of the page
- * once it is scrolled to the bottom.
+ * once it is scrolled to the bottom. The mark follows the reading position,
+ * not the link last clicked: after a click on a heading, it can sit on the
+ * next one when that is close below.
  */
 export function useContents(text: GuideText) {
   const sections = useMemo(() => outline(text), [text]);
@@ -91,11 +93,16 @@ export function useContents(text: GuideText) {
   // The sidebar scrolls on its own when it is taller than the window: keep
   // the marked heading inside what it shows.
   useEffect(() => {
-    const link = document.querySelector<HTMLElement>(
-      '.toc a[aria-current="location"]',
+    const sidebar = document.querySelector<HTMLElement>(".toc");
+    if (!sidebar || sidebar.clientHeight === 0) return;
+    const link = sidebar.querySelector<HTMLElement>(
+      'a[aria-current="location"]',
     );
-    const sidebar = link?.closest<HTMLElement>(".toc");
-    if (!link || !sidebar || sidebar.clientHeight === 0) return;
+    if (!link) {
+      // Above the first section: back to the top of the sidebar.
+      sidebar.scrollTop = 0;
+      return;
+    }
     const margin = 48;
     const linkBox = link.getBoundingClientRect();
     const sidebarBox = sidebar.getBoundingClientRect();
