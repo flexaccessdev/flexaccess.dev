@@ -188,6 +188,19 @@ routed_domains          = ["web", "db"]`}
             code={`docker compose up -d
 docker compose logs flextunnel     # the endpoint ID and fingerprint, to give to clients`}
           />
+          <Callout kind="warn" title="One container per identity key">
+            <p>
+              Two servers must never run with one identity key. Run exactly one
+              container with these files: don't scale the service with{" "}
+              <code>docker compose up --scale flextunnel=2</code> or{" "}
+              <code>deploy.replicas</code>, and don't copy the directory to a
+              second project or host and start it there too. To reach the
+              services of several projects, attach this one server to each
+              project's network (
+              <a href="#docker-networks">Other projects and the host</a>). For a
+              second server, make new keys for it.
+            </p>
+          </Callout>
           <h3 id="docker-client">Connect to the project from a client</h3>
           <p>
             On the client, send the same two names to this server, and forward a
@@ -302,9 +315,9 @@ kind: Deployment
 metadata:
   name: flextunnel
 spec:
-  replicas: 1
+  replicas: 1          # never more: one server per identity key
   strategy:
-    type: Recreate
+    type: Recreate     # stop the old pod before starting the new one
   selector:
     matchLabels:
       app: flextunnel
@@ -337,13 +350,48 @@ spec:
 kubectl logs deploy/flextunnel                # the endpoint ID and fingerprint
 kubectl rollout restart deploy/flextunnel     # after editing the ConfigMap`}
           />
+          <Callout kind="warn" title="One pod per identity key">
+            <p>
+              Two servers must never run with one identity key. The endpoint ID
+              would then name two servers, and a client could reach either one.
+              When a client notices this, the server stops and will not start
+              again until you clear the conflict (see{" "}
+              <a href="/flextunnel/server#reconnects">
+                Restarts and duplicate IDs
+              </a>
+              ). In a cluster, each of these runs a second server with the same
+              key:
+            </p>
+            <ul>
+              <li>
+                <code>replicas: 2</code> or more, a{" "}
+                <code>kubectl scale deploy/flextunnel --replicas=2</code>, or a
+                HorizontalPodAutoscaler on the Deployment.
+              </li>
+              <li>
+                The default <code>RollingUpdate</code> strategy, which starts
+                the new pod before it stops the old one. <code>Recreate</code>{" "}
+                stops the old one first, and clients redial on their next
+                request.
+              </li>
+              <li>A DaemonSet, which runs a pod on every node.</li>
+              <li>
+                The same <code>flextunnel-keys</code> Secret used by a second
+                Deployment, or created in another namespace or cluster.
+              </li>
+            </ul>
+            <p>
+              To run more servers, such as one per namespace or per group of
+              clients, make new keys for each one and give it its own Secret and
+              Deployment. To check that only one pod is running:
+            </p>
+            <CodeBlock
+              code={`kubectl get deploy flextunnel -o jsonpath='{.spec.replicas} {.spec.strategy.type}{"\\n"}'
+#   → 1 Recreate
+kubectl get pods -l app=flextunnel    # one pod`}
+            />
+          </Callout>
           <ul>
-            <li>
-              <strong>One replica, recreated.</strong> Two servers must never
-              run with one identity key, and a rolling update would start the
-              new pod before stopping the old one. <code>Recreate</code> stops
-              the old one first. Clients redial on their next request.
-            </li>
             <li>
               <strong>Names.</strong> The server resolves with the cluster's
               DNS, so clients ask for a Service by its full name, such as{" "}
@@ -565,6 +613,21 @@ curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/servers/cluster/
                   <code>docker compose logs</code>: a client whose key is not in{" "}
                   <code>authorized_clients</code> is turned away there, and a
                   server that failed to start says why.
+                </>,
+              ],
+              [
+                <>
+                  The server stops with{" "}
+                  <code>this server id was detected as a duplicate</code>
+                </>,
+                <>
+                  Another server runs with the same identity key: a second pod
+                  or container, or a copy of the keys somewhere else. Stop it,
+                  then clear the conflict as{" "}
+                  <a href="/flextunnel/server#reconnects">
+                    Restarts and duplicate IDs
+                  </a>{" "}
+                  describes.
                 </>,
               ],
             ]}
