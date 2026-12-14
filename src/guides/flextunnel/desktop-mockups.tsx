@@ -164,7 +164,7 @@ export function ClientMock({ caption }: { caption: ReactNode }) {
             side={
               <>
                 <MButton kind="link">Edit</MButton>
-                <MButton kind="danger">Delete</MButton>
+                <MButton kind="danger">Delete…</MButton>
                 <MToggle on />
               </>
             }
@@ -211,13 +211,6 @@ export function DestinationEditorMock({ caption }: { caption: ReactNode }) {
           <MField label="Name" value="nas" />
           <MField label="Server node id" value={NAS_ID} mono />
           <MField label="Server key" value={NAS_FP} mono />
-          <MField label="Routed domains" value="*.home.example" />
-          <MField label="Routed CIDRs" value="192.168.1.0/24" focus />
-          <MField
-            label=""
-            control={<MButton>Fetch from server</MButton>}
-            hint="Fills the two fields above with what the server routes."
-          />
           <MField
             label="Auth key"
             control={<MSelect>this mac</MSelect>}
@@ -229,6 +222,13 @@ export function DestinationEditorMock({ caption }: { caption: ReactNode }) {
             mono
             actions={<MButton kind="link">Copy</MButton>}
           />
+          <MField label="Routed domains" value="*.home.example" />
+          <MField label="Routed CIDRs" value="192.168.1.0/24" focus />
+          <MField
+            label=""
+            control={<MButton>Fetch from server</MButton>}
+            hint="Fills the two fields above with what the server routes."
+          />
           <MField
             label="Relay URLs"
             placeholder="comma-separated, optional — two or more for failover"
@@ -237,12 +237,12 @@ export function DestinationEditorMock({ caption }: { caption: ReactNode }) {
             label="Relay auth token"
             placeholder="optional, custom https:// or wss:// relays only"
           />
-          <MBar>
-            <MButton kind="primary">Save</MButton>
-            <MButton>Cancel</MButton>
-          </MBar>
         </MCard>
       </MSection>
+      <MBar>
+        <MButton kind="primary">Save</MButton>
+        <MButton>Cancel</MButton>
+      </MBar>
     </Window>
   );
 }

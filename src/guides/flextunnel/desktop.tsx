@@ -131,6 +131,14 @@ const text: GuideText = {
             proxies and port forwards.
           </p>
           <ClientMock caption="The client running with two connected destinations, the SOCKS5 proxy and a port forward. The pictures on this page are drawings of the macOS app; on Windows it looks the same in its own window." />
+          <p>
+            Tab moves between a form's fields, and in most forms Enter saves.
+            What an action did, or why it didn't work, is said in a bar at the
+            bottom of the window. A button that deletes something or copies a
+            secret key asks for a second click, and so does leaving a
+            destination's form or the server's settings with changes that aren't
+            saved.
+          </p>
         </>
       ),
     },
@@ -210,6 +218,13 @@ const text: GuideText = {
                 </>,
               ],
               [
+                <Ui>Auth key</Ui>,
+                <>
+                  The key to authenticate with, picked from the <Ui>Keys</Ui>{" "}
+                  list.
+                </>,
+              ],
+              [
                 <>
                   <Ui>Routed domains</Ui>, <Ui>Routed CIDRs</Ui>
                 </>,
@@ -217,13 +232,6 @@ const text: GuideText = {
                   Optional, comma-separated: further names or IP ranges to send
                   through this server, such as <code>*.corp.example</code> or{" "}
                   <code>10.0.0.0/8</code>.
-                </>,
-              ],
-              [
-                <Ui>Auth key</Ui>,
-                <>
-                  The key to authenticate with, picked from the <Ui>Keys</Ui>{" "}
-                  list.
                 </>,
               ],
               [
@@ -245,7 +253,7 @@ const text: GuideText = {
             Click <Ui>Save</Ui>. The server must authorize the key, by its{" "}
             <Ui>Public key ID</Ui>.
           </p>
-          <DestinationEditorMock caption="Adding the destination nas: its server node id and server key fingerprint, the domains and CIDRs to send through it, and the auth key." />
+          <DestinationEditorMock caption="Adding the destination nas: its server node id and server key fingerprint, the auth key, and the domains and CIDRs to send through it." />
 
           <p>
             Select a destination in the sidebar to see its state, its routes,
@@ -389,8 +397,8 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
       title: "Move destinations to another computer",
       body: (
         <p>
-          <Ui>Export</Ui> at the bottom of the sidebar saves the destinations
-          and port forwards to a JSON file; <Ui>Import</Ui> reads one back on
+          <Ui>Export…</Ui> at the bottom of the sidebar saves the destinations
+          and port forwards to a JSON file; <Ui>Import…</Ui> reads one back on
           another computer. Auth keys and relay tokens are not in the file, so
           you re-enter them after an import. Imported port forwards arrive
           switched off: switch on the ones you want.
