@@ -406,6 +406,27 @@ flextunnel client control -n work        # or by the client's name`}
             Looking never connects anything. To change destinations or forwards,
             edit the config and restart the client.
           </p>
+          <p>
+            For scripts, <code>client status</code> prints the same once and
+            exits, finding the client the same way. It adds each connected
+            destination's connection paths (direct or relay, and which is in
+            use) and the health of its custom relays.
+          </p>
+          <CodeBlock
+            code={`flextunnel client status                 # as text
+flextunnel client status --json          # as JSON
+flextunnel client status --json | jq '.connections.office.paths[] | select(.selected)'`}
+          />
+          <p>
+            With <code>--json</code> it prints <code>"state": "running"</code>{" "}
+            with the client's listeners, <code>destinations</code> and{" "}
+            <code>forwards</code>, and a <code>connections</code> object keyed
+            by destination name with each connected one's <code>paths</code> (
+            <code>kind</code> <code>direct</code> or <code>relay</code>,{" "}
+            <code>display</code>, <code>selected</code>) and{" "}
+            <code>custom_relays</code>. A client that is not running prints{" "}
+            <code>"state": "not_running"</code>; either way it exits 0.
+          </p>
         </>
       ),
     },

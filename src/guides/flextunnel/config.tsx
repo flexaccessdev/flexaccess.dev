@@ -294,6 +294,14 @@ const text: GuideText = {
                 "Attach the read-only terminal control panel to a running client.",
               ],
               [
+                <code>client status</code>,
+                <>
+                  Print a running client's status once, as text or with{" "}
+                  <code>--json</code>, including each connected destination's
+                  connection path.
+                </>,
+              ],
+              [
                 <code>client nc</code>,
                 <>
                   Relay stdin and stdout through a running client to a{" "}
@@ -502,16 +510,18 @@ const text: GuideText = {
     },
     {
       id: "control-and-nc",
-      title: "client control and client nc",
+      title: "client control, client status and client nc",
       body: (
         <>
           <p>
-            Both find a running client by the <code>name</code> in{" "}
+            All three find a running client by the <code>name</code> in{" "}
             <code>~/.config/flextunnel/client.toml</code> (or{" "}
             <code>default</code>), by the name in another config with{" "}
             <code>-c FILE</code>, or directly with <code>-n NAME</code>.{" "}
             <code>client control</code> is the{" "}
-            <a href="/flextunnel/cli#control-panel">control panel</a>.
+            <a href="/flextunnel/cli#control-panel">control panel</a>, and{" "}
+            <code>client status</code> prints the same once, also as JSON (see
+            there).
           </p>
           <CodeBlock
             code={`flextunnel client nc HOST PORT                # the client from ~/.config/flextunnel/client.toml
@@ -593,8 +603,8 @@ remote_port = 5432`}
                 </>,
                 <>
                   This client's instance name, used by{" "}
-                  <code>client control</code> and <code>client nc</code> to find
-                  it.
+                  <code>client control</code>, <code>client status</code> and{" "}
+                  <code>client nc</code> to find it.
                 </>,
               ),
               key(
