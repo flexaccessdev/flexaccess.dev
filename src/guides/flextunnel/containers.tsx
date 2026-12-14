@@ -153,15 +153,18 @@ flexaccess-keys show-server-key --private-key-file server-auth.key
             joins the project's network, where Docker's DNS answers for the
             service names. Mount the directory you just made at{" "}
             <code>/root/.config/flextunnel</code>, the config directory of the
-            image's user:
+            image's user. The project here is a small example, with a web server
+            and a database that publish no ports:
           </p>
           <CodeBlock
             title="compose.yaml"
             code={`services:
   web:
-    image: nginx          # your services, with no ports published
+    image: nginx
   db:
     image: postgres
+    environment:
+      POSTGRES_PASSWORD: demo-only   # for this example only; use a secret of your own
 
   flextunnel:
     image: ghcr.io/flexaccessdev/flextunnel:vX.Y.Z
@@ -185,6 +188,36 @@ routed_domains          = ["web", "db"]`}
             code={`docker compose up -d
 docker compose logs flextunnel     # the endpoint ID and fingerprint, to give to clients`}
           />
+          <p>
+            On the client, send the same two names to this server, and forward a
+            local port to the database, since <code>psql</code> speaks no proxy:
+          </p>
+          <CodeBlock
+            title="client.toml"
+            code={`socks_port    = 1080
+auth_key_file = "~/.config/flextunnel/client.key"
+
+[[destinations]]
+name               = "shop"
+server_node_id     = "SERVER_ENDPOINT_ID"
+server_fingerprint = "SERVER_KEY_FINGERPRINT"
+routed_domains     = ["web", "db"]
+
+[[forwards]]
+local_port  = 15432
+remote_host = "db"
+remote_port = 5432`}
+          />
+          <CodeBlock
+            code={`flextunnel client start -c client.toml
+
+curl -x socks5h://127.0.0.1:1080 http://web/
+PGPASSWORD=demo-only psql -h localhost -p 15432 -U postgres -c 'select version()'`}
+          />
+          <p>
+            The password is the one the example gave the database. flextunnel
+            carries the connection and leaves the database's own login as it is.
+          </p>
           <p>
             Replace <code>vX.Y.Z</code> with a release tag. The image is built
             for amd64 and arm64, and a pinned tag keeps the server on the
@@ -354,8 +387,9 @@ kubectl rollout restart deploy/flextunnel     # after editing the ConfigMap`}
       body: (
         <>
           <p>
-            On the client, the containerized server is a destination like any
-            other. Send it the same names the server allows:
+            On the client, a server in a cluster is a destination like any
+            other. Send it the same names the server allows; the Services here
+            are examples:
           </p>
           <CodeBlock
             title="client.toml"
@@ -381,8 +415,8 @@ curl -x socks5h://127.0.0.1:1080 http://grafana.monitoring.svc.cluster.local:300
 psql -h localhost -p 15432 -U app`}
           />
           <p>
-            For a Compose project, route its names instead, as in{" "}
-            <code>routed_domains = ["web", "db"]</code>. The{" "}
+            A Compose project works the same way with its own names, as in the{" "}
+            <a href="#docker">example above</a>. The{" "}
             <a href="/flextunnel/desktop">desktop</a>,{" "}
             <a href="/flextunnel/ios">iOS</a> and{" "}
             <a href="/flextunnel/android">Android</a> apps take the same

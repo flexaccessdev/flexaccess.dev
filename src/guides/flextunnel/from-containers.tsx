@@ -344,6 +344,17 @@ remote_port = 5432`}
             with a destination connected, and it uses no CPU to speak of while
             nothing is sent.
           </p>
+          <Callout title="These are examples to adapt">
+            <p>
+              The snippets below show where the client goes and how the job
+              finds it. They are not complete deployments: start-up order,
+              health checks and what should happen if the client stops are left
+              to your platform. In particular, a worker can start before the
+              proxy is listening. One that needs a private service in its first
+              moments should retry, or wait for the proxy port as the{" "}
+              <a href="#start">start script</a> does.
+            </p>
+          </Callout>
           <h3 id="kubernetes">Kubernetes</h3>
           <p>
             The containers of a pod share one loopback. Put the config in a
@@ -415,25 +426,17 @@ COPY client.toml /etc/flextunnel/client.toml`}
             code={`{
   "name": "flextunnel",
   "image": "ACCOUNT.dkr.ecr.REGION.amazonaws.com/flextunnel-client:vX.Y.Z",
-  "essential": false,
   "entryPoint": ["sh", "-c"],
   "command": [
     "exec flextunnel client start -c /etc/flextunnel/client.toml --auth-key \\"$FLEXTUNNEL_CLIENT_KEY\\""
   ],
   "secrets": [
     { "name": "FLEXTUNNEL_CLIENT_KEY", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT:secret:flextunnel-client-key" }
-  ],
-  "healthCheck": {
-    "command": ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8081' || exit 1"],
-    "interval": 5,
-    "retries": 3
-  }
+  ]
 },
 {
   "name": "worker",
   "image": "ACCOUNT.dkr.ecr.REGION.amazonaws.com/worker:latest",
-  "essential": true,
-  "dependsOn": [{ "containerName": "flextunnel", "condition": "HEALTHY" }],
   "environment": [
     { "name": "http_proxy", "value": "http://127.0.0.1:8081" },
     { "name": "https_proxy", "value": "http://127.0.0.1:8081" }
@@ -441,12 +444,10 @@ COPY client.toml /etc/flextunnel/client.toml`}
 }`}
           />
           <p>
-            The health check passes once the proxy port is open, and{" "}
-            <code>dependsOn</code> holds the worker back until then. With the
-            worker as the task's only essential container, the task ends when
-            the worker does, so the same definition serves a long-running
-            service and a run-to-completion task. The task's execution role
-            needs permission to read the secret.
+            Both containers are essential, which is the default, so the task
+            stops when either one does: a worker does not run on without its
+            tunnel, and a run-to-completion task ends when the worker exits. The
+            task's execution role needs permission to read the secret.
           </p>
           <h3 id="compose">Compose</h3>
           <p>
