@@ -446,7 +446,12 @@ docker logs -f flextunnel-server`}
             The mount also keeps the duplicate-ID blocklist across container
             restarts. Hosts the server reaches for clients are reached from the
             container's network, so a target on the host's own loopback needs{" "}
-            <code>--network host</code>.
+            <code>--network host</code>. To reach the services of a Compose
+            project or a Kubernetes cluster by their own names, see{" "}
+            <a href="/flextunnel/containers">
+              Reach services in Docker and Kubernetes
+            </a>
+            .
           </p>
         </>
       ),

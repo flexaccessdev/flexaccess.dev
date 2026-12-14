@@ -33,6 +33,7 @@ export const ezvpnSurfaces: Surface[] = [
 export const flextunnelSurfaces: Surface[] = [
   { id: "cli", label: "Command line", detail: "Linux · macOS · Windows" },
   { id: "linux-server", label: "Server on Linux", detail: "command line" },
+  { id: "containers", label: "Containers", detail: "Docker · Kubernetes" },
   { id: "desktop", label: "macOS and Windows app" },
   { id: "ios", label: "iOS app" },
   { id: "android", label: "Android app" },
@@ -113,6 +114,22 @@ export const flextunnelGuides: GuideInfo[] = [
       "Give a server its identity and authentication keys, authorize client keys, choose what clients reach, start it, and keep it running with systemd or a container. Plus relays and what protects the connection.",
     group: "Server on Linux",
     surfaces: ["linux-server"],
+  },
+  {
+    slug: "containers",
+    title: "Reach services in Docker and Kubernetes",
+    description:
+      "Run the server inside a Compose project or a Kubernetes cluster and reach its services by their own names, with no published ports or ingress. Plus kubectl through the tunnel, and what an authorized client can reach.",
+    group: "Containers",
+    surfaces: ["containers"],
+  },
+  {
+    slug: "from-containers",
+    title: "Reach private services from a container",
+    description:
+      "Run the client inside a container that cannot run a VPN, such as a serverless, GPU or CI job: add it to an image or run it as a sidecar in Kubernetes or Amazon ECS, give it a key, and point the job at its proxy. No TUN device, no capabilities, no root.",
+    group: "Containers",
+    surfaces: ["containers"],
   },
   {
     slug: "config",

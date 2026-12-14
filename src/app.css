@@ -2025,6 +2025,20 @@
   margin: 16px 0 20px;
 }
 
+/* A guide's column is narrower than a product page's, so a four-node diagram
+   shares the width instead of running past its frame. */
+@media (min-width: 721px) {
+  .guide-body .flow-node {
+    flex: 0 1 150px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .guide-body .flow-link {
+    min-width: 40px;
+  }
+}
+
 .guide-body .demo-caption {
   margin: -6px 0 22px;
 }

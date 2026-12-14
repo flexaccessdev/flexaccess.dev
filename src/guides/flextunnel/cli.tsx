@@ -79,8 +79,13 @@ const text: GuideText = {
             to the current directory without installing it.
           </p>
           <p>
-            A container image is published too, for running a server; see{" "}
-            <a href="/flextunnel/server#container">In a container</a>.
+            A container image is published too: for a server, see{" "}
+            <a href="/flextunnel/server#container">In a container</a>, and for a
+            client inside a container that cannot run a VPN, see{" "}
+            <a href="/flextunnel/from-containers">
+              Reach private services from a container
+            </a>
+            .
           </p>
           <p>
             The same tunnel also comes as a{" "}

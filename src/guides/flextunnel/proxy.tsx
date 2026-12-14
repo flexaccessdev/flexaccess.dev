@@ -186,7 +186,12 @@ git config --global http.https://git.corp.example/.proxy socks5h://127.0.0.1:108
             older than 1.24. For an API server on the flextunnel server itself,
             use <code>https://office.localhost.flextunnel.internal:6443</code>{" "}
             with a <code>tls-server-name</code> that matches the API server's
-            certificate.
+            certificate. With a flextunnel server running inside the cluster,
+            the API server needs no address outside it; see{" "}
+            <a href="/flextunnel/containers#kubectl">
+              kubectl without exposing the API server
+            </a>
+            .
           </p>
         </>
       ),
