@@ -38,7 +38,7 @@ const text: GuideText = {
             It creates a TUN device and edits routes, so it runs as root on
             Linux and macOS and as Administrator on Windows.
           </p>
-          <h3>Linux and macOS</h3>
+          <h3 id="install-linux-macos">Linux and macOS</h3>
           <CodeBlock
             code="curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash"
             wrap
@@ -50,7 +50,7 @@ const text: GuideText = {
             Silicon macOS; on an older Linux, or other Macs,{" "}
             <a href="#from-source">build from source</a>.
           </p>
-          <h3>Windows</h3>
+          <h3 id="install-windows">Windows</h3>
           <p>Run this from an elevated (Administrator) PowerShell:</p>
           <CodeBlock
             code="irm https://flexaccessdev.github.io/ezvpn/install.ps1 | iex"
@@ -75,7 +75,7 @@ const text: GuideText = {
             <code>Failed to create TUN device: LoadLibraryExW failed</code>{" "}
             means Windows cannot find the DLL.
           </p>
-          <h3>A specific release, or a prerelease</h3>
+          <h3 id="install-release">A specific release, or a prerelease</h3>
           <CodeBlock
             title="Linux and macOS"
             code={`curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s <RELEASE_TAG>
@@ -417,7 +417,7 @@ ezvpn server list            # server instances on this host`}
             </a>
             .
           </p>
-          <h3>Custom relays</h3>
+          <h3 id="custom-relays">Custom relays</h3>
           <p>
             One custom relay is enough. Set <code>relay_urls</code> and the
             server uses only those relays, with public address lookup off.{" "}
@@ -622,7 +622,7 @@ relay_urls = ["https://relay.example.com"]
               ],
             ]}
           />
-          <h3>Environment variables</h3>
+          <h3 id="environment">Environment variables</h3>
           <Table
             head={["Variable", "Effect"]}
             rows={[
@@ -644,7 +644,7 @@ relay_urls = ["https://relay.example.com"]
               ],
             ]}
           />
-          <h3>Testing knobs</h3>
+          <h3 id="testing-knobs">Testing knobs</h3>
           <p>
             For measuring throughput, <code>server start</code> and{" "}
             <code>client start</code> accept two command-line-only flags. Each

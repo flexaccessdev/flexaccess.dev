@@ -472,7 +472,7 @@ docker logs -f flextunnel-server`}
             </a>
             .
           </p>
-          <h3>Custom relays</h3>
+          <h3 id="custom-relays">Custom relays</h3>
           <p>
             One custom relay is enough. Set <code>relay_urls</code> and the
             server uses only those relays, with public address lookup off: its
@@ -718,7 +718,7 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
               ],
             ]}
           />
-          <h3>Files</h3>
+          <h3 id="files">Files</h3>
           <Table
             head={["Path", "What it is"]}
             rows={[

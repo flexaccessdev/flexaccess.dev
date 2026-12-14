@@ -102,7 +102,7 @@ sudo ezvpn client stop --instance work    # leave out --instance for the default
       title: "Linux: systemd",
       body: (
         <>
-          <h3>A client</h3>
+          <h3 id="systemd-client">A client</h3>
           <p>
             A template unit maps onto <code>--instance</code>: instance{" "}
             <code>work</code> reads <code>/etc/ezvpn/work.toml</code>.
@@ -172,7 +172,7 @@ ezvpn server status    # the endpoint ID clients dial; the key fingerprint they 
       title: "macOS: launchd",
       body: (
         <>
-          <h3>A client</h3>
+          <h3 id="launchd-client">A client</h3>
           <p>
             launchd has no template units, so each instance gets a plist of its
             own: copy the file and change the <code>Label</code>, the config
@@ -316,7 +316,7 @@ ezvpn server list`}
             the system <code>PATH</code> (see{" "}
             <a href="/ezvpn/server#install">Install ezvpn</a>).
           </p>
-          <h3>A client</h3>
+          <h3 id="windows-client">A client</h3>
           <p>One service per instance, from an elevated PowerShell:</p>
           <CodeBlock
             title="PowerShell (Administrator)"
@@ -517,7 +517,7 @@ New-NetFirewallRule -DisplayName "ezvpn clients RDP" -Direction Inbound -Action 
             can be emptied in place:{" "}
             <code>sudo sh -c ': &gt; /var/log/ezvpn-work.log'</code>.
           </p>
-          <h3>How much is logged</h3>
+          <h3 id="log-level">How much is logged</h3>
           <p>
             By default ezvpn logs its startup summary, clients connecting and
             disconnecting, and warnings. <code>RUST_LOG=warn</code> keeps only
