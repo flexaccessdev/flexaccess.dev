@@ -188,6 +188,7 @@ routed_domains          = ["web", "db"]`}
             code={`docker compose up -d
 docker compose logs flextunnel     # the endpoint ID and fingerprint, to give to clients`}
           />
+          <h3 id="docker-client">Connect to the project from a client</h3>
           <p>
             On the client, send the same two names to this server, and forward a
             local port to the database, since <code>psql</code> speaks no proxy:
@@ -378,18 +379,11 @@ kubectl rollout restart deploy/flextunnel     # after editing the ConfigMap`}
               volume.
             </li>
           </ul>
-        </>
-      ),
-    },
-    {
-      id: "connect",
-      title: "Connect from a client",
-      body: (
-        <>
+          <h3 id="kubernetes-client">Connect to the cluster from a client</h3>
           <p>
-            On the client, a server in a cluster is a destination like any
-            other. Send it the same names the server allows; the Services here
-            are examples:
+            On the client, the server in the cluster is a destination like any
+            other. Send it the same names the server allows. Grafana and
+            Postgres stand in for your own Services here:
           </p>
           <CodeBlock
             title="client.toml"
@@ -414,16 +408,6 @@ remote_port = 5432`}
 curl -x socks5h://127.0.0.1:1080 http://grafana.monitoring.svc.cluster.local:3000/
 psql -h localhost -p 15432 -U app`}
           />
-          <p>
-            A Compose project works the same way with its own names, as in the{" "}
-            <a href="#docker">example above</a>. The{" "}
-            <a href="/flextunnel/desktop">desktop</a>,{" "}
-            <a href="/flextunnel/ios">iOS</a> and{" "}
-            <a href="/flextunnel/android">Android</a> apps take the same
-            destination, and can fill its routes from the server. Recipes for
-            browsers, git and other tools are in{" "}
-            <a href="/flextunnel/proxy">Use the proxy from your apps</a>.
-          </p>
           <h3 id="kubectl">kubectl without exposing the API server</h3>
           <p>
             Inside a cluster the API server answers at{" "}
@@ -445,6 +429,24 @@ psql -h localhost -p 15432 -U app`}
             The API server's certificate normally lists that name. If yours does
             not, set <code>tls-server-name</code> to one it does. More in the{" "}
             <a href="/flextunnel/proxy#kubectl">kubectl recipe</a>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "apps",
+      title: "From the apps and other tools",
+      body: (
+        <>
+          <p>
+            The client examples above use the command line. The{" "}
+            <a href="/flextunnel/desktop">desktop</a>,{" "}
+            <a href="/flextunnel/ios">iOS</a> and{" "}
+            <a href="/flextunnel/android">Android</a> apps take the same
+            destination, for a Compose project or a cluster alike, and can fill
+            its routes from the server. Recipes for browsers, git and other
+            tools are in{" "}
+            <a href="/flextunnel/proxy">Use the proxy from your apps</a>.
           </p>
         </>
       ),
