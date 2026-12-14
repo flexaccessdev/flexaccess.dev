@@ -17,6 +17,8 @@ export default [
   route("flextunnel", "routes/flextunnel.tsx"),
   route("flextunnel/cli", "routes/flextunnel-cli.tsx"),
   route("flextunnel/server", "routes/flextunnel-server.tsx"),
+  route("flextunnel/containers", "routes/flextunnel-containers.tsx"),
+  route("flextunnel/from-containers", "routes/flextunnel-from-containers.tsx"),
   route("flextunnel/config", "routes/flextunnel-config.tsx"),
   route("flextunnel/proxy", "routes/flextunnel-proxy.tsx"),
   route("flextunnel/desktop", "routes/flextunnel-desktop.tsx"),

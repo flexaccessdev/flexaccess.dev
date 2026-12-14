@@ -402,6 +402,7 @@ secret_file = "./vpn-server.key"`,
       "On a computer where you can't get root or admin, flextunnel reaches the site's TCP services through a local proxy or a forwarded port, as an ordinary user on both ends.",
       "On a phone already running ezvpn or another VPN, flextunnel's app keeps working beside it: it isn't a VPN, so it doesn't take the VPN slot.",
       "Next to a work VPN on a desktop, flextunnel reaches a site's services with nothing to switch off.",
+      "Inside a container with no TUN device, such as a serverless or CI job, flextunnel's client runs as an ordinary process and reaches the site's TCP services.",
     ],
   },
 };
@@ -421,6 +422,8 @@ export const flextunnel: Product = {
     "You need specific TCP services only reachable from the server's network — web UIs, SSH, RDP, databases",
     "You can run a user-space app on the machine you're sitting at, but can't get root or admin",
     "You want it next to a corporate or personal VPN — it isn't one, so there's nothing to switch off",
+    "Your services run in Docker or Kubernetes and publish no ports — a server inside the network reaches them by their own names",
+    "Your code runs in a container that can't run a VPN — a serverless, GPU or CI job — and needs a private service",
     "You want a five-minute throwaway tunnel to a machine you can access, using --quick",
   ],
   summary: [
@@ -467,6 +470,11 @@ export const flextunnel: Product = {
       group: "Access",
       title: "Zero privileges",
       body: "The client and server run with ordinary user privileges. The Linux and macOS CLI installer writes to ~/.local/bin. The Windows CLI installer needs elevation for its system-wide install.",
+    },
+    {
+      group: "Access",
+      title: "In and out of containers",
+      body: "A server inside a Compose project or a Kubernetes cluster reaches its services by the names they already have, with no published port and no ingress. A client inside a container needs no TUN device and no capability, so a serverless, GPU or CI job that can't run a VPN still reaches a private service at home or at the office.",
     },
     {
       group: "Routing",
