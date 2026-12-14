@@ -127,7 +127,7 @@ export const flextunnelGuides: GuideInfo[] = [
     slug: "from-containers",
     title: "Reach private services from a container",
     description:
-      "Run the client inside a container that cannot run a VPN, such as a serverless, GPU or CI job: add it to an image, give it a key, and point the job at its proxy. No TUN device, no capabilities, no root.",
+      "Run the client inside a container that cannot run a VPN, such as a serverless, GPU or CI job: add it to an image or run it as a sidecar in Kubernetes or Amazon ECS, give it a key, and point the job at its proxy. No TUN device, no capabilities, no root.",
     group: "Containers",
     surfaces: ["containers"],
   },

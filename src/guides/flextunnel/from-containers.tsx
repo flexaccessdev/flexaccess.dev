@@ -16,8 +16,10 @@ const text: GuideText = {
       loopback and dials out. So a job running in someone else's cloud can read
       from a database, an API or a file server that exists only on your home or
       office network. This guide adds the client to an image, gives it a key,
-      and starts it beside your job. It assumes a flextunnel server at the
-      private site: <a href="/flextunnel/server">on Linux</a>, or{" "}
+      and starts it beside your job: inside the job's own container, or as a{" "}
+      <a href="#sidecar">sidecar</a> where the platform runs one, as Kubernetes
+      and Amazon ECS do. It assumes a flextunnel server at the private site:{" "}
+      <a href="/flextunnel/server">on Linux</a>, or{" "}
       <a href="/flextunnel/desktop#server">the desktop app</a> on macOS and
       Windows.
     </>
@@ -223,6 +225,11 @@ routed_domains     = ["files.corp.example"]`}
       body: (
         <>
           <p>
+            This way works everywhere, including platforms that run a single
+            container. Where yours runs several per task or pod, the client can
+            stay out of your image as a <a href="#sidecar">sidecar</a> instead.
+          </p>
+          <p>
             The client is a foreground process, so start it in the background,
             wait until its proxy answers, then run the job. The status page it
             is asked for is served by the client itself and connects nowhere:
@@ -325,10 +332,17 @@ remote_port = 5432`}
       body: (
         <>
           <p>
-            Where containers can share a network namespace, the client can run
+            Where containers can share a network namespace, as in a Kubernetes
+            pod, an Amazon ECS task or a Compose project, the client can run
             from the published image beside an unmodified job. Its listeners
             bind <code>127.0.0.1</code> only, so the job has to share its
             loopback.
+          </p>
+          <p>
+            The client is small enough to sit beside every copy of a job. In a
+            quick measurement it held about 10 MB of memory idle and about 22 MB
+            with a destination connected, and it uses no CPU to speak of while
+            nothing is sent.
           </p>
           <h3 id="kubernetes">Kubernetes</h3>
           <p>
@@ -380,6 +394,59 @@ remote_port = 5432`}
             client from the job's own entrypoint as above, or declare it as a
             native sidecar, an init container with{" "}
             <code>restartPolicy: Always</code>.
+          </p>
+          <h3 id="ecs">Amazon ECS</h3>
+          <p>
+            In the <code>awsvpc</code> network mode, which Fargate always uses,
+            the containers of a task share one loopback. ECS hands a secret to a
+            container as an environment variable, not a file, so keep the key
+            file's <code>mldsa87-sec:…</code> line in Secrets Manager and pass
+            it with <code>--auth-key</code>. The config has no{" "}
+            <code>auth_key_file</code> then, and goes into a two-line image of
+            your own:
+          </p>
+          <CodeBlock
+            title="Dockerfile"
+            code={`FROM ghcr.io/flexaccessdev/flextunnel:vX.Y.Z
+COPY client.toml /etc/flextunnel/client.toml`}
+          />
+          <CodeBlock
+            title="Task definition (containerDefinitions excerpt)"
+            code={`{
+  "name": "flextunnel",
+  "image": "ACCOUNT.dkr.ecr.REGION.amazonaws.com/flextunnel-client:vX.Y.Z",
+  "essential": false,
+  "entryPoint": ["sh", "-c"],
+  "command": [
+    "exec flextunnel client start -c /etc/flextunnel/client.toml --auth-key \\"$FLEXTUNNEL_CLIENT_KEY\\""
+  ],
+  "secrets": [
+    { "name": "FLEXTUNNEL_CLIENT_KEY", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT:secret:flextunnel-client-key" }
+  ],
+  "healthCheck": {
+    "command": ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8081' || exit 1"],
+    "interval": 5,
+    "retries": 3
+  }
+},
+{
+  "name": "worker",
+  "image": "ACCOUNT.dkr.ecr.REGION.amazonaws.com/worker:latest",
+  "essential": true,
+  "dependsOn": [{ "containerName": "flextunnel", "condition": "HEALTHY" }],
+  "environment": [
+    { "name": "http_proxy", "value": "http://127.0.0.1:8081" },
+    { "name": "https_proxy", "value": "http://127.0.0.1:8081" }
+  ]
+}`}
+          />
+          <p>
+            The health check passes once the proxy port is open, and{" "}
+            <code>dependsOn</code> holds the worker back until then. With the
+            worker as the task's only essential container, the task ends when
+            the worker does, so the same definition serves a long-running
+            service and a run-to-completion task. The task's execution role
+            needs permission to read the secret.
           </p>
           <h3 id="compose">Compose</h3>
           <p>
