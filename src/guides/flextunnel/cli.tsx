@@ -241,7 +241,7 @@ curl -x socks5h://127.0.0.1:1080 https://example.com`}
             carries the connection through the running client.
           </p>
           <CodeBlock
-            code="ssh -o ProxyCommand='flextunnel client nc -c client.toml %h %p' user@office.localhost.flextunnel.internal"
+            code="ssh -o ProxyCommand='flextunnel client nc %h %p' user@office.localhost.flextunnel.internal"
             wrap
           />
           <p>
@@ -301,6 +301,14 @@ curl -x socks5h://127.0.0.1:1080 https://example.com`}
             <code>quick.localhost.flextunnel.internal:&lt;port&gt;</code> is the
             server's own loopback. Quitting the panel (<kbd>q</kbd>) disconnects
             and exits.
+          </p>
+          <p>
+            Quick sessions have no instance limit: any number can run at once,
+            alongside a running <code>client start</code> and alongside each
+            other, each with its own proxy ports. Each is driven only from its
+            own panel; <code>client control</code>, <code>client status</code>{" "}
+            and <code>client nc</code> reach the saved-config client, never a
+            quick session.
           </p>
         </>
       ),
@@ -367,11 +375,7 @@ curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.json`}
       title: "The control panel",
       body: (
         <>
-          <CodeBlock
-            code={`flextunnel client control                # the client from ~/.config/flextunnel/client.toml
-flextunnel client control -c work.toml   # the client started from a specific config
-flextunnel client control -n work        # or by the client's name`}
-          />
+          <CodeBlock code="flextunnel client control" />
           <p>
             <code>client control</code> attaches a <strong>read-only</strong>{" "}
             terminal panel to a <strong>running</strong> client. It lists the
@@ -408,9 +412,8 @@ flextunnel client control -n work        # or by the client's name`}
           </p>
           <p>
             For scripts, <code>client status</code> prints the same once and
-            exits, finding the client the same way. It adds each connected
-            destination's connection paths (direct or relay, and which is in
-            use) and the health of its custom relays.
+            exits. It adds each connected destination's connection paths (direct
+            or relay, and which is in use) and the health of its custom relays.
           </p>
           <CodeBlock
             code={`flextunnel client status                 # as text
@@ -503,29 +506,18 @@ loginctl enable-linger "$USER"`}
             code={`systemctl --user restart flextunnel-client
 journalctl --user -u flextunnel-client -f     # follow its log`}
           />
-          <h3 id="more-than-one-client">More than one client</h3>
+          <h3 id="one-client-per-user">One client per user</h3>
           <p>
-            A second client is only needed for a second set of local ports. Give
-            each config its own <code>name</code> and ports, and use a template
-            unit, one config per instance:
+            A user runs one client. It reaches every destination in its config
+            and connects each only while something uses it, so add servers as
+            destinations rather than starting a second client;{" "}
+            <code>client start</code> refuses to run while that user's client is
+            running. For a temporary extra tunnel,{" "}
+            <a href="#quick">
+              <code>client start --quick</code>
+            </a>{" "}
+            has no instance limit and runs alongside it.
           </p>
-          <CodeBlock
-            title="~/.config/systemd/user/flextunnel-client@.service"
-            code={`[Unit]
-Description=flextunnel client (%i)
-
-[Service]
-ExecStart=%h/.local/bin/flextunnel client start -c %h/.config/flextunnel/%i.toml
-Restart=on-failure
-RestartSec=5
-
-[Install]
-WantedBy=default.target`}
-          />
-          <CodeBlock
-            code={`systemctl --user enable --now flextunnel-client@work flextunnel-client@home
-flextunnel client control -n work`}
-          />
         </>
       ),
     },

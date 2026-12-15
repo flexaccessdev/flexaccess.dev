@@ -514,20 +514,13 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            All three find a running client by the <code>name</code> in{" "}
-            <code>~/.config/flextunnel/client.toml</code> (or{" "}
-            <code>default</code>), by the name in another config with{" "}
-            <code>-c FILE</code>, or directly with <code>-n NAME</code>.{" "}
-            <code>client control</code> is the{" "}
+            All three reach this user's running client: one runs per user, so
+            there is nothing to select. <code>client control</code> is the{" "}
             <a href="/flextunnel/cli#control-panel">control panel</a>, and{" "}
             <code>client status</code> prints the same once, also as JSON (see
             there).
           </p>
-          <CodeBlock
-            code={`flextunnel client nc HOST PORT                # the client from ~/.config/flextunnel/client.toml
-flextunnel client nc -c work.toml HOST PORT   # the client started from a specific config
-flextunnel client nc -n work HOST PORT        # or by the client's name`}
-          />
+          <CodeBlock code="flextunnel client nc HOST PORT" />
           <p>
             <code>client nc</code> opens one tunnel to <code>HOST:PORT</code>{" "}
             and relays it to stdin and stdout. The host is routed like a{" "}
@@ -596,17 +589,6 @@ remote_port = 5432`}
           <Table
             head={["Key", "Type, default", "Meaning"]}
             rows={[
-              key(
-                "name",
-                <>
-                  string, <code>"default"</code>
-                </>,
-                <>
-                  This client's instance name, used by{" "}
-                  <code>client control</code>, <code>client status</code> and{" "}
-                  <code>client nc</code> to find it.
-                </>,
-              ),
               key(
                 "socks_port",
                 "port, off",
