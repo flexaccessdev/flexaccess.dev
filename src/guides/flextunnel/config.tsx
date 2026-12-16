@@ -411,8 +411,15 @@ const text: GuideText = {
             ]}
           />
           <p>
-            One server runs per identity key: servers with different keys run
-            side by side, while a second start of the same key is refused.
+            One server runs per identity key for each user: servers with
+            different keys run side by side, while a second start of the same
+            key by the same user is refused. The check is a lock in that user's
+            home directory, so it does not stop another user, host or container
+            from starting a copy. Never run one identity in two deployments: see{" "}
+            <a href="/flextunnel/server#reconnects">
+              Restarts and duplicate IDs
+            </a>
+            .
           </p>
         </>
       ),
@@ -501,9 +508,15 @@ const text: GuideText = {
           </p>
           <h3 id="multiple-clients">Running more than one client</h3>
           <p>
-            One client reaches every server you configure, so one is usually
-            enough. To run a second, give its config a different{" "}
-            <code>name</code> and different ports.
+            A user runs one client, which reaches every server in its config:
+            add each server as a <code>[[destinations]]</code> entry, with its
+            own <code>name</code>, rather than starting a second client. For a
+            temporary extra tunnel alongside it, use{" "}
+            <code>client start --quick</code>. See{" "}
+            <a href="/flextunnel/cli#one-client-per-user">
+              One client per user
+            </a>
+            .
           </p>
         </>
       ),
