@@ -319,11 +319,11 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            <strong>Reconnect by hand after a network change.</strong> Switching
-            Wi-Fi or cellular, or losing the network, disconnects the tunnel
-            with "network changed, disconnected". Connect again on the new
-            network. A session lost for another reason, such as a server
-            restart, is retried in place.
+            <strong>The tunnel stays on when the network changes.</strong> You
+            can switch between Wi-Fi and cellular, join another Wi-Fi, or lose
+            the network for a while. If the session is lost meanwhile, or the
+            server restarts, the app shows <Ui>Reconnecting…</Ui> and retries
+            until it is back.
           </p>
           <p>
             <strong>Routes that overlap the local network are refused.</strong>{" "}
@@ -331,6 +331,14 @@ const text: GuideText = {
             <code>192.168.1.0/24</code> Wi-Fi would cut off the LAN, so the
             tunnel does not start. Narrow the route, or use a server network
             that does not clash with the networks you connect from.
+          </p>
+          <p>
+            <strong>
+              After an overlap disconnects the tunnel, turn it back on yourself.
+            </strong>{" "}
+            If you move onto such a network while connected, the tunnel
+            disconnects and stays off. It does not come back when you leave that
+            network, so connect again by hand.
           </p>
         </>
       ),
@@ -343,7 +351,18 @@ const text: GuideText = {
           <Table
             head={["Message", "What to do"]}
             rows={[
-              ["network changed, disconnected", "Connect again."],
+              [
+                "disconnected: split-tunnel route … overlaps current network …",
+                <>
+                  You moved onto a network that one of the profile's routes
+                  overlaps. The tunnel stays off until you connect again by
+                  hand, after leaving that network or narrowing the route. See{" "}
+                  <a href="#network-changes">
+                    Network changes and local networks
+                  </a>
+                  .
+                </>,
+              ],
               [
                 "refusing to start: split-tunnel route … overlaps current network …",
                 <>
