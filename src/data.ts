@@ -202,7 +202,7 @@ export const ezvpn: Product = {
     {
       group: "Routing & DNS",
       title: "Won't swallow your own LAN",
-      body: "A split-tunnel route that overlaps your local network is refused at connect. The desktop CLI and Windows app also stop if that conflict appears during a session. The macOS, iOS, and Android apps disconnect on a physical network change.",
+      body: "A split-tunnel route that overlaps your local network is refused at connect. The desktop CLI and the Windows, macOS and iOS apps also stop if that conflict appears during a session. The Android app disconnects on a physical network change.",
     },
     {
       group: "Routing & DNS",
@@ -352,7 +352,7 @@ secret_file = "./vpn-server.key"`,
       platform: "macOS / iOS app",
       name: "ezvpn-apple",
       description:
-        "Native SwiftUI client with dual-stack split tunneling, saved profiles, Keychain-backed keys, iOS split DNS, and macOS menu-bar controls. Reconnect manually after a physical network change. On macOS, install the signed, notarized .dmg to Applications and approve the system extension in System Settings. On iOS, build and sign the app under your own Apple Developer team.",
+        "Native SwiftUI client with dual-stack split tunneling, saved profiles, Keychain-backed keys, iOS split DNS, and macOS menu-bar controls. Stays connected across network changes. On macOS, install the signed, notarized .dmg to Applications and approve the system extension in System Settings. On iOS, build and sign the app under your own Apple Developer team.",
       distribution: "macOS: signed .dmg · iOS: build from source",
       repo: `${GITHUB_ORG_URL}/ezvpn-apple`,
       guide: "apple",
@@ -424,7 +424,7 @@ export const flextunnel: Product = {
     "You want it next to a corporate or personal VPN — it isn't one, so there's nothing to switch off",
     "Your services run in Docker or Kubernetes and publish no ports — a server inside the network reaches them by their own names",
     "Your code runs in a container that can't run a VPN — a serverless, GPU or CI job — and needs a private service",
-    "You want a five-minute throwaway tunnel to a machine you can access, using --quick",
+    "You want a temporary tunnel with session-only keys to a machine you can access, using --quick",
   ],
   summary: [
     "A flextunnel client configures each server as a named destination. The optional local SOCKS5 and HTTP proxies send matching requests through that destination over an encrypted QUIC connection. The server resolves hostnames and opens the TCP connection from its own network. Unmatched proxy requests connect directly from your device. Local port forwards always use a destination.",

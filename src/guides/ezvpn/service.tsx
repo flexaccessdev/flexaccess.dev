@@ -129,12 +129,13 @@ sudo systemctl enable --now ezvpn-client@work     # start now and at boot
 sudo systemctl status      ezvpn-client@work
 sudo journalctl -u ezvpn-client@work -f           # follow the logs
 sudo systemctl restart     ezvpn-client@work
-sudo systemctl disable --now ezvpn-client@work    # stop and remove from boot
 
 sudo systemctl enable --now ezvpn-client@home     # a second instance, /etc/ezvpn/home.toml
 ezvpn client status --instance work               # no sudo needed
-ezvpn client list`}
+ezvpn client list                                 # both instances`}
           />
+          <p>To stop an instance and remove it from boot:</p>
+          <CodeBlock code={`sudo systemctl disable --now ezvpn-client@work`} />
           <h3 id="systemd-server">The server</h3>
           <p>
             Keep the config, both server keys, and{" "}
@@ -244,7 +245,12 @@ sudo "$(command -v flexaccess-keys)" generate-server-key \\
           </p>
           <CodeBlock
             title="vpn_server.toml"
-            code={`[auth]
+            code={`role = "vpnserver"
+
+[network]
+network = "10.0.0.0/24"
+
+[auth]
 auth_key_file = "/usr/local/etc/ezvpn/vpn-server-auth.key"
 authorized_clients_file = "/usr/local/etc/ezvpn/authorized_clients"
 
@@ -392,7 +398,12 @@ New-Item -ItemType Directory -Force "$dir\logs" | Out-Null`}
               </p>
               <CodeBlock
                 title="vpn_server.toml"
-                code={String.raw`[auth]
+                code={String.raw`role = "vpnserver"
+
+[network]
+network = "10.0.0.0/24"
+
+[auth]
 auth_key_file = 'C:\ProgramData\ezvpn\keys\vpn-server-auth.key'
 authorized_clients_file = 'C:\ProgramData\ezvpn\authorized_clients'
 
