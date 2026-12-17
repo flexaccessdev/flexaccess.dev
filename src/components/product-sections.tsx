@@ -347,7 +347,7 @@ export function WithOther({
         ))}
       </ul>
       <div className="product-cta">
-        <a href={`/${other.slug}/`} className="button">
+        <a href={`/${other.slug}`} className="button">
           <img src={`/${other.slug}.svg`} alt="" className="button-icon" />
           {other.name}, the {other.layer}
           <ArrowRight aria-hidden="true" />

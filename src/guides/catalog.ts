@@ -197,7 +197,7 @@ for (const product of products) {
 export const surfaceLabel = (product: ProductSlug, id: string) =>
   surfacesByProduct[product].find((surface) => surface.id === id)!.label;
 
-export const productPath = (product: ProductSlug) => `/${product}/`;
+export const productPath = (product: ProductSlug) => `/${product}`;
 export const guidePath = (product: ProductSlug, slug: string) =>
   `/${product}/${slug}`;
 

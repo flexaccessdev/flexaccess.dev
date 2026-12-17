@@ -22,7 +22,7 @@ export const meta: Route.MetaFunction = () =>
   pageMeta({
     title: `ezvpn — ${ezvpn.tagline}`,
     description: ezvpn.metaDescription,
-    path: "/ezvpn/",
+    path: "/ezvpn",
   });
 
 /**

@@ -21,7 +21,7 @@ export const meta: Route.MetaFunction = () =>
   pageMeta({
     title: `flextunnel — ${flextunnel.tagline}`,
     description: flextunnel.metaDescription,
-    path: "/flextunnel/",
+    path: "/flextunnel",
   });
 
 /**

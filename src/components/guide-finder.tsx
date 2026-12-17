@@ -24,7 +24,7 @@ export function GuideFinder() {
           aria-label={`${product} guides`}
         >
           <h3 className="finder-head">
-            <a href={`/${product}/`}>
+            <a href={`/${product}`}>
               <img src={`/${product}.svg`} alt="" className="finder-icon" />
               {product}
             </a>

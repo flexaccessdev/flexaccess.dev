@@ -58,7 +58,7 @@ export default function GuidesPage() {
       {products.map((product) => (
         <Band key={product} className={band()} id={product}>
           <h2 className="guides-hub-product">
-            <a href={`/${product}/`}>
+            <a href={`/${product}`}>
               <img src={`/${product}.svg`} alt="" />
               {product}
             </a>
