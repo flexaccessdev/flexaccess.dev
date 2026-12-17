@@ -5,6 +5,10 @@
 // `/about` redirect to `/about/`. We prerender the former shape here to match
 // the canonical/og:url/sitemap URLs (no trailing slash).
 //
+// A product's landing page shares its folder with its guides: `/ezvpn` becomes
+// `ezvpn.html` beside `ezvpn/server.html`, …, which GitHub Pages serves at
+// `/ezvpn` rather than redirecting to the folder.
+//
 // It also deletes React Router's `__spa-fallback.html`: GitHub Pages falls back to
 // `404.html`, so the blank page would only be found by crawlers.
 //
@@ -27,13 +31,13 @@ async function flatten(dir, relative = "") {
     // Recurse first so nested routes (e.g. /a/b) are handled too.
     await flatten(childDir, childRel);
 
-    const indexFiles = await readdir(childDir);
-    // Only flatten directories whose sole purpose is to hold an index.html.
-    if (indexFiles.length === 1 && indexFiles[0] === "index.html") {
-      await rename(join(childDir, "index.html"), `${childDir}.html`);
-      await rm(childDir, { recursive: true });
-      console.log(`Flattened ${childRel}/index.html -> ${childRel}.html`);
-    }
+    const files = await readdir(childDir);
+    if (!files.includes("index.html")) continue;
+
+    await rename(join(childDir, "index.html"), `${childDir}.html`);
+    // Keep a folder that also holds the route's sub-pages.
+    if (files.length === 1) await rm(childDir, { recursive: true });
+    console.log(`Flattened ${childRel}/index.html -> ${childRel}.html`);
   }
 }
 

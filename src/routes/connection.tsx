@@ -178,7 +178,7 @@ export default function ConnectionPage() {
               </div>
               <p className="tool-summary">{carries[product.slug].body}</p>
               <a
-                href={`/${product.slug}/#how-it-works`}
+                href={`/${product.slug}#how-it-works`}
                 className="idea-more conn-next"
               >
                 How {product.name} works

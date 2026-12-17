@@ -92,7 +92,7 @@ export default function Home() {
               {products.map((product) => (
                 <a
                   key={product.slug}
-                  href={`/${product.slug}/`}
+                  href={`/${product.slug}`}
                   className="button"
                 >
                   <img
@@ -165,7 +165,7 @@ export default function Home() {
                   </ul>
                 </div>
                 <div className="tool-links">
-                  <a href={`/${product.slug}/`} className="button">
+                  <a href={`/${product.slug}`} className="button">
                     Learn more
                     <ArrowRight aria-hidden="true" />
                   </a>
@@ -209,7 +209,7 @@ export default function Home() {
                 {products.map((product) => (
                   <a
                     key={product.slug}
-                    href={`/${product.slug}/`}
+                    href={`/${product.slug}`}
                     role="columnheader"
                   >
                     <img

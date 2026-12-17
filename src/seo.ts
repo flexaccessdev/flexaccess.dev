@@ -9,10 +9,10 @@ const MIT = "https://opensource.org/licenses/MIT";
 function software(product: Product) {
   return {
     "@type": "SoftwareApplication",
-    "@id": `${SITE_URL}/${product.slug}/#software`,
+    "@id": `${SITE_URL}/${product.slug}#software`,
     name: product.name,
     description: product.metaDescription,
-    url: `${SITE_URL}/${product.slug}/`,
+    url: `${SITE_URL}/${product.slug}`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: product.platforms.filter((p) => p !== "CLI").join(", "),
     license: MIT,
@@ -23,14 +23,16 @@ function software(product: Product) {
 
 // The structured data search engines and AI assistants read: the site, its publisher, the
 // page, and the tools it is about. The home and platform pages are about both tools, a product's landing
-// page (`/ezvpn/`) about its own, and a guide (`/ezvpn/server`) is an article about its tool.
+// page (`/ezvpn`) about its own, and a guide (`/ezvpn/server`) is an article about its tool.
 function structuredData(title: string, description: string, path: string) {
   const url = `${SITE_URL}${path}`;
-  const product = products.find((p) => path.startsWith(`/${p.slug}/`));
+  const product = products.find(
+    (p) => path === `/${p.slug}` || path.startsWith(`/${p.slug}/`),
+  );
   // The home page and the platform pages (connection, keys) cover both tools.
   const aboutBoth = ["/", "/connection", "/keys"].includes(path);
   const about = product ? [product] : aboutBoth ? products : [];
-  const isGuide = !!product && path !== `/${product.slug}/`;
+  const isGuide = !!product && path !== `/${product.slug}`;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -60,7 +62,7 @@ function structuredData(title: string, description: string, path: string) {
         image: OG_IMAGE,
         isPartOf: { "@id": `${SITE_URL}/#website` },
         about: about.map((p) => ({
-          "@id": `${SITE_URL}/${p.slug}/#software`,
+          "@id": `${SITE_URL}/${p.slug}#software`,
         })),
       },
       ...about.map(software),

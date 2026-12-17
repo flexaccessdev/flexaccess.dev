@@ -11,9 +11,13 @@ const CLIENT_DIR = fileURLToPath(new URL("../build/client/", import.meta.url));
 const ORG = "https://github.com/flexaccessdev";
 
 const SECTIONS = [
-  { prefix: "/ezvpn/", heading: "ezvpn: the VPN and its guides" },
-  { prefix: "/flextunnel/", heading: "flextunnel: the tunnel and its guides" },
+  { landing: "/ezvpn", heading: "ezvpn: the VPN and its guides" },
+  { landing: "/flextunnel", heading: "flextunnel: the tunnel and its guides" },
 ];
+
+// A section holds its tool's landing page (`/ezvpn`) and the guides under it (`/ezvpn/server`).
+const inSection = (p, { landing }) =>
+  p.path === landing || p.path.startsWith(`${landing}/`);
 
 function decode(text) {
   return text
@@ -27,7 +31,7 @@ function decode(text) {
     .replace(/&amp;/g, "&");
 }
 
-// The prerendered page's title and description; `/a/` is `a/index.html`, `/a/b` is `a/b.html`.
+// The prerendered page's title and description; `/` is `index.html`, `/a/b` is `a/b.html`.
 async function page(path) {
   const file = path.endsWith("/") ? `${path}index.html` : `${path}.html`;
   const html = await readFile(`${CLIENT_DIR}${file.slice(1)}`, "utf8");
@@ -55,12 +59,12 @@ const others = pages.filter(
   (p) =>
     p !== home &&
     p !== guides &&
-    !SECTIONS.some(({ prefix }) => p.path.startsWith(prefix)),
+    !SECTIONS.some((section) => inSection(p, section)),
 );
 
-const sections = SECTIONS.map(({ prefix, heading }) => {
-  const links = pages.filter((p) => p.path.startsWith(prefix)).map(link);
-  return `## ${heading}\n\n${links.join("\n")}`;
+const sections = SECTIONS.map((section) => {
+  const links = pages.filter((p) => inSection(p, section)).map(link);
+  return `## ${section.heading}\n\n${links.join("\n")}`;
 });
 
 const text = `# flexaccess.dev

@@ -47,7 +47,7 @@ The build runs `react-router build`, then three post-build steps:
 
 ## The guides
 
-The user guides for both tools and their apps live here, not in the product repos, which keep only their development docs. A product's landing page ends in a slash (`/ezvpn/`, `/flextunnel/`) and its guides sit under it (`/ezvpn/server`, `/flextunnel/ios`, …): `ezvpn/index.html` shares its folder with the guides, so GitHub Pages serves it from the directory and redirects `/ezvpn` there.
+The user guides for both tools and their apps live here, not in the product repos, which keep only their development docs. A product's landing page (`/ezvpn`, `/flextunnel`) has its guides under it (`/ezvpn/server`, `/flextunnel/ios`, …). The landing page is built as `ezvpn.html`, beside the `ezvpn/` folder of guides: GitHub Pages serves a `.html` file before it redirects to a folder of the same name, so `/ezvpn` needs no trailing slash.
 
 - `src/guides/catalog.ts` — every guide's slug, title, one-line description and group; the landing pages, the guide footers and the page titles read it
 - `src/guides/<product>/<slug>.tsx` — one guide each, a `GuideText`: an intro and sections with stable `id`s (the product repos link to them). A subheading inside a section is an `<h3 id="…">` in its body: the contents list it under the section, and the build fails on one without an `id` or on an `id` used twice in a page
@@ -63,7 +63,7 @@ The apps' screens in the guides are drawn in HTML with the kit in `src/guides/mo
 
 A mockup draws what the guide talks about, not a pixel copy. Take its labels, section names, field order and placeholders from the app's current source (the XAML, SwiftUI, Compose or iced views in the sibling repos), and keep the values short and fake: truncated endpoint IDs and keys, private addresses, `example` names, `vX.Y.Z` for a version line. When an app's UI changes, update its mockup the same way.
 
-A real screenshot is used only for the operating system's own UI a reader must recognise, today the two macOS dialogs on the Mac app guide. It is a WebP in `public/images/` (never in a folder named like a route, which would stop the flattening above), cropped to the dialog, and listed in the `STILLS` registry in `src/guides/visuals.tsx` with its pixel size and capture scale. Check a capture for usernames, hostnames and public IPs before committing it, and convert it with `magick shot.png -quality 85 -define webp:method=6 name.webp`.
+A real screenshot is used only for the operating system's own UI a reader must recognise, today the two macOS dialogs on the Mac app guide. It is a WebP in `public/images/` (never in a folder named like a route, which holds only that route's pages), cropped to the dialog, and listed in the `STILLS` registry in `src/guides/visuals.tsx` with its pixel size and capture scale. Check a capture for usernames, hostnames and public IPs before committing it, and convert it with `magick shot.png -quality 85 -define webp:method=6 name.webp`.
 
 ## The demo recordings
 

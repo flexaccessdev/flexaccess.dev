@@ -117,7 +117,7 @@ export default function KeysPage() {
           {keyGuides.map(({ product, server, clients }) => (
             <div key={product}>
               <h2 className="guides-hub-product">
-                <a href={`/${product}/`}>
+                <a href={`/${product}`}>
                   <img src={`/${product}.svg`} alt="" />
                   {product}
                 </a>

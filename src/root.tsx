@@ -29,9 +29,9 @@ export const links: Route.LinksFunction = () => [
 ];
 
 function navLinkClass(currentPath: string, target: string) {
-  // A product is active on its landing page ("/ezvpn/") and on its guides
-  // ("/ezvpn/server", or "/ezvpn/server.html" on a static host). The guides
-  // index is "/guides", or "/guides.html".
+  // A product is active on its landing page ("/ezvpn") and on its guides
+  // ("/ezvpn/server"), or the same paths ending in ".html" on a static host. The
+  // guides index is "/guides", or "/guides.html".
   const active =
     currentPath === target ||
     currentPath === `${target}.html` ||
@@ -59,12 +59,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </a>
 
               <nav className="site-nav" aria-label="Main">
-                <a href="/ezvpn/" className={navLinkClass(pathname, "/ezvpn")}>
+                <a href="/ezvpn" className={navLinkClass(pathname, "/ezvpn")}>
                   <img src="/ezvpn.svg" alt="" className="nav-product-icon" />
                   ezvpn
                 </a>
                 <a
-                  href="/flextunnel/"
+                  href="/flextunnel"
                   className={navLinkClass(pathname, "/flextunnel")}
                 >
                   <img
@@ -98,8 +98,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
               <div className="footer-col">
                 <span className="footer-heading">Tools</span>
-                <a href="/ezvpn/">ezvpn · network layer</a>
-                <a href="/flextunnel/">flextunnel · app layer</a>
+                <a href="/ezvpn">ezvpn · network layer</a>
+                <a href="/flextunnel">flextunnel · app layer</a>
                 <a href="/guides">Guides</a>
               </div>
               <div className="footer-col">
