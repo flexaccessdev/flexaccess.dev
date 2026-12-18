@@ -241,10 +241,15 @@ const text: GuideText = {
                 </>,
                 <>
                   Only for custom relays; leave empty for the default relays. A
-                  token is sent only over TLS, so with one set every relay URL
-                  must be <code>https://</code> or <code>wss://</code>. Untick{" "}
-                  <Ui>QUIC discovery</Ui> for relays behind a Cloudflare Tunnel
-                  or another HTTP-only front.
+                  token never crosses a network unencrypted, so with one set
+                  every relay URL must be <code>https://</code> or{" "}
+                  <code>wss://</code>, or <code>http://</code> on this computer
+                  (a loopback address or <code>localhost</code>), as for a{" "}
+                  <a href="/flextunnel/server#relay-on-this-machine">
+                    relay on the server's machine
+                  </a>
+                  . Untick <Ui>QUIC discovery</Ui> for relays behind a
+                  Cloudflare Tunnel or another HTTP-only front.
                 </>,
               ],
             ]}

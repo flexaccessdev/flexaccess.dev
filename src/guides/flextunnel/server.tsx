@@ -479,7 +479,9 @@ docker logs -f flextunnel-server`}
             clients find it through the relays instead.{" "}
             <strong>Configure every client with the same relays</strong>, for
             this server's destination or for the whole client (see{" "}
-            <a href="/flextunnel/config#relays">Relays</a>).
+            <a href="/flextunnel/config#relays">Relays</a>); a relay on the
+            server's own machine is the one case where they reach it at another
+            URL (see <a href="#relay-on-this-machine">below</a>).
           </p>
           <CodeBlock
             title="server.toml"
@@ -497,9 +499,11 @@ docker logs -f flextunnel-server`}
             <li>
               <code>relay_auth_token</code> is a shared bearer token for a
               private relay deployment; the server, its clients and the relays
-              must all use the same one. It is sent only over TLS: with a token
-              set, every relay URL must be <code>https://</code> or{" "}
-              <code>wss://</code>, or the server refuses to start.
+              must all use the same one. It never crosses a network unencrypted:
+              with a token set, every relay URL must be <code>https://</code> or{" "}
+              <code>wss://</code>, or <code>http://</code> or <code>ws://</code>{" "}
+              on this machine (a loopback address or <code>localhost</code>), or
+              the server refuses to start.
             </li>
             <li>
               Set <code>relay_quic_addr_discovery = false</code> for relays
@@ -509,6 +513,60 @@ docker logs -f flextunnel-server`}
             </li>
             <li>
               <RelayTlsNote />
+            </li>
+          </ul>
+          <h3 id="relay-on-this-machine">A relay on the server's machine</h3>
+          <p>
+            Some networks leave a relay as the only path: a carrier-grade NAT
+            that defeats hole punching, say, with no machine on a public address
+            to host a relay. There the relay can run on the server's own
+            machine, published through a{" "}
+            <a
+              href={`${IROH_DOCS}/self-hosting.md#simple-production-setup-relay-behind-cloudflare-tunnel-single-tcp-port`}
+            >
+              Cloudflare Tunnel
+            </a>
+            . Neither the relay nor the server needs an inbound port:{" "}
+            <code>cloudflared</code> dials out to Cloudflare, and the server
+            dials the relay at <code>localhost</code>, so its leg never leaves
+            the machine. Clients dial the tunnel's <code>https://</code>{" "}
+            address, and both sides send the same token.
+          </p>
+          <CodeBlock
+            title="server.toml"
+            code={`relay_urls                = ["http://localhost:3340"]
+relay_auth_token          = "shared-relay-secret"
+relay_quic_addr_discovery = false`}
+          />
+          <CodeBlock
+            title="client.toml"
+            code={`relay_urls                = ["https://relay.example.com"]
+relay_auth_token          = "shared-relay-secret"
+relay_quic_addr_discovery = false`}
+          />
+          <ul>
+            <li>
+              The two URLs name one relay, so the clients still find the server
+              through it. The port is the relay's <code>http_bind_addr</code>,
+              which the tunnel forwards to.
+            </li>
+            <li>
+              Require the token on the relay (
+              <a href={`${IROH_DOCS}/self-hosting.md#relay-access-token`}>
+                relay access token
+              </a>
+              ): through the tunnel it is reachable from anywhere. If the relay
+              sets <code>relay_urls</code>, list both URLs there.
+            </li>
+            <li>
+              Relayed traffic then runs through Cloudflare, still end-to-end
+              encrypted between client and server. A direct path still takes
+              over whenever the NATs allow one.
+            </li>
+            <li>
+              On macOS or Windows, the desktop app's server settings take the
+              same values (see{" "}
+              <a href="/flextunnel/desktop">the desktop guide</a>).
             </li>
           </ul>
           <p>

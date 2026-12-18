@@ -99,7 +99,7 @@ const relayModes: { title: string; points: string[] }[] = [
   {
     title: "Relays of your own",
     points: [
-      "One relay is enough. Set the same relay URLs on the server and on every client.",
+      "One relay is enough. Set the same relays on the server and on every client; a server on the relay's own machine can reach it at localhost while clients use its HTTPS address.",
       "Nothing is published to, or looked up from, a public service: the deployment contacts no public iroh infrastructure at all.",
       "With two or more relays, a server that loses its relay moves to another in place. With one, there is nothing to fail over to.",
       "A shared token can keep a relay to your own endpoints.",

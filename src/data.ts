@@ -167,7 +167,7 @@ export const ezvpn: Product = {
     {
       group: "Reachability",
       title: "Bring your own relays",
-      body: "One custom relay is enough. Configure the same relay URLs on both ends to avoid public iroh relays and discovery services. With two or more distinct relays, the server can fail over in place, without restarting or changing its endpoint ID. Clients that lose their connection can reconnect. For relays behind an HTTP-only front such as Cloudflare Tunnel, disable QUIC address discovery to avoid waiting for its probe.",
+      body: "One custom relay is enough. Configure the same relays on both ends to avoid public iroh relays and discovery services; a server on the relay's own machine can reach it at localhost while clients use its HTTPS address. With two or more distinct relays, the server can fail over in place, without restarting or changing its endpoint ID. Clients that lose their connection can reconnect. For relays behind an HTTP-only front such as Cloudflare Tunnel, disable QUIC address discovery to avoid waiting for its probe.",
     },
     {
       group: "Reachability",
@@ -519,7 +519,7 @@ export const flextunnel: Product = {
     {
       group: "Resilience & visibility",
       title: "Bring your own relays",
-      body: "One custom relay is enough. Configure the same relay URLs on both ends to avoid public iroh relays and discovery services. With two or more distinct relays, the server can fail over in place, without restarting or changing its endpoint ID, so clients off the LAN aren't stranded. For relays behind an HTTP-only front such as Cloudflare Tunnel, disable QUIC address discovery to avoid waiting for its probe.",
+      body: "One custom relay is enough. Configure the same relays on both ends to avoid public iroh relays and discovery services; a server on the relay's own machine can reach it at localhost while clients use its HTTPS address. With two or more distinct relays, the server can fail over in place, without restarting or changing its endpoint ID, so clients off the LAN aren't stranded. For relays behind an HTTP-only front such as Cloudflare Tunnel, disable QUIC address discovery to avoid waiting for its probe.",
     },
     {
       group: "Resilience & visibility",

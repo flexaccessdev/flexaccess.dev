@@ -638,7 +638,9 @@ remote_port = 5432`}
                 "string",
                 <>
                   Bearer token sent to every custom relay. Only with{" "}
-                  <code>https://</code> or <code>wss://</code> relay URLs.
+                  <code>https://</code> or <code>wss://</code> relay URLs, or{" "}
+                  <code>http://</code> or <code>ws://</code> ones on this
+                  machine; see <a href="#relays">Relays</a>.
                 </>,
               ),
               key(
@@ -867,7 +869,9 @@ routed_cidrs   = ["10.0.0.0/8"]
                 "string",
                 <>
                   Bearer token sent to every custom relay. Only with{" "}
-                  <code>https://</code> or <code>wss://</code> relay URLs.
+                  <code>https://</code> or <code>wss://</code> relay URLs, or{" "}
+                  <code>http://</code> or <code>ws://</code> ones on this
+                  machine; see <a href="#relays">Relays</a>.
                 </>,
               ),
               key(
@@ -1149,8 +1153,9 @@ https_proxy=http://127.0.0.1:8081 curl https://wiki.corp.example/`}
           <p>
             Both ends connect directly when they can and through a relay when
             they cannot, using the public iroh relays by default. One custom
-            relay is enough. Configure the same relay URLs on the server and all
-            its clients.
+            relay is enough. Configure the same relays on the server and all its
+            clients, at the same URLs unless the relay is on the server's own
+            machine (see below).
           </p>
           <CodeBlock
             code={`relay_urls       = ["https://relay-a.example"]
@@ -1159,11 +1164,19 @@ relay_auth_token = "shared-relay-secret"   # optional`}
           <ul>
             <li>Failover requires at least two distinct relays.</li>
             <li>
-              A relay token is sent only over TLS. With one set, every relay URL
-              it goes to must be <code>https://</code> or <code>wss://</code>,
-              or the client or server refuses to start. A plain{" "}
-              <code>http://</code> relay, such as a local{" "}
-              <code>iroh-relay --dev</code>, works only without a token.
+              A relay token never crosses a network unencrypted. With one set,
+              every relay URL it goes to must be <code>https://</code> or{" "}
+              <code>wss://</code>, or <code>http://</code> or <code>ws://</code>{" "}
+              on this machine (a loopback address or <code>localhost</code>), or
+              the client or server refuses to start. A plain{" "}
+              <code>http://</code> relay on another machine works only without a
+              token. A server can reach a relay on its own machine at{" "}
+              <code>localhost</code> while its clients use the relay's{" "}
+              <code>https://</code> address (see{" "}
+              <a href="/flextunnel/server#relay-on-this-machine">
+                A relay on the server's machine
+              </a>
+              ).
             </li>
             <li>
               Custom relays turn off internet discovery; clients find the server

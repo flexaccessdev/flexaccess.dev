@@ -211,7 +211,7 @@ export function ProfileAdvancedMock({ caption }: { caption: ReactNode }) {
           <MField
             stacked
             label="Relay token"
-            placeholder="Only with custom https:// or wss:// relays"
+            placeholder="Only with custom https:// or wss:// relays, or http:// on localhost"
           />
           <MToggle on label="QUIC address discovery" />
           <MToggle

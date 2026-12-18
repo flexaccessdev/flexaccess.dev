@@ -159,7 +159,8 @@ export function ProfileEditorMocks({
                       <>
                         Relay token{" "}
                         <span className="m-note">
-                          optional, custom https:// or wss:// relays only
+                          optional, custom https:// or wss:// relays, or http://
+                          on localhost
                         </span>
                       </>
                     }

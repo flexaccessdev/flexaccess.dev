@@ -138,9 +138,16 @@ adb install ezvpn.apk`}
               for the default relays. Otherwise list every relay the server is
               configured with, and turn <Ui>QUIC address discovery</Ui> off for
               relays behind a Cloudflare Tunnel or another HTTP-only front. A{" "}
-              <Ui>Relay token</Ui> is sent only over TLS: with one set, every
-              relay URL must be <code>https://</code> or <code>wss://</code>, or
-              the profile won't save.
+              <Ui>Relay token</Ui> never crosses a network unencrypted: with one
+              set, every relay URL must be <code>https://</code> or{" "}
+              <code>wss://</code>, or <code>http://</code> or <code>ws://</code>{" "}
+              on this device (a loopback address or <code>localhost</code>), or
+              the profile won't save. For a relay on the server's own machine,
+              give its <code>https://</code> address (see{" "}
+              <a href="/ezvpn/server#relay-on-this-machine">
+                A relay on the server's machine
+              </a>
+              ).
             </li>
             <li>
               <strong>"server key not proven: …".</strong> The server did not
