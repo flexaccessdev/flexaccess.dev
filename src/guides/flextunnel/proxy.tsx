@@ -326,12 +326,26 @@ wget http://wiki.corp.example/file`}
             </li>
             <li>
               <strong>Package managers and language toolchains</strong> (
-              <code>pip</code>, <code>npm</code>, <code>cargo</code>,{" "}
-              <code>apt</code>) generally honor the <code>ALL_PROXY</code> and{" "}
-              <code>https_proxy</code> environment variables. <code>apt</code>{" "}
-              understands <code>socks5h://</code> itself; for the others, if
-              SOCKS needs an extra plugin, the HTTP proxy is simpler. Not tested
-              here: see each tool's proxy documentation.
+              <code>pip</code>, <code>npm</code>, <code>cargo</code>) generally
+              honor the <code>ALL_PROXY</code> and <code>https_proxy</code>{" "}
+              environment variables; if SOCKS needs an extra plugin, the HTTP
+              proxy is simpler. Not tested here: see each tool's proxy
+              documentation.
+            </li>
+            <li>
+              <strong>
+                <code>apt</code>
+              </strong>{" "}
+              ignores <code>ALL_PROXY</code>. Give it the SOCKS5 listener in its
+              own settings, which take <code>socks5h://</code>: one for{" "}
+              <code>http://</code> sources and one for <code>https://</code>{" "}
+              sources.
+              <CodeBlock
+                code={`sudo apt-get \\
+  -o Acquire::http::Proxy=socks5h://127.0.0.1:1080 \\
+  -o Acquire::https::Proxy=socks5h://127.0.0.1:1080 \\
+  update`}
+              />
             </li>
           </ul>
         </>

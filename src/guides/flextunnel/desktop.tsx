@@ -567,12 +567,18 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
               another computer.
             </li>
             <li>
-              If the keychain loses it, the same place offers{" "}
-              <Ui>Import key…</Ui> to restore it and keep the endpoint ID, or{" "}
-              <Ui>Generate new identity…</Ui> when it is gone for good; clients
-              then switch to the new endpoint ID.
+              If the server's settings load but the identity key is missing, the
+              same place offers <Ui>Import key…</Ui> to restore it and keep the
+              endpoint ID, or <Ui>Generate new identity…</Ui> when it is gone
+              for good; clients then switch to the new endpoint ID.
             </li>
           </ul>
+          <p>
+            If the <code>Flextunnel Safe Storage</code> keychain entry itself
+            was lost, the server's settings don't unseal and the role is locked
+            instead, without these buttons: see{" "}
+            <a href="#recover-settings">A settings file that can't be read</a>.
+          </p>
           <h3 id="recover-auth-key">The server's authentication key</h3>
           <p>
             The key the server proves to its clients, who pin its fingerprint,
@@ -580,8 +586,10 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             fingerprint in the server pane: <Ui>Replace key…</Ui> generates or
             imports another (clients must then enter the new fingerprint),{" "}
             <Ui>Export key…</Ui> copies it to move the server with its identity,
-            and a server without one offers <Ui>Import key…</Ui> or{" "}
-            <Ui>Generate new key…</Ui>.
+            and a server whose settings load without one offers{" "}
+            <Ui>Import key…</Ui> or <Ui>Generate new key…</Ui>. A locked server
+            role offers neither; see{" "}
+            <a href="#recover-settings">A settings file that can't be read</a>.
           </p>
           <h3 id="recover-settings">A settings file that can't be read</h3>
           <p>
