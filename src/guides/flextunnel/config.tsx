@@ -638,7 +638,9 @@ remote_port = 5432`}
                 "string",
                 <>
                   Bearer token sent to every custom relay. Only with{" "}
-                  <code>https://</code> or <code>wss://</code> relay URLs.
+                  <code>https://</code> or <code>wss://</code> relay URLs, or{" "}
+                  <code>http://</code> or <code>ws://</code> ones on this
+                  machine; see <a href="#relays">Relays</a>.
                 </>,
               ),
               key(
@@ -867,7 +869,9 @@ routed_cidrs   = ["10.0.0.0/8"]
                 "string",
                 <>
                   Bearer token sent to every custom relay. Only with{" "}
-                  <code>https://</code> or <code>wss://</code> relay URLs.
+                  <code>https://</code> or <code>wss://</code> relay URLs, or{" "}
+                  <code>http://</code> or <code>ws://</code> ones on this
+                  machine; see <a href="#relays">Relays</a>.
                 </>,
               ),
               key(
@@ -1149,8 +1153,9 @@ https_proxy=http://127.0.0.1:8081 curl https://wiki.corp.example/`}
           <p>
             Both ends connect directly when they can and through a relay when
             they cannot, using the public iroh relays by default. One custom
-            relay is enough. Configure the same relay URLs on the server and all
-            its clients.
+            relay is enough. Configure the same relays on the server and all its
+            clients, at the same URLs unless the relay is on the server's own
+            machine (see below).
           </p>
           <CodeBlock
             code={`relay_urls       = ["https://relay-a.example"]

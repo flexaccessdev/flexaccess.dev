@@ -34,8 +34,8 @@ const text: GuideText = {
         Outside that protection are connection metadata and one credential.
         Relay connections, address lookups, iroh's endpoint IDs, and mDNS on the
         local network can show who connects to whom, never what they send; a
-        custom relay's token, sent only over TLS, grants use of the relay, not
-        of your server.
+        custom relay's token, sent only over TLS or within the same machine,
+        grants use of the relay, not of your server.
       </p>
       <p className="pq-asof">
         Describes the current releases. Reviewed {REVIEWED}.
@@ -100,8 +100,10 @@ const text: GuideText = {
             just metadata: whoever captures it can use your relay for as long as
             the token stays valid, whether or not your connection pattern is
             private. It is sent only over TLS, to an <code>https://</code> or{" "}
-            <code>wss://</code> relay, and it grants no access to your server or
-            your traffic. Rotate it if it may have been exposed.
+            <code>wss://</code> relay, or to an <code>http://</code> or{" "}
+            <code>ws://</code> relay on the same machine, where it never leaves
+            the host; it grants no access to your server or your traffic. Rotate
+            it if it may have been exposed.
           </p>
           <Table
             head={["What", "What it shows", "Protected by"]}
@@ -116,7 +118,8 @@ const text: GuideText = {
                   TLS with a post-quantum key exchange, the hybrid
                   X25519MLKEM768 with public relays, but classical certificates;
                   nothing at all for an <code>http://</code> or{" "}
-                  <code>ws://</code> URL, which is accepted only without a token
+                  <code>ws://</code> URL, which is accepted with a token only on
+                  the same machine
                 </>,
               ],
               [

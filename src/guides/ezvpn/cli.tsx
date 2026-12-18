@@ -502,7 +502,8 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
         <>
           <p>
             One custom relay is enough. Give the client the{" "}
-            <strong>same relay URLs</strong> as the server and the same{" "}
+            <strong>same relays</strong> as the server, at the same URLs unless
+            the relay is on the server's own machine, and the same{" "}
             <code>--relay-token</code> if the relays require one. A token never
             crosses a network unencrypted, so with one set every relay URL must
             be <code>https://</code> or <code>wss://</code>, or{" "}
