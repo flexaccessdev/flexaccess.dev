@@ -107,7 +107,7 @@ const text: GuideText = {
             for it: no published port, no Service, no Ingress. The connection to
             a client goes direct when a path through the NATs between them can
             be found, and through a relay when it can't (see{" "}
-            <a href="/flextunnel/server#relays">Relays and address lookup</a>).
+            <a href="/flextunnel/server#relays">Relays</a>).
           </p>
         </>
       ),

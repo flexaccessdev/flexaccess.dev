@@ -12,9 +12,6 @@ import {
 import { Band } from "../components/product-sections";
 import { bands } from "../components/bands";
 
-const IROH_DOCS =
-  "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs";
-
 export const meta: Route.MetaFunction = () =>
   pageMeta({
     title:
@@ -207,15 +204,9 @@ export default function ConnectionPage() {
           ))}
         </div>
         <p className="conn-relay-guides">
-          The settings are in each tool's server guide:{" "}
-          <a href="/ezvpn/server#relays">ezvpn</a>,{" "}
-          <a href="/flextunnel/server#relays">flextunnel</a>. To run a relay,
-          see{" "}
-          <a href={`${IROH_DOCS}/self-hosting.md`}>
-            self-hosting a relay
-            <ArrowUpRight aria-hidden="true" />
-          </a>
-          .
+          All of it, with the settings in each tool, is in{" "}
+          <a href="/relays">Relays</a>. To run a relay, see{" "}
+          <a href="/relays/self-hosting">Self-host a relay</a>.
         </p>
       </Band>
 
@@ -240,7 +231,15 @@ export default function ConnectionPage() {
 
       <Band className={band()} id="more">
         <div className="product-cta">
-          <a href="/keys" className="button">
+          <a href="/features" className="button">
+            Common features
+            <ArrowRight aria-hidden="true" />
+          </a>
+          <a href="/relays" className="button button-ghost">
+            Relays
+            <ArrowRight aria-hidden="true" />
+          </a>
+          <a href="/keys" className="button button-ghost">
             Keys
             <ArrowRight aria-hidden="true" />
           </a>

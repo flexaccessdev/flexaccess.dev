@@ -3,7 +3,6 @@ import type { GuideText } from "./types";
 import { GITHUB_ORG_URL } from "../data";
 
 const CRYPTO_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/cryptography.md`;
-const LOOKUP_DOC = `${GITHUB_ORG_URL}/flexaccess-iroh/blob/main/docs/relays-and-address-lookup.md`;
 
 /**
  * The date this page was last checked against the current releases. Update it
@@ -378,7 +377,10 @@ const text: GuideText = {
             ]}
           />
           <p>
-            More in <a href={`${LOOKUP_DOC}#mdns`}>relays and address lookup</a>
+            More in{" "}
+            <a href="/relays#local-network">
+              Finding a server on the local network
+            </a>
             .
           </p>
         </>

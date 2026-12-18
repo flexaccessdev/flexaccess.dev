@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 
 const CRYPTO_DOC =
   "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs/cryptography.md";
-const SELF_HOSTING_DOC =
-  "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs/self-hosting.md";
 
 /**
  * What protects a connection, and what is still classical: the same for both
@@ -99,9 +97,7 @@ export function RelayTlsNote() {
       <code>did not come online within …: no home relay selected</code>. Give an
       HTTPS relay a host name: at a bracketed IPv6 address, such as{" "}
       <code>https://[2001:db8::1]</code>, no relay is reached. The{" "}
-      <a href={`${SELF_HOSTING_DOC}#production-relay-with-tls`}>
-        self-hosting guide
-      </a>{" "}
+      <a href="/relays/self-hosting#post-quantum-tls">self-hosting guide</a>{" "}
       shows how to check a relay.
     </>
   );

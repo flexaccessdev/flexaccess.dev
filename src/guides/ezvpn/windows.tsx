@@ -1,6 +1,6 @@
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { Steps, Ui } from "../visuals";
+import { Steps, Table, Ui } from "../visuals";
 import {
   ConnectionPathMock,
   DetailMock,
@@ -41,17 +41,24 @@ const text: GuideText = {
             </li>
             <li>
               <strong>The server's endpoint ID.</strong> The server prints it
-              when it starts (or see{" "}
-              <a href="https://github.com/flexaccessdev/ezvpn-windows#server-node-id-and-key-fingerprint">
-                Server node id and key fingerprint
-              </a>
+              when it starts; for a server running as a service, print it from
+              its identity key with{" "}
+              <code>ezvpn show-server-id --secret-file ./vpn-server.key</code>{" "}
+              (see{" "}
+              <a href="/ezvpn/server#server-key">Give the server its keys</a>
               ). The app calls it the <Ui>Server node id</Ui>.
             </li>
             <li>
               <strong>The server's key fingerprint.</strong> The server logs the
               fingerprint of its authentication key (<code>SHA384:…</code>) when
-              it starts. The app calls it the <Ui>Server key fingerprint</Ui>{" "}
-              and connects only to a server that proves the key behind it.
+              it starts, and{" "}
+              <code>
+                flexaccess-keys show-server-key --private-key-file
+                ./vpn-server-auth.key
+              </code>{" "}
+              prints it from the key file. The app calls it the{" "}
+              <Ui>Server key fingerprint</Ui> and connects only to a server that
+              proves the key behind it.
             </li>
             <li>
               <strong>
@@ -198,10 +205,7 @@ const text: GuideText = {
             signed-in user can connect, administrator or not. Only one tunnel
             runs at a time: on another profile the button reads{" "}
             <Ui>Switch here</Ui>. Each status is explained in{" "}
-            <a href="https://github.com/flexaccessdev/ezvpn-windows#connection-states">
-              Connection states
-            </a>
-            .
+            <a href="#connection-states">Connection states</a>.
           </p>
           <DetailMock caption="Connected: the status card, the Connection card, and the profile's settings below, with the pinned server key fingerprint." />
           <p>
@@ -209,6 +213,27 @@ const text: GuideText = {
             directly or through a relay, and the health of any custom relays.
           </p>
           <ConnectionPathMock caption="Connection path…: the relay and the direct path, with the one in use marked active." />
+          <h3 id="connection-states">Connection states</h3>
+          <Table
+            head={["Status", "Meaning"]}
+            rows={[
+              [<Ui>Connecting…</Ui>, "Reaching the server."],
+              [<Ui>Connected</Ui>, "The tunnel is up."],
+              [
+                <Ui>Reconnecting…</Ui>,
+                "An attempt failed and it is being retried; the card says how many attempts have failed and when the next one is due.",
+              ],
+              [
+                <Ui>Couldn't connect</Ui>,
+                "The tunnel could not be started at all. The reason is shown below; fix it and connect again.",
+              ],
+              [
+                <Ui>Stopped</Ui>,
+                "Retrying stopped, with the reason below: retries used up, a permanent error such as a refused key, or a dropped connection with automatic reconnect off.",
+              ],
+              [<Ui>Disconnected</Ui>, "Not connected."],
+            ]}
+          />
         </>
       ),
     },

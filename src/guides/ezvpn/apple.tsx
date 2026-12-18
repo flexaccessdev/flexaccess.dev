@@ -42,17 +42,24 @@ const text: GuideText = {
             </li>
             <li>
               <strong>The server's endpoint ID.</strong> The server prints it
-              when it starts (or see{" "}
-              <a href="https://github.com/flexaccessdev/ezvpn-apple#server-node-id-and-key-fingerprint">
-                Server node id and key fingerprint
-              </a>
+              when it starts; for a server running as a service, print it from
+              its identity key with{" "}
+              <code>ezvpn show-server-id --secret-file ./vpn-server.key</code>{" "}
+              (see{" "}
+              <a href="/ezvpn/server#server-key">Give the server its keys</a>
               ). The app calls it the <Ui>Server node id</Ui>.
             </li>
             <li>
               <strong>The server's key fingerprint.</strong> The server logs the
               fingerprint of its authentication key (<code>SHA384:…</code>) when
-              it starts. The app calls it the <Ui>Server key fingerprint</Ui>{" "}
-              and connects only to a server that proves the key behind it.
+              it starts, and{" "}
+              <code>
+                flexaccess-keys show-server-key --private-key-file
+                ./vpn-server-auth.key
+              </code>{" "}
+              prints it from the key file. The app calls it the{" "}
+              <Ui>Server key fingerprint</Ui> and connects only to a server that
+              proves the key behind it.
             </li>
             <li>
               <strong>
@@ -211,10 +218,7 @@ const text: GuideText = {
             second one disconnects the first. <Ui>Disconnect</Ui>, or the row's
             switch, takes the tunnel down. If the tunnel ends on its own, the
             reason is shown in red under the status. Each status is explained in{" "}
-            <a href="https://github.com/flexaccessdev/ezvpn-apple#connection-states">
-              Connection states
-            </a>
-            .
+            <a href="#connection-states">Connection states</a>.
           </p>
           <p>
             A profile with no server key fingerprint can't connect: its row and
@@ -223,6 +227,30 @@ const text: GuideText = {
             its switch stays off, and trying it leaves the connected profile up.
             Edit it and enter the fingerprint the server logs at startup.
           </p>
+          <h3 id="connection-states">Connection states</h3>
+          <Table
+            head={["Status", "Meaning"]}
+            rows={[
+              [
+                <Ui>Connecting…</Ui>,
+                "Reaching the server and setting up the tunnel.",
+              ],
+              [<Ui>Connected</Ui>, "The tunnel is up."],
+              [
+                <Ui>Reconnecting…</Ui>,
+                "The session was lost and is being set up again in place, or the server changed its network settings and the tunnel is connecting afresh.",
+              ],
+              [
+                <Ui>Waiting…</Ui>,
+                "Queued behind another profile that is still disconnecting.",
+              ],
+              [<Ui>Disconnecting…</Ui>, "Taking the tunnel down."],
+              [
+                <Ui>Disconnected</Ui>,
+                "Not connected. If the tunnel ended on its own, the reason is shown in red below. It doesn't reconnect by itself from here, also after a network overlap.",
+              ],
+            ]}
+          />
         </>
       ),
     },

@@ -14,6 +14,7 @@ import { QuickStart } from "./quick-start";
 import { SectionHeading } from "./section-heading";
 import { FlowDiagram, type FlowItem } from "./diagrams";
 import { TerminalDemo } from "./terminal-demo";
+import { ProductGlyph } from "./product-glyph";
 
 /**
  * The building blocks of the two product pages. Each page composes its own
@@ -348,7 +349,7 @@ export function WithOther({
       </ul>
       <div className="product-cta">
         <a href={`/${other.slug}`} className="button">
-          <img src={`/${other.slug}.svg`} alt="" className="button-icon" />
+          <ProductGlyph product={other.slug} />
           {other.name}, the {other.layer}
           <ArrowRight aria-hidden="true" />
         </a>
