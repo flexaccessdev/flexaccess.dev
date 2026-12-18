@@ -27,6 +27,7 @@ import { SectionHeading } from "../components/section-heading";
 import { DialDiagram } from "../components/diagrams";
 import { GuideFinder } from "../components/guide-finder";
 import { SharedIdeas } from "../components/shared-ideas";
+import { ProductGlyph } from "../components/product-glyph";
 
 /**
  * What both tools get from their shared foundation, beyond the four ideas in
@@ -133,11 +134,7 @@ export default function Home() {
                   href={`/${product.slug}`}
                   className="button"
                 >
-                  <img
-                    src={`/${product.slug}.svg`}
-                    alt=""
-                    className="button-icon"
-                  />
+                  <ProductGlyph product={product.slug} />
                   {product.name}
                   <ArrowRight aria-hidden="true" />
                 </a>
