@@ -10,25 +10,40 @@ const KEYS_REPO = "https://github.com/flexaccessdev/flexaccess-keys";
  * change, update this page from there.
  */
 const CODE = {
-  install_list: "e",
-  get: "u",
-  get_ps: "n",
-  usage_client: "o",
-  usage_client_ps: "o",
-  usage_server: "o",
-  json: "o",
-  ossl_token: "o",
-  ossl_gen: "m",
-  ossl_client_file: " ",
-  ossl_server_file: " ",
-  ossl_derive: "o",
-  node_gen: "o",
-  node_derive: "o",
-  py_run: "v",
-  py_venv: "v",
-  py_gen: "m",
-  py_derive: "m",
-  cross: "o",
+  install_list:
+    "generate-client-key [-o FILE [--force]] [--json]\ngenerate-server-key [-o FILE [--force]] [--json]\nshow-client-key --private-key-file FILE [--json]\nshow-server-key --private-key-file FILE [--json]",
+  get: "curl -fsSLO https://flexaccessdev.github.io/flexaccess-keys/flexaccess-keys.mjs\ncurl -fsSLO https://flexaccessdev.github.io/flexaccess-keys/flexaccess-keys.py",
+  get_ps:
+    "Invoke-WebRequest https://flexaccessdev.github.io/flexaccess-keys/flexaccess-keys.mjs -OutFile flexaccess-keys.mjs",
+  usage_client:
+    "node flexaccess-keys.mjs generate-client-key --output client.key &&\n  id=$(node flexaccess-keys.mjs show-client-key --private-key-file client.key) &&\n  printf '\\n%s\\n' \"$id\" >> authorized_clients",
+  usage_client_ps:
+    'node flexaccess-keys.mjs generate-client-key --output client.key\nif ($?) {\n  $id = node flexaccess-keys.mjs show-client-key --private-key-file client.key\n  if ($?) { Add-Content -Path authorized_clients -Value "`n$id" }\n}',
+  usage_server:
+    "node flexaccess-keys.mjs generate-server-key --output server.key &&\n  node flexaccess-keys.mjs show-server-key --private-key-file server.key",
+  json: 'node flexaccess-keys.mjs generate-client-key --json\n# {"private_key":"mldsa87-sec:...","public_key_id":"mldsa87-id:..."}\nnode flexaccess-keys.mjs generate-server-key --json\n# {"fingerprint":"SHA384:...","private_key":"mldsa87-sec:..."}',
+  ossl_token:
+    "token() {\n  local raw\n  raw=$(openssl base64 -A) && printf '%s' \"$1\" && {\n    printf '%s' \"$raw\" | openssl base64 -d -A\n    { printf '%s' \"$1\"; printf '%s' \"$raw\" | openssl base64 -d -A; } \\\n      | openssl dgst -sha384 -binary | head -c 4\n  } | openssl base64 -A | tr '+/' '-_' | tr -d '='\n}",
+  ossl_gen:
+    "umask 077  # the key file below is created private\nsec=$(openssl rand 32 | token mldsa87-sec:)\nhash=$(\n  set -o pipefail\n  {\n    printf '\\x30\\x34\\x02\\x01\\x00\\x30\\x0b\\x06\\x09\\x60\\x86\\x48\\x01\\x65\\x03\\x04\\x03\\x13\\x04\\x22\\x80\\x20'\n    printf '%s' \"${sec#mldsa87-sec:}\" | tr '_-' '/+' | openssl base64 -d -A | head -c 32\n  } | openssl pkey -inform DER -pubout -outform DER | tail -c 2592 \\\n    | openssl dgst -sha384 -binary | openssl base64 -A\n) || { hash=; echo \"Error: could not derive the public key\" >&2; false; }",
+  ossl_client_file:
+    '[ -n "$hash" ] && {\n  echo "# ML-DSA-87 client authentication key"\n  echo "# Created: $(date -u +%Y-%m-%dT%H:%M:%SZ)"\n  echo "$(printf \'%s\' "$hash" | openssl base64 -d -A | token mldsa87-id:)"\n  echo "$sec"\n} > client.key',
+  ossl_server_file:
+    '[ -n "$hash" ] && {\n  echo "# ML-DSA-87 server authentication key"\n  echo "# Created: $(date -u +%Y-%m-%dT%H:%M:%SZ)"\n  echo "SHA384:$(printf \'%s\' "$hash" | tr \'+/\' \'-_\')"\n  echo "$sec"\n} > server.key',
+  ossl_derive:
+    "tok=$(grep -m 1 '^[[:space:]]*mldsa87-sec:' client.key | tr -d '[:space:]')\nseed() {\n  printf '%s' \"${tok#mldsa87-sec:}\" | tr '_-' '/+' | openssl base64 -d -A | head -c 32\n}\nif [ \"$(seed | token mldsa87-sec:)\" != \"$tok\" ]; then\n  echo \"Error: the private key in client.key is mistyped\" >&2\n  false\nelif hash=$(\n  set -o pipefail\n  {\n    printf '\\x30\\x34\\x02\\x01\\x00\\x30\\x0b\\x06\\x09\\x60\\x86\\x48\\x01\\x65\\x03\\x04\\x03\\x13\\x04\\x22\\x80\\x20'\n    seed\n  } | openssl pkey -inform DER -pubout -outform DER | tail -c 2592 \\\n    | openssl dgst -sha384 -binary | openssl base64 -A\n); then\n  echo \"$(printf '%s' \"$hash\" | openssl base64 -d -A | token mldsa87-id:)\"\n  echo \"SHA384:$(printf '%s' \"$hash\" | tr '+/' '-_')\"\nelse\n  echo \"Error: could not derive the public key from client.key\" >&2\n  false\nfi",
+  node_gen:
+    'node -e \'\nconst { createHash, generateKeyPairSync } = require("node:crypto");\nconst sha384 = (...parts) =>\n  parts.reduce((hash, part) => hash.update(part), createHash("sha384")).digest();\nconst token = (prefix, payload) =>\n  prefix +\n  Buffer.concat([payload, sha384(prefix, payload).subarray(0, 4)]).toString("base64url");\n\nconst { privateKey } = generateKeyPairSync("ml-dsa-87");\nconst jwk = privateKey.export({ format: "jwk" });\nconst hash = sha384(Buffer.from(jwk.pub, "base64url"));\nconsole.log(token("mldsa87-id:", hash));\nconsole.log("SHA384:" + hash.toString("base64url"));\nconsole.log(token("mldsa87-sec:", Buffer.from(jwk.priv, "base64url")));\n\'',
+  node_derive:
+    'const { createHash, createPrivateKey, createPublicKey } = require("node:crypto");\nconst { readFileSync } = require("node:fs");\nconst sha384 = (...parts) =>\n  parts.reduce((hash, part) => hash.update(part), createHash("sha384")).digest();\nconst token = (prefix, payload) =>\n  prefix +\n  Buffer.concat([payload, sha384(prefix, payload).subarray(0, 4)]).toString("base64url");\n\nconst tok = readFileSync("client.key", "utf8")\n  .split("\\n")\n  .map((line) => line.trim())\n  .find((line) => line.startsWith("mldsa87-sec:"));\nconst seed = Buffer.from(tok.slice("mldsa87-sec:".length), "base64url").subarray(0, 32);\nif (token("mldsa87-sec:", seed) !== tok) {\n  throw new Error("the private key in client.key is mistyped");\n}\n\nconst der = Buffer.concat([\n  Buffer.from("3034020100300b060960864801650304031304228020", "hex"),\n  seed,\n]);\nconst privateKey = createPrivateKey({ key: der, format: "der", type: "pkcs8" });\nconst publicJwk = createPublicKey(privateKey).export({ format: "jwk" });\nconst hash = sha384(Buffer.from(publicJwk.pub, "base64url"));\nconsole.log(token("mldsa87-id:", hash));\nconsole.log("SHA384:" + hash.toString("base64url"));',
+  py_run: "uv run --with 'cryptography>=50.0.0' generate.py",
+  py_venv: "uv venv\nuv pip install 'cryptography>=50.0.0'\nuv run generate.py",
+  py_gen:
+    'import base64\nimport hashlib\nimport secrets\nfrom cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA87PrivateKey\n\ndef b64url(raw):\n    return base64.urlsafe_b64encode(raw).decode().rstrip("=")\n\ndef token(prefix, payload):\n    checksum = hashlib.sha384(prefix.encode() + payload).digest()[:4]\n    return prefix + b64url(payload + checksum)\n\nseed = secrets.token_bytes(32)\npublic = MLDSA87PrivateKey.from_seed_bytes(seed).public_key().public_bytes_raw()\n\ndigest = hashlib.sha384(public).digest()\nprint(token("mldsa87-id:", digest))\nprint("SHA384:" + b64url(digest))\nprint(token("mldsa87-sec:", seed))',
+  py_derive:
+    'import base64\nimport hashlib\nfrom cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA87PrivateKey\n\ndef b64url(raw):\n    return base64.urlsafe_b64encode(raw).decode().rstrip("=")\n\ndef token(prefix, payload):\n    checksum = hashlib.sha384(prefix.encode() + payload).digest()[:4]\n    return prefix + b64url(payload + checksum)\n\nwith open("client.key") as file:\n    tok = next(line for line in map(str.strip, file) if line.startswith("mldsa87-sec:"))\n\ntry:\n    seed = base64.urlsafe_b64decode(tok.removeprefix("mldsa87-sec:"))[:32]\nexcept ValueError:  # not a whole number of base64 groups\n    seed = b""\nif token("mldsa87-sec:", seed) != tok:\n    raise SystemExit("Error: the private key in client.key is mistyped")\n\npublic = MLDSA87PrivateKey.from_seed_bytes(seed).public_key().public_bytes_raw()\ndigest = hashlib.sha384(public).digest()\nprint(token("mldsa87-id:", digest))\nprint("SHA384:" + b64url(digest))',
+  cross:
+    "node flexaccess-keys.mjs show-client-key --private-key-file client.key\nflexaccess-keys show-client-key --private-key-file client.key",
 };
 
 const keyScripts: GuideText = {

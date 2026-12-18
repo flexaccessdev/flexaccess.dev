@@ -95,11 +95,16 @@ const selfHosting: GuideText = {
           </p>
           <CodeBlock
             title="relay.toml"
-            code={`# Every public URL clients dial this relay at. Keep it at the top of the
-# file: below a table header such as [tls] it is read as part of that table.
+            code={`# Top-level settings first: below a table header such as [tls], a line is
+# read as part of that table and ignored.
+
+# Every public URL clients dial this relay at.
 relay_urls = ["https://relay.example.com/"]
 
 enable_quic_addr_discovery = true
+
+# Require a token (see "Relay access token" below).
+access.shared_token = ["<the output of: openssl rand -base64 32>"]
 
 [tls]
 cert_mode = "Manual"
@@ -109,7 +114,8 @@ manual_key_path = "/etc/letsencrypt/live/relay.example.com/privkey.pem"
 # Or let the relay get its own certificate from Let's Encrypt:
 # [tls]
 # cert_mode = "LetsEncrypt"
-# hostname = "relay.example.com"`}
+# hostname = "relay.example.com"
+# contact = "admin@example.com"   # required: the ACME account's email`}
           />
           <CodeBlock code="iroh-relay --config-path relay.toml   # -c for short" />
           <ul>
@@ -240,20 +246,36 @@ cloudflared tunnel --post-quantum run --token <token>`}
             or copied token is no access control at all.
           </p>
           <CodeBlock code="openssl rand -base64 32" />
-          <p>Put it in the relay's config:</p>
+          <p>
+            Put it in the relay's config, at the top of the file with the other
+            top-level settings. Below a table header such as <code>[tls]</code>{" "}
+            it would be read as part of that table and ignored, and the relay
+            would admit everyone:
+          </p>
           <CodeBlock
             title="relay.toml"
             code={`access.shared_token = ["<the generated token>"]`}
           />
           <p>
-            Or keep it out of the file with an environment variable, which takes
-            precedence and sets one token:
+            Or keep the token out of the file with an environment variable. The
+            relay reads it only when the config asks for a shared token, so
+            leave an empty list in the file; without the variable, the relay
+            then refuses to start:
           </p>
+          <CodeBlock
+            title="relay.toml"
+            code={`access.shared_token = []   # the token comes from IROH_RELAY_ACCESS_TOKEN`}
+          />
           <CodeBlock code='IROH_RELAY_ACCESS_TOKEN="<the generated token>" iroh-relay -c relay.toml' />
           <ul>
             <li>
-              The relay refuses to start with an empty token, so a mistake fails
-              loudly instead of turning access control off.
+              The variable takes precedence over the list in the file and sets
+              one token.
+            </li>
+            <li>
+              The relay refuses to start with no token or an empty one, so a
+              mistake fails loudly instead of turning access control off. A
+              relay with no <code>access</code> setting at all admits everyone.
             </li>
             <li>
               To rotate, list both the old and the new token in the config, move
