@@ -280,9 +280,16 @@ const text: GuideText = {
             </li>
             <li>
               <Ui>Relay token</Ui>: optional, if the relays require one. A token
-              is sent only over TLS, so with one set every relay URL must be{" "}
-              <code>https://</code> or <code>wss://</code>; the editor refuses
-              to save otherwise.
+              never crosses a network unencrypted, so with one set every relay
+              URL must be <code>https://</code> or <code>wss://</code>, or{" "}
+              <code>http://</code> or <code>ws://</code> on this device (a
+              loopback address or <code>localhost</code>); the editor refuses to
+              save otherwise. For a relay on the server's own machine, give its{" "}
+              <code>https://</code> address (see{" "}
+              <a href="/ezvpn/server#relay-on-this-machine">
+                A relay on the server's machine
+              </a>
+              ).
             </li>
             <li>
               <Ui>QUIC address discovery</Ui>: turn it off for relays behind a

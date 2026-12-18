@@ -503,9 +503,17 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
           <p>
             One custom relay is enough. Give the client the{" "}
             <strong>same relay URLs</strong> as the server and the same{" "}
-            <code>--relay-token</code> if the relays require one. A token is
-            sent only over TLS, so with one set every relay URL must be{" "}
-            <code>https://</code> or <code>wss://</code>:
+            <code>--relay-token</code> if the relays require one. A token never
+            crosses a network unencrypted, so with one set every relay URL must
+            be <code>https://</code> or <code>wss://</code>, or{" "}
+            <code>http://</code> or <code>ws://</code> on this machine (a
+            loopback address or <code>localhost</code>). For a relay on the
+            server's own machine, give the client its <code>https://</code>{" "}
+            address (see{" "}
+            <a href="/ezvpn/server#relay-on-this-machine">
+              A relay on the server's machine
+            </a>
+            ):
           </p>
           <CodeBlock
             code={`sudo ezvpn client start -c vpn_client.toml \\
@@ -598,7 +606,8 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
                 <code>[iroh] relay_auth_token</code>,
                 <>
                   Bearer token for the custom relays, which must then all be{" "}
-                  <code>https://</code> or <code>wss://</code>.
+                  <code>https://</code> or <code>wss://</code>, or{" "}
+                  <code>http://</code> or <code>ws://</code> on this machine.
                 </>,
               ],
               [

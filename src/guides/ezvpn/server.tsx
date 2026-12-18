@@ -3,7 +3,7 @@ import { TerminalDemo } from "../../components/terminal-demo";
 import { ezvpn } from "../../data";
 import type { GuideText } from "../types";
 import { ConnectionSecurity, RelayTlsNote } from "../security";
-import { Callout, Steps, Table } from "../visuals";
+import { Callout, Steps, Table, Ui } from "../visuals";
 
 const REPO = "https://github.com/flexaccessdev/ezvpn";
 const IROH_DOCS =
@@ -422,7 +422,9 @@ ezvpn server list            # server instances on this host`}
             One custom relay is enough. Set <code>relay_urls</code> and the
             server uses only those relays, with public address lookup off.{" "}
             <strong>Configure every client with the same full list</strong> (
-            <code>relay_urls</code> in its config, or <code>--relay-url</code>).
+            <code>relay_urls</code> in its config, or <code>--relay-url</code>);
+            a relay on the server's own machine is the one case where they reach
+            it at another URL (see <a href="#relay-on-this-machine">below</a>).
           </p>
           <CodeBlock
             title="vpn_server.toml"
@@ -440,9 +442,11 @@ relay_urls = ["https://relay.example.com"]
             <li>
               <code>relay_auth_token</code> is a shared bearer token for a
               private relay deployment; the server, clients, and relays must all
-              use the same one. It is sent only over TLS: with a token set,
-              every relay URL must be <code>https://</code> or{" "}
-              <code>wss://</code>, or the server refuses to start.
+              use the same one. It never crosses a network unencrypted: with a
+              token set, every relay URL must be <code>https://</code> or{" "}
+              <code>wss://</code>, or <code>http://</code> or <code>ws://</code>{" "}
+              on this machine (a loopback address or <code>localhost</code>), or
+              the server refuses to start.
             </li>
             <li>
               Set <code>relay_quic_addr_discovery = false</code>, on the server
@@ -451,6 +455,65 @@ relay_urls = ["https://relay.example.com"]
             </li>
             <li>
               <RelayTlsNote />
+            </li>
+          </ul>
+          <h3 id="relay-on-this-machine">A relay on the server's machine</h3>
+          <p>
+            Some networks leave a relay as the only path: a carrier-grade NAT
+            that defeats hole punching, say, with no machine on a public address
+            to host a relay. There the relay can run on the server's own
+            machine, published through a{" "}
+            <a
+              href={`${IROH_DOCS}/self-hosting.md#simple-production-setup-relay-behind-cloudflare-tunnel-single-tcp-port`}
+            >
+              Cloudflare Tunnel
+            </a>
+            . Neither the relay nor the server needs an inbound port:{" "}
+            <code>cloudflared</code> dials out to Cloudflare, and the server
+            dials the relay at <code>localhost</code>, so its leg never leaves
+            the machine. Clients dial the tunnel's <code>https://</code>{" "}
+            address, and both sides send the same token.
+          </p>
+          <CodeBlock
+            title="vpn_server.toml"
+            code={`[iroh]
+secret_file               = "./vpn-server.key"
+relay_urls                = ["http://localhost:3340"]
+relay_auth_token          = "shared-relay-secret"
+relay_quic_addr_discovery = false`}
+          />
+          <CodeBlock
+            title="vpn_client.toml"
+            code={`[iroh]
+relay_urls                = ["https://relay.example.com"]
+relay_auth_token          = "shared-relay-secret"
+relay_quic_addr_discovery = false`}
+          />
+          <ul>
+            <li>
+              The two URLs name one relay, so the clients still find the server
+              through it. The port is the relay's <code>http_bind_addr</code>,
+              which the tunnel forwards to.
+            </li>
+            <li>
+              Require the token on the relay (
+              <a href={`${IROH_DOCS}/self-hosting.md#relay-access-token`}>
+                relay access token
+              </a>
+              ): through the tunnel it is reachable from anywhere. If the relay
+              sets <code>relay_urls</code>, list both URLs there.
+            </li>
+            <li>
+              Relayed traffic then runs through Cloudflare, still end-to-end
+              encrypted between client and server. A direct path still takes
+              over whenever the NATs allow one.
+            </li>
+            <li>
+              In the <a href="/ezvpn/apple">Apple</a>,{" "}
+              <a href="/ezvpn/windows">Windows</a> and{" "}
+              <a href="/ezvpn/android">Android</a> apps, a profile takes the
+              tunnel's URL, the same <Ui>Relay token</Ui>, and{" "}
+              <Ui>QUIC address discovery</Ui> off.
             </li>
           </ul>
           <p>

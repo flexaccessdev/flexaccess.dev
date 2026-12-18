@@ -246,8 +246,9 @@ const text: GuideText = {
             <li>which endpoint IDs use which relay;</li>
             <li>
               with custom relays that require one, the shared relay token, sent
-              on each connection to the relay, and only over TLS. Captured, it
-              lets someone use the relay until the token is rotated.
+              on each connection to the relay, and only over TLS or within the
+              same machine (see below). Captured, it lets someone use the relay
+              until the token is rotated.
             </li>
           </ul>
           <p>
@@ -255,12 +256,14 @@ const text: GuideText = {
             <code>ws://</code> URL, such as <code>iroh-relay --dev</code> for
             local testing, has no TLS at all: the connection to it is a
             plaintext WebSocket, so anyone on the path can read that metadata
-            today. It never carries a relay token: the tools refuse a token
-            together with any relay URL that is not <code>https://</code> or{" "}
-            <code>wss://</code>, a relay on the same machine included. Your
-            traffic through such a relay stays end-to-end encrypted and
-            post-quantum. Give relays <code>https://</code> or{" "}
-            <code>wss://</code> URLs outside a local test.
+            today. It carries a relay token only on the same machine, at a
+            loopback address or <code>localhost</code>, where the connection
+            never leaves the host, as for a server beside a relay behind a
+            Cloudflare Tunnel; the tools refuse a token with a plaintext relay
+            anywhere else. Your traffic through such a relay stays end-to-end
+            encrypted and post-quantum. Give relays reached over a network{" "}
+            <code>https://</code> or <code>wss://</code> URLs outside a local
+            test.
           </p>
           <p>
             Someone who records these connections today and breaks X25519 later
