@@ -361,11 +361,97 @@ curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.json`}
           />
           <p>
             Other <code>*.flextunnel.internal</code> names are reserved and
-            answer with an HTTP 404. The JSON fields are listed in{" "}
-            <a href={`${REPO}/blob/main/docs/status-json.md`}>
-              docs/status-json.md
-            </a>
-            .
+            answer with an HTTP 404.
+          </p>
+          <h3 id="status-json">The JSON fields</h3>
+          <p>
+            For scripts. The client's <code>status.json</code>, through either
+            listener:
+          </p>
+          <CodeBlock
+            code={`curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.json
+curl -sS -x http://127.0.0.1:8081 http://flextunnel.internal/status.json`}
+          />
+          <p>
+            At the top level: <code>version</code> (the release),{" "}
+            <code>protocol</code> (the protocol version, which a server must
+            match to connect), <code>socks_listen</code>,{" "}
+            <code>http_listen</code>, <code>idle_timeout_secs</code>, the
+            routing table under <code>routes</code>, and one entry per
+            destination under <code>destinations</code>. Each{" "}
+            <code>routes</code> entry:
+          </p>
+          <Table
+            head={["Field", "Meaning"]}
+            rows={[
+              [<code>rule</code>, "The rule as configured."],
+              [
+                <code>kind</code>,
+                <>
+                  <code>loopback</code>, <code>exact</code>,{" "}
+                  <code>wildcard</code>, <code>catch-all</code> or{" "}
+                  <code>network</code>.
+                </>,
+              ],
+              [<code>destination</code>, "The destination the rule sends to."],
+              [
+                <code>server</code>,
+                <>
+                  Whether that destination's server routes it too:{" "}
+                  <code>loopback</code>, <code>allowed</code>,{" "}
+                  <code>partly allowed</code>, <code>not allowed</code>,{" "}
+                  <code>unchecked</code> (destination not used yet) or{" "}
+                  <code>held</code> (an app such as the desktop app holds the
+                  destination until it can set it up; the client refuses what it
+                  matches instead of connecting it directly).
+                </>,
+              ],
+              [
+                <code>server_last_known</code>,
+                <>
+                  <code>server</code> comes from an earlier read: the latest is
+                  still running or failed.
+                </>,
+              ],
+              [
+                <code>within</code>,
+                <>
+                  Other destinations' broader rules this one lies inside, as a
+                  list of <code>{"{rule, destination}"}</code>.
+                </>,
+              ],
+              [
+                <code>narrower</code>,
+                <>
+                  Other destinations' narrower rules that lie inside this one,
+                  as a list of <code>{"{rule, destination}"}</code>.
+                </>,
+              ],
+            ]}
+          />
+          <p>
+            Each <code>destinations</code> entry: <code>name</code>,{" "}
+            <code>loopback_host</code>, <code>server_node_id</code>,{" "}
+            <code>state</code> (<code>idle</code>, <code>connecting</code>,{" "}
+            <code>connected</code>, <code>backoff</code> or <code>failed</code>
+            ), <code>connected_secs</code>, <code>open_streams</code>,{" "}
+            <code>waiting</code>, <code>client_node_id</code>,{" "}
+            <code>failed_attempts</code>, <code>next_attempt_secs</code>,{" "}
+            <code>last_error</code>, <code>routed_domains</code>,{" "}
+            <code>routed_cidrs</code>, <code>relay_urls</code>,{" "}
+            <code>server_routes</code> (the server's <code>routed_domains</code>{" "}
+            and <code>routed_cidrs</code> as read on its latest connection,{" "}
+            <code>null</code> before one), <code>server_routes_error</code>,{" "}
+            <code>server_routes_pending</code> (a connection is reading them
+            again), and <code>server_status</code>.
+          </p>
+          <p>
+            A server's <code>/servers/&lt;name&gt;/status.json</code> has{" "}
+            <code>version</code>, <code>protocol</code>,{" "}
+            <code>server_node_id</code>, <code>routed_domains</code>,{" "}
+            <code>routed_cidrs</code>, <code>host_aliases</code>, and the
+            duplicate-ID blocklist's counts under{" "}
+            <code>duplicate_id_blocklist</code>.
           </p>
         </>
       ),

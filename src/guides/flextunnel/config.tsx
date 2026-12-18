@@ -1,13 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CodeBlock } from "../../components/code-block";
 import type { GuideText } from "../types";
-import { ConnectionSecurity, RelayTlsNote } from "../security";
+import { ConnectionSecurity } from "../security";
 import { Table } from "../visuals";
 
 const REPO = "https://github.com/flexaccessdev/flextunnel";
 const repo = (path: string) => `${REPO}/blob/main/${path}`;
-const IROH_DOCS =
-  "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs";
 
 /* ------------------------------------------------------------------ */
 /* How a request picks a destination.                                  */
@@ -1162,15 +1160,18 @@ https_proxy=http://127.0.0.1:8081 curl https://wiki.corp.example/`}
 relay_auth_token = "shared-relay-secret"   # optional`}
           />
           <ul>
-            <li>Failover requires at least two distinct relays.</li>
             <li>
-              A relay token never crosses a network unencrypted. With one set,
-              every relay URL it goes to must be <code>https://</code> or{" "}
+              Failover requires at least two distinct relays. Custom relays turn
+              off internet discovery; clients find the server through the relays
+              instead.
+            </li>
+            <li>
+              <code>relay_auth_token</code>: a{" "}
+              <a href="/relays#relay-token">shared relay token</a>. With one
+              set, every relay URL it goes to must be <code>https://</code> or{" "}
               <code>wss://</code>, or <code>http://</code> or <code>ws://</code>{" "}
-              on this machine (a loopback address or <code>localhost</code>), or
-              the client or server refuses to start. A plain{" "}
-              <code>http://</code> relay on another machine works only without a
-              token. A server can reach a relay on its own machine at{" "}
+              on this machine, or the client or server refuses to start. A
+              server can reach a relay on its own machine at{" "}
               <code>localhost</code> while its clients use the relay's{" "}
               <code>https://</code> address (see{" "}
               <a href="/flextunnel/server#relay-on-this-machine">
@@ -1179,16 +1180,17 @@ relay_auth_token = "shared-relay-secret"   # optional`}
               ).
             </li>
             <li>
-              Custom relays turn off internet discovery; clients find the server
-              through the relays instead.
+              <code>relay_quic_addr_discovery = false</code> on the server and
+              its clients for relays behind a Cloudflare Tunnel or another
+              HTTP-only front (see{" "}
+              <a href="/relays#quic-address-discovery">
+                QUIC address discovery
+              </a>
+              ).
             </li>
             <li>
-              For relays behind a Cloudflare Tunnel or another HTTP-only front,
-              set <code>relay_quic_addr_discovery = false</code> on the server
-              and its clients, or each start waits out a probe timeout.
-            </li>
-            <li>
-              <RelayTlsNote />
+              An HTTPS relay needs{" "}
+              <a href="/relays#relay-tls">post-quantum TLS</a>.
             </li>
           </ul>
           <h3 id="per-destination-relays">Per-destination relays</h3>
@@ -1209,13 +1211,9 @@ relay_auth_token          = "nas-relay-secret"
 relay_quic_addr_discovery = false`}
           />
           <p>
-            More in the shared docs:{" "}
-            <a href={`${IROH_DOCS}/relays-and-address-lookup.md`}>
-              relays and address lookup
-            </a>
-            , <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>,
-            and{" "}
-            <a href={`${IROH_DOCS}/relay-failover.md`}>home-relay failover</a>.
+            How relays work, for both tools, is in <a href="/relays">Relays</a>;
+            to run one, see <a href="/relays/self-hosting">Self-host a relay</a>
+            .
           </p>
         </>
       ),

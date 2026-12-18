@@ -2,12 +2,10 @@ import { CodeBlock } from "../../components/code-block";
 import { TerminalDemo } from "../../components/terminal-demo";
 import { ezvpn } from "../../data";
 import type { GuideText } from "../types";
-import { ConnectionSecurity, RelayTlsNote } from "../security";
+import { ConnectionSecurity } from "../security";
 import { Callout, Steps, Table, Ui } from "../visuals";
 
 const REPO = "https://github.com/flexaccessdev/ezvpn";
-const IROH_DOCS =
-  "https://github.com/flexaccessdev/flexaccess-iroh/blob/main/docs";
 
 const demo = {
   ...ezvpn.demos[0],
@@ -277,8 +275,7 @@ secret_file = "./vpn-server.key"`}
                   <code>relay_quic_addr_discovery</code>
                 </>,
                 <>
-                  Custom relays; see{" "}
-                  <a href="#relays">Relays and address lookup</a>.
+                  Custom relays; see <a href="#relays">Relays</a>.
                 </>,
               ],
             ]}
@@ -388,43 +385,37 @@ ezvpn server list            # server instances on this host`}
     },
     {
       id: "relays",
-      title: "Relays and address lookup",
+      title: "Relays",
       body: (
         <>
           <p>
             A client finds the server by endpoint ID, then iroh hole-punches a
             direct path when it can, and falls back to a relay when it cannot.
-            Traffic stays end-to-end encrypted, so a relay cannot read it.
+            Traffic stays end-to-end encrypted, so a relay cannot read it. With
+            no relay settings, both ends use the public iroh relays. How relays
+            work, for both tools, is in <a href="/relays">Relays</a>.
           </p>
           <p>
             ezvpn is built for the direct path. A relay is the last resort, for
             the few networks that leave no direct path, such as some
             carrier-grade NATs or networks that block UDP, and a tunnel that
-            stays on one works as best effort. The public default relays limit
-            the rate of what they carry. A relay of your own need not, but even
-            through one a packet the relay connection cannot take at once is
-            dropped rather than queued, so that a slow relay never holds up a
-            direct path. The tunnel does not send it again: TCP inside the
-            tunnel retransmits, and a UDP application gets it back only if it
-            retries itself. <code>ezvpn client status</code> shows the path in
-            use.
+            stays on one works as best effort. The public relays limit the rate
+            of what they carry. A relay of your own need not, but even through
+            one a packet the relay connection cannot take at once is dropped
+            rather than queued, so that a slow relay never holds up a direct
+            path. The tunnel does not send it again: TCP inside the tunnel
+            retransmits, and a UDP application gets it back only if it retries
+            itself. <code>ezvpn client status</code> shows the path in use.
           </p>
+          <h3 id="custom-relays">Relays of your own</h3>
           <p>
-            With no relay settings, both ends use the public default relays and
-            iroh's{" "}
-            <a href="https://docs.iroh.computer/concepts/address-lookup">
-              address lookup
-            </a>
-            .
-          </p>
-          <h3 id="custom-relays">Custom relays</h3>
-          <p>
-            One custom relay is enough. Set <code>relay_urls</code> and the
-            server uses only those relays, with public address lookup off.{" "}
+            Set <code>relay_urls</code> and the server uses only those relays,
+            with public address lookup off. One is enough; with two or more, the
+            server fails over between them.{" "}
             <strong>Configure every client with the same full list</strong> (
-            <code>relay_urls</code> in its config, or <code>--relay-url</code>);
-            a relay on the server's own machine is the one case where they reach
-            it at another URL (see <a href="#relay-on-this-machine">below</a>).
+            <code>relay_urls</code> in its config, or <code>--relay-url</code>
+            ). To run one, see{" "}
+            <a href="/relays/self-hosting">Self-host a relay</a>.
           </p>
           <CodeBlock
             title="vpn_server.toml"
@@ -436,43 +427,41 @@ relay_urls = ["https://relay.example.com"]
           />
           <ul>
             <li>
-              Failover requires at least two distinct relays. With a single
-              relay, the server logs a startup warning about reduced redundancy.
+              <code>relay_auth_token</code>: a{" "}
+              <a href="/relays#relay-token">shared relay token</a>, the same on
+              the server, its clients and the relays. With a token set, every
+              relay URL must be <code>https://</code> or <code>wss://</code>, or{" "}
+              <code>http://</code> or <code>ws://</code> on this machine, or the
+              server refuses to start.
             </li>
             <li>
-              <code>relay_auth_token</code> is a shared bearer token for a
-              private relay deployment; the server, clients, and relays must all
-              use the same one. It never crosses a network unencrypted: with a
-              token set, every relay URL must be <code>https://</code> or{" "}
-              <code>wss://</code>, or <code>http://</code> or <code>ws://</code>{" "}
-              on this machine (a loopback address or <code>localhost</code>), or
-              the server refuses to start.
+              <code>relay_quic_addr_discovery = false</code>, on the server and
+              the clients, for relays behind a Cloudflare Tunnel or another
+              HTTP-only front (see{" "}
+              <a href="/relays#quic-address-discovery">
+                QUIC address discovery
+              </a>
+              ).
             </li>
             <li>
-              Set <code>relay_quic_addr_discovery = false</code>, on the server
-              and the clients, for relays behind a Cloudflare Tunnel or another
-              HTTP-only front.
-            </li>
-            <li>
-              <RelayTlsNote />
+              An HTTPS relay needs{" "}
+              <a href="/relays#relay-tls">post-quantum TLS</a>.
             </li>
           </ul>
           <h3 id="relay-on-this-machine">A relay on the server's machine</h3>
           <p>
-            Some networks leave a relay as the only path: a carrier-grade NAT
-            that defeats hole punching, say, with no machine on a public address
-            to host a relay. There the relay can run on the server's own
-            machine, published through a{" "}
-            <a
-              href={`${IROH_DOCS}/self-hosting.md#simple-production-setup-relay-behind-cloudflare-tunnel-single-tcp-port`}
-            >
+            Where a relay is the only path and no machine on a public address
+            can host one, run the relay on the server's own machine behind a{" "}
+            <a href="/relays/self-hosting#cloudflare-tunnel">
               Cloudflare Tunnel
             </a>
-            . Neither the relay nor the server needs an inbound port:{" "}
-            <code>cloudflared</code> dials out to Cloudflare, and the server
-            dials the relay at <code>localhost</code>, so its leg never leaves
-            the machine. Clients dial the tunnel's <code>https://</code>{" "}
-            address, and both sides send the same token.
+            . The server dials it at <code>localhost</code>, clients at the
+            tunnel's <code>https://</code> address, and both send the same token
+            (see{" "}
+            <a href="/relays#relay-on-this-machine">
+              A relay on the server's machine
+            </a>
+            ).
           </p>
           <CodeBlock
             title="vpn_server.toml"
@@ -489,44 +478,12 @@ relay_urls                = ["https://relay.example.com"]
 relay_auth_token          = "shared-relay-secret"
 relay_quic_addr_discovery = false`}
           />
-          <ul>
-            <li>
-              The two URLs name one relay, so the clients still find the server
-              through it. The port is the relay's <code>http_bind_addr</code>,
-              which the tunnel forwards to.
-            </li>
-            <li>
-              Require the token on the relay (
-              <a href={`${IROH_DOCS}/self-hosting.md#relay-access-token`}>
-                relay access token
-              </a>
-              ): through the tunnel it is reachable from anywhere. If the relay
-              sets <code>relay_urls</code>, list both URLs there.
-            </li>
-            <li>
-              Relayed traffic then runs through Cloudflare, still end-to-end
-              encrypted between client and server. A direct path still takes
-              over whenever the NATs allow one.
-            </li>
-            <li>
-              In the <a href="/ezvpn/apple">Apple</a>,{" "}
-              <a href="/ezvpn/windows">Windows</a> and{" "}
-              <a href="/ezvpn/android">Android</a> apps, a profile takes the
-              tunnel's URL, the same <Ui>Relay token</Ui>, and{" "}
-              <Ui>QUIC address discovery</Ui> off.
-            </li>
-          </ul>
           <p>
-            More in the shared docs:{" "}
-            <a href={`${IROH_DOCS}/relays-and-address-lookup.md`}>
-              relays and address lookup
-            </a>
-            , <a href={`${IROH_DOCS}/self-hosting.md`}>self-hosting a relay</a>,
-            and{" "}
-            <a href={`${IROH_DOCS}/iroh-relay-connection-trace.md`}>
-              tracing a relay connection by hand
-            </a>{" "}
-            when a self-hosted relay won't connect.
+            In the <a href="/ezvpn/apple">Apple</a>,{" "}
+            <a href="/ezvpn/windows">Windows</a> and{" "}
+            <a href="/ezvpn/android">Android</a> apps, a profile takes the
+            tunnel's URL, the same <Ui>Relay token</Ui>, and{" "}
+            <Ui>QUIC address discovery</Ui> off.
           </p>
         </>
       ),

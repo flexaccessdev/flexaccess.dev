@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Route } from "./+types/keys";
 import { sharedKeys } from "../data";
 import { pageMeta } from "../seo";
@@ -93,10 +93,16 @@ export default function KeysPage() {
               lede={`${sharedKeys.tagline} ${sharedKeys.body}`}
             />
             <InstallBlock commands={sharedKeys.install} />
-            <a href={sharedKeys.repo} className="tool-repo keys-repo">
-              {sharedKeys.name} on GitHub
-              <ArrowUpRight aria-hidden="true" />
-            </a>
+            <div className="keys-links">
+              <a href="/keys/scripts" className="tool-repo">
+                Make keys without installing
+                <ArrowRight aria-hidden="true" />
+              </a>
+              <a href={sharedKeys.repo} className="tool-repo">
+                {sharedKeys.name} on GitHub
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
           </div>
           <div className="keys-example">
             <CodeBlock

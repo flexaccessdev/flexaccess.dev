@@ -542,12 +542,78 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
           server. A file that can't be read affects its own role only. Each
           role's secrets are sealed in its file with a master key kept in the
           system keychain under <code>Flextunnel Safe Storage</code>. If a file
-          or the server identity can't be loaded, see{" "}
-          <a href="https://github.com/flexaccessdev/flextunnel/blob/main/crates/flextunnel-desktop/README.md#recovery">
-            Recovery
-          </a>{" "}
-          in the app's README.
+          or the server's keys can't be loaded, see{" "}
+          <a href="#recovery">Recovery</a>.
         </p>
+      ),
+    },
+    {
+      id: "recovery",
+      title: "Recovery",
+      body: (
+        <>
+          <h3 id="recover-identity">The server's identity</h3>
+          <p>
+            The identity key behind the server's endpoint ID is sealed in the
+            settings. Under the endpoint ID in the server pane:
+          </p>
+          <ul>
+            <li>
+              <Ui>Replace identity…</Ui> generates or imports another, warning
+              first that clients must then switch to the new endpoint ID.
+            </li>
+            <li>
+              <Ui>Export key…</Ui> copies the current one, to move the server to
+              another computer.
+            </li>
+            <li>
+              If the keychain loses it, the same place offers{" "}
+              <Ui>Import key…</Ui> to restore it and keep the endpoint ID, or{" "}
+              <Ui>Generate new identity…</Ui> when it is gone for good; clients
+              then switch to the new endpoint ID.
+            </li>
+          </ul>
+          <h3 id="recover-auth-key">The server's authentication key</h3>
+          <p>
+            The key the server proves to its clients, who pin its fingerprint,
+            is sealed the same way and handled the same way, under the key
+            fingerprint in the server pane: <Ui>Replace key…</Ui> generates or
+            imports another (clients must then enter the new fingerprint),{" "}
+            <Ui>Export key…</Ui> copies it to move the server with its identity,
+            and a server without one offers <Ui>Import key…</Ui> or{" "}
+            <Ui>Generate new key…</Ui>.
+          </p>
+          <h3 id="recover-settings">A settings file that can't be read</h3>
+          <p>
+            If <code>client.json</code> or <code>server.json</code> can't be
+            loaded or unsealed, that role is locked: nothing of it is saved or
+            can be changed, and the app offers <Ui>Quit</Ui>, <Ui>Not now</Ui>{" "}
+            or <Ui>Start fresh</Ui> for it.
+          </p>
+          <ul>
+            <li>
+              <Ui>Quit</Ui> leaves the file as it is, for recovery.
+            </li>
+            <li>
+              <Ui>Not now</Ui> puts the warning away until the next launch with
+              the role still locked, so the other role can be used meanwhile.
+              The locked role's panes offer <Ui>Review…</Ui> to bring the
+              warning back.
+            </li>
+            <li>
+              <Ui>Start fresh</Ui> saves that role's settings reset, and the
+              warning stays up, with the error, until that save works.
+            </li>
+          </ul>
+          <p>
+            The other role's file is never written, and that role keeps running;
+            if both are affected, each is asked about in turn. A file holding
+            the other role's settings, as when the two are swapped in a restore,
+            is refused like one that doesn't parse. If a file doesn't unseal
+            because the <code>Flextunnel Safe Storage</code> keychain entry was
+            deleted or replaced, quit and restore that entry.
+          </p>
+        </>
       ),
     },
     {

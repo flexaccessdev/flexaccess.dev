@@ -1,10 +1,16 @@
 import {
+  Activity,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Gauge,
+  KeyRound,
   Layers,
   type LucideIcon,
-  KeyRound,
+  Network,
+  RadioTower,
+  Router,
+  Server,
   ShieldCheck,
   Waypoints,
 } from "lucide-react";
@@ -22,35 +28,67 @@ import { DialDiagram } from "../components/diagrams";
 import { GuideFinder } from "../components/guide-finder";
 import { SharedIdeas } from "../components/shared-ideas";
 
-/** The shared foundation, each part on its own page. */
-const foundation: {
+/**
+ * What both tools get from their shared foundation, beyond the four ideas in
+ * the strip under the hero. Each card links to its section of /features.
+ */
+const commonFeatures: {
   icon: LucideIcon;
-  kind: string;
   title: string;
   body: string;
-  href: string;
+  id: string;
 }[] = [
   {
-    icon: Waypoints,
-    kind: "transport",
-    title: "Connection",
-    body: "How a client reaches a server with no open port, step by step: the endpoint ID, relays and hole punching, encryption, and the keys both ends prove. The same in both tools.",
-    href: "/connection",
+    icon: RadioTower,
+    title: "The public relays, or your own",
+    body: "Nothing to configure with the public iroh relays. With your own, nothing is published to a public service; one is enough, and with two a server fails over in place.",
+    id: "relays",
+  },
+  {
+    icon: Server,
+    title: "Self-hosted relays",
+    body: "Run iroh-relay with its own TLS, or behind a Cloudflare Tunnel with no open port, even on the server's own machine. One relay serves both tools.",
+    id: "self-hosted-relays",
   },
   {
     icon: KeyRound,
-    kind: "key format",
-    title: "Keys",
-    body: "flexaccess-keys: one post-quantum key format for both tools. Install it once to make and inspect keys on the command line.",
-    href: "/keys",
+    title: "A private relay token",
+    body: "A shared token keeps a relay to your own servers and clients. It is sent only over TLS or to a relay on the same machine, and checked at startup.",
+    id: "relay-token",
   },
   {
-    icon: ShieldCheck,
-    kind: "security",
-    title: "Post-quantum scope",
-    body: "What the post-quantum cryptography covers, relayed or direct, and what stays classical.",
-    href: "/post-quantum",
+    icon: Activity,
+    title: "Relay health at a glance",
+    body: "The status views of the CLIs and the apps list each relay of your own and whether it is up, next to the path a connection is on.",
+    id: "relay-health",
   },
+  {
+    icon: Network,
+    title: "Keep the tunnel off another VPN",
+    body: "On Tailscale or a WireGuard network too? Keep the connection off that VPN's direct paths, so the tunnel doesn't run inside it.",
+    id: "direct-path-exclusion",
+  },
+  {
+    icon: Router,
+    title: "Servers on the local network",
+    body: "flextunnel also finds a server on the same LAN over mDNS, with the public relays and with your own.",
+    id: "local-network",
+  },
+  {
+    icon: Gauge,
+    title: "A transport tuned for tunnels",
+    body: "Both run on flexaccessdev's forks of iroh and noq: batched sends, back-pressure on direct paths, and receive windows that grow with the reader.",
+    id: "transport-tuning",
+  },
+];
+
+/** The shared foundation, each part on its own page. */
+const foundation: { icon: LucideIcon; title: string; href: string }[] = [
+  { icon: Waypoints, title: "How a connection is made", href: "/connection" },
+  { icon: RadioTower, title: "Relays", href: "/relays" },
+  { icon: Server, title: "Self-host a relay", href: "/relays/self-hosting" },
+  { icon: KeyRound, title: "Keys", href: "/keys" },
+  { icon: ShieldCheck, title: "Post-quantum scope", href: "/post-quantum" },
 ];
 
 export const meta: Route.MetaFunction = () =>
@@ -196,6 +234,53 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="common-features" id="features">
+        <div className="container">
+          <span id="foundation" />
+          <span id="keys" />
+          <SectionHeading
+            title="Common features"
+            lede="Both tools are built on one transport crate, flexaccess-iroh, and one key format, so what comes from that foundation works the same in each: the same relays, the same settings, the same keys. ezvpn carries it to whole subnets, flextunnel to the apps you point at it."
+          />
+          <ul className="repo-grid">
+            {commonFeatures.map((item) => (
+              <li key={item.id} className="repo-card">
+                <a href={`/features#${item.id}`} className="client-name">
+                  <item.icon aria-hidden="true" />
+                  {item.title}
+                  <ArrowRight aria-hidden="true" />
+                </a>
+                <p>{item.body}</p>
+              </li>
+            ))}
+            <li className="repo-card feature-all">
+              <a href="/features" className="client-name">
+                <Layers aria-hidden="true" />
+                All common features
+                <ArrowRight aria-hidden="true" />
+              </a>
+              <p>
+                Each feature once, with what each layer adds and where it is set
+                in each tool.
+              </p>
+            </li>
+          </ul>
+          <nav className="foundation-links" aria-label="The shared foundation">
+            <span className="repo-kind">The shared foundation</span>
+            <ul>
+              {foundation.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href}>
+                    <item.icon aria-hidden="true" />
+                    {item.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </section>
+
       <section className="compare" id="compare">
         <div className="container">
           <SectionHeading
@@ -258,29 +343,6 @@ export default function Home() {
             All guides
             <ArrowRight aria-hidden="true" />
           </a>
-        </div>
-      </section>
-
-      <section className="shared-repos" id="foundation">
-        <div className="container">
-          <span id="keys" />
-          <SectionHeading
-            title="Built on iroh, one key format"
-            lede="What the two tools have in common — the transport crate on iroh, the key format and the relays — is kept in its own repos and described on its own pages."
-          />
-          <ul className="repo-grid">
-            {foundation.map((item) => (
-              <li key={item.href} className="repo-card">
-                <span className="repo-kind">{item.kind}</span>
-                <a href={item.href} className="client-name">
-                  <item.icon aria-hidden="true" />
-                  {item.title}
-                  <ArrowRight aria-hidden="true" />
-                </a>
-                <p>{item.body}</p>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
     </div>

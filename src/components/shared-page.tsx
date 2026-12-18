@@ -1,0 +1,72 @@
+import type { ReactNode } from "react";
+import type { GuideText } from "../guides/types";
+import { useContents } from "./use-contents";
+
+/** A link in the breadcrumb above a shared page's title. */
+export interface Crumb {
+  href: string;
+  label: string;
+}
+
+/**
+ * A page that is not one product's guide, such as /features or /relays: the
+ * guide layout with the contents only, under a breadcrumb that starts at the
+ * home page.
+ */
+export function SharedPage({
+  crumbs,
+  title,
+  text,
+  after,
+}: {
+  crumbs: Crumb[];
+  title: string;
+  text: GuideText;
+  /** Shown under the sections, such as links to the related pages. */
+  after?: ReactNode;
+}) {
+  const contents = useContents(text);
+  return (
+    <article className="guide-page">
+      <header className="guide-head">
+        <div className="container">
+          <p className="kicker guide-crumb">
+            <a href="/">flexaccess.dev</a>
+            {crumbs.map((crumb) => (
+              <span key={crumb.href}>
+                <span aria-hidden="true"> / </span>
+                <a href={crumb.href}>{crumb.label}</a>
+              </span>
+            ))}
+          </p>
+          <h1 className="guide-title">{title}</h1>
+          <div className="lede guide-intro">{text.intro}</div>
+        </div>
+      </header>
+
+      <div className="container guide">
+        <div className="toc">
+          <nav aria-label="On this page">
+            <h2>On this page</h2>
+            {contents}
+          </nav>
+        </div>
+        <div className="toc-folded-group">
+          <details className="toc-folded">
+            <summary>On this page</summary>
+            <nav aria-label="On this page">{contents}</nav>
+          </details>
+        </div>
+        <div className="guide-body">
+          {text.sections.map((section) => (
+            <section key={section.id} id={section.id}>
+              <h2>{section.title}</h2>
+              {section.body}
+            </section>
+          ))}
+          {after}
+        </div>
+      </div>
+    </article>
+  );
+}

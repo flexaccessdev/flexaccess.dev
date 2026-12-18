@@ -18,11 +18,13 @@ const sharedIdeas: {
     icon: DoorClosed,
     title: "No inbound ports",
     body: "The server needs no public IP, no open port, and no port forwarding. Clients dial a stable endpoint ID instead of an address.",
+    more: { href: "/connection", label: "How a connection is made" },
   },
   {
     icon: Waypoints,
     title: "NAT traversal built in",
     body: "The tools try to establish a direct path through NAT and CGNAT. A relay carries encrypted traffic when a direct path is unavailable. A connection can switch to direct when a path opens up.",
+    more: { href: "/relays", label: "The public relays, or your own" },
   },
   {
     icon: Lock,

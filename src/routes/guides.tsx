@@ -10,16 +10,40 @@ import { bands } from "../components/bands";
 /** Pages about the platform both tools share, listed after the tools' own guides. */
 const platformPages = [
   {
+    href: "/features",
+    title: "Common features",
+    description:
+      "What both tools share — relays, keys, encryption, path control and a tuned transport — with what each layer adds and where each is set.",
+  },
+  {
     href: "/connection",
     title: "Connection",
     description:
       "How a client reaches a server with no open port, step by step, and what each tool then carries over the connection.",
   },
   {
+    href: "/relays",
+    title: "Relays",
+    description:
+      "The public iroh relays or your own: failover, a private relay token, a relay on the server's machine, QUIC address discovery, and the settings in each tool.",
+  },
+  {
+    href: "/relays/self-hosting",
+    title: "Self-host a relay",
+    description:
+      "Run iroh-relay for both tools: locally, with its own post-quantum TLS, or behind a Cloudflare Tunnel with no open port. Plus a relay token and how to check a relay.",
+  },
+  {
     href: "/keys",
     title: "Keys",
     description:
       "flexaccess-keys: install it, make and inspect keys, and where each tool's guides authorize them.",
+  },
+  {
+    href: "/keys/scripts",
+    title: "Make keys without installing",
+    description:
+      "The standalone Node.js and Python scripts, and recipes that build the same keys with OpenSSL, Node.js or Python alone.",
   },
   {
     href: "/post-quantum",

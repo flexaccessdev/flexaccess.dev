@@ -803,7 +803,7 @@ export const sharedRepos: SharedRepo[] = [
     name: "flexaccess-iroh/docs",
     kind: "design notes",
     summary:
-      "Design notes and operating guides for the transport layer, kept next to the crate that implements it: the cryptography inventory, relays and address lookup, relay failover, NAT traversal by NAT type, and self-hosting your own relay.",
+      "Design notes for the transport layer, kept next to the crate that implements it: the cryptography inventory, relays and address lookup, relay failover, and NAT traversal by NAT type. The guides for using relays are on this site.",
     repo: `${GITHUB_ORG_URL}/flexaccess-iroh/tree/main/docs`,
   },
 ];

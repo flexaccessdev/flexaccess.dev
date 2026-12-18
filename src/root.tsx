@@ -6,7 +6,7 @@ import {
   ScrollRestoration,
   useLocation,
 } from "react-router";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Layers } from "lucide-react";
 import type { Route } from "./+types/root";
 import indexStylesheet from "./index.css?url";
 import appStylesheet from "./app.css?url";
@@ -74,6 +74,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   />
                   flextunnel
                 </a>
+                <a
+                  href="/features"
+                  className={navLinkClass(pathname, "/features")}
+                >
+                  <Layers className="nav-product-icon" aria-hidden="true" />
+                  Features
+                </a>
                 <a href="/guides" className={navLinkClass(pathname, "/guides")}>
                   <BookOpen className="nav-product-icon" aria-hidden="true" />
                   Guides
@@ -104,7 +111,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
               <div className="footer-col">
                 <span className="footer-heading">Platform</span>
+                <a href="/features">Common features</a>
                 <a href="/connection">Connection</a>
+                <a href="/relays">Relays</a>
+                <a href="/relays/self-hosting">Self-host a relay</a>
                 <a href="/keys">Keys</a>
                 <a href="/post-quantum">Post-quantum scope</a>
               </div>

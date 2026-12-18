@@ -526,8 +526,7 @@ sudo resolvectl domain <TUN_IFACE> '~<INTERNAL_ZONE>'`}
             Tunnel or another HTTP-only front, also pass{" "}
             <code>--relay-quic-addr-discovery false</code>, or each start waits
             out a probe timeout. The setting is the client's own and need not
-            match the server's. See{" "}
-            <a href="/ezvpn/server#relays">Relays and address lookup</a>.
+            match the server's. See <a href="/ezvpn/server#relays">Relays</a>.
           </p>
         </>
       ),

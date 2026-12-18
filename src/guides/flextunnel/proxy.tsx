@@ -299,14 +299,41 @@ wget http://wiki.corp.example/file`}
               <code>https-proxy</code> likewise.
             </li>
           </ul>
+          <h3 id="other-tools">More tools</h3>
           <p>
-            More tools — <code>nc -X</code>, <code>proxychains-ng</code>,
-            package managers — are in{" "}
-            <a href="https://github.com/flexaccessdev/flextunnel/blob/main/docs/other-socks5-tools.md">
-              docs/other-socks5-tools.md
-            </a>
-            .
+            A few more that work with the SOCKS5 listener (
+            <code>127.0.0.1:1080</code> here):
           </p>
+          <ul>
+            <li>
+              <strong>
+                <code>nc</code>
+              </strong>{" "}
+              (OpenBSD netcat): <code>nc -X 5 -x 127.0.0.1:1080 host port</code>{" "}
+              dials through SOCKS5. For SSH, the built-in{" "}
+              <code>flextunnel client nc</code> needs neither netcat nor a SOCKS
+              port; see <a href="#ssh">ssh through the tunnel</a>.
+            </li>
+            <li>
+              <strong>
+                <code>proxychains-ng</code>
+              </strong>{" "}
+              wraps programs that have no proxy option of their own by hooking
+              libc. Point it at <code>127.0.0.1:1080</code>. It can miss
+              statically linked or Go binaries, where a{" "}
+              <a href="#port-forwards">port forward</a> is more reliable. Not
+              tested here.
+            </li>
+            <li>
+              <strong>Package managers and language toolchains</strong> (
+              <code>pip</code>, <code>npm</code>, <code>cargo</code>,{" "}
+              <code>apt</code>) generally honor the <code>ALL_PROXY</code> and{" "}
+              <code>https_proxy</code> environment variables. <code>apt</code>{" "}
+              understands <code>socks5h://</code> itself; for the others, if
+              SOCKS needs an extra plugin, the HTTP proxy is simpler. Not tested
+              here: see each tool's proxy documentation.
+            </li>
+          </ul>
         </>
       ),
     },
