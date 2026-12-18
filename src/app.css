@@ -1584,6 +1584,18 @@
   border-radius: 4px;
 }
 
+/* A product's icon is a coloured tile, which can match a filled button's own
+   colour (ezvpn's teal on the accent): set it on a plate of the button's text
+   colour so it stands out in either theme. */
+.button:not(.button-ghost) .button-icon {
+  width: 22px;
+  height: 22px;
+  margin: -2px 0;
+  padding: 2px;
+  background: var(--accent-contrast);
+  border-radius: 6px;
+}
+
 /* ---------- responsive ---------- */
 
 @media (max-width: 900px) {
