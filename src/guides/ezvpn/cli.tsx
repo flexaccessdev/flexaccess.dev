@@ -279,9 +279,11 @@ routes6 = ["64:ff9b::/96"]`}
               site reachable over IPv6 sees your own IPv6 address.
             </li>
             <li>
-              <strong>There is no kill switch.</strong> When the connection
-              drops, while the client reconnects, and after it stops, traffic
-              goes out directly again.
+              <strong>There is no kill switch.</strong> Once the tunnel is torn
+              down, traffic goes out directly: after the client stops or
+              disconnects, and while the CLI or the Windows app reconnects. The
+              macOS, iOS and Android apps keep the tunnel in place while they
+              reconnect.
             </li>
             <li>
               <strong>The exit is the server's network.</strong> Sites see the

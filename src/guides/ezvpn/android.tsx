@@ -111,9 +111,10 @@ adb install ezvpn.apk`}
               <Ui>IPv6 routes</Ui> (comma-separated CIDRs, for example{" "}
               <code>10.0.0.0/8</code>; the server's gateway is always routed).
               Use <code>0.0.0.0/0</code> or <code>::/0</code> to route the whole
-              address family through the tunnel: your own LAN stays off it, and
-              you should add tunnel DNS servers too so name lookups go through
-              the tunnel. See{" "}
+              address family through the tunnel: your own LAN stays off it (the
+              subnet the phone is on when it connects; if that subnet changes,
+              reconnect), and you should add tunnel DNS servers too so name
+              lookups go through the tunnel. See{" "}
               <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
               Tap <Ui>Save</Ui>.
             </li>
