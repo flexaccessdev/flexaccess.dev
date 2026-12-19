@@ -208,7 +208,8 @@ const text: GuideText = {
             caption="The first save asks to add VPN configurations: click Allow."
           />
           <p>
-            Don't add a route that overlaps the network the device is on; see{" "}
+            A route that overlaps the network the device is on puts the tunnel
+            on standby there; see{" "}
             <a href="#network-changes">Network changes and local networks</a>.
             To change a profile, disconnect it, open it and click <Ui>Edit</Ui>.
           </p>
@@ -245,6 +246,18 @@ const text: GuideText = {
               ],
               [<Ui>Connected</Ui>, "The tunnel is up."],
               [
+                <Ui>Standby</Ui>,
+                <>
+                  On, but a route overlaps the network the device is on, so the
+                  tunnel routes nothing and the local network works normally. It
+                  routes again on its own when you leave that network; see{" "}
+                  <a href="#network-changes">
+                    Network changes and local networks
+                  </a>
+                  .
+                </>,
+              ],
+              [
                 <Ui>Reconnecting…</Ui>,
                 "The session was lost and is being set up again in place, or the server changed its network settings and the tunnel is connecting afresh.",
               ],
@@ -255,7 +268,7 @@ const text: GuideText = {
               [<Ui>Disconnecting…</Ui>, "Taking the tunnel down."],
               [
                 <Ui>Disconnected</Ui>,
-                "Not connected. If the tunnel ended on its own, the reason is shown in red below. It doesn't reconnect by itself from here, also after a network overlap.",
+                "Not connected. If the tunnel ended on its own, the reason is shown in red below. It doesn't reconnect by itself from here.",
               ],
             ]}
           />
@@ -369,20 +382,19 @@ const text: GuideText = {
             until it is back.
           </p>
           <p>
-            <strong>Routes that overlap the local network are refused.</strong>{" "}
-            A route such as <code>192.168.0.0/16</code> while on a{" "}
-            <code>192.168.1.0/24</code> Wi-Fi would cut off the LAN, so the
-            tunnel does not start. Narrow the route, or use a server network
-            that does not clash with the networks you connect from. A full
-            tunnel (<code>0.0.0.0/0</code>, <code>::/0</code>) is exempt.
-          </p>
-          <p>
             <strong>
-              After an overlap disconnects the tunnel, turn it back on yourself.
+              Routes that overlap the local network put the tunnel on standby.
             </strong>{" "}
-            If you move onto such a network while connected, the tunnel
-            disconnects and stays off. It does not come back when you leave that
-            network, so connect again by hand.
+            A route such as <code>192.168.0.0/16</code> while on a{" "}
+            <code>192.168.1.0/24</code> Wi-Fi would cut off the LAN. So on such
+            a network, whether you turn the tunnel on there or arrive while
+            connected, the profile shows <Ui>Standby</Ui> with the overlapping
+            route and network as the reason. The tunnel stays on but routes
+            nothing, so the local network works normally. When you leave that
+            network, it routes again on its own, without reconnecting. A full
+            tunnel (<code>0.0.0.0/0</code>, <code>::/0</code>) is exempt. To use
+            the tunnel on that network too, narrow the route, or use a server
+            network that does not clash with the networks you connect from.
           </p>
         </>
       ),
@@ -395,28 +407,6 @@ const text: GuideText = {
           <Table
             head={["Message", "What to do"]}
             rows={[
-              [
-                "disconnected: split-tunnel route … overlaps current network …",
-                <>
-                  You moved onto a network that one of the profile's routes
-                  overlaps. The tunnel stays off until you connect again by
-                  hand, after leaving that network or narrowing the route. See{" "}
-                  <a href="#network-changes">
-                    Network changes and local networks
-                  </a>
-                  .
-                </>,
-              ],
-              [
-                "refusing to start: split-tunnel route … overlaps current network …",
-                <>
-                  See{" "}
-                  <a href="#network-changes">
-                    Network changes and local networks
-                  </a>
-                  .
-                </>,
-              ],
               [
                 "connect failed: …",
                 <>
