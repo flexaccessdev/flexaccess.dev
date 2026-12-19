@@ -187,10 +187,10 @@ const text: GuideText = {
             for <a href="#split-dns">split DNS on iOS</a>.
           </p>
           <p>
-            Use <code>0.0.0.0/0</code> or <code>::/0</code> to route the whole
-            address family through the tunnel. Your own LAN stays off it. On
-            iOS, also add tunnel DNS servers so name lookups go through the
-            tunnel. See{" "}
+            Use <code>0.0.0.0/0</code> to route all IPv4 traffic through the
+            tunnel, <code>::/0</code> all IPv6, or both for a dual-stack full
+            tunnel. Your own LAN stays off it. On iOS, also add tunnel DNS
+            servers so name lookups go through the tunnel. See{" "}
             <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
           </p>
           <ProfileEditorMocks
