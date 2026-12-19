@@ -202,7 +202,7 @@ export const ezvpn: Product = {
     {
       group: "Routing & DNS",
       title: "Won't swallow your own LAN",
-      body: "A split-tunnel route that overlaps your local network is refused at connect. The desktop CLI and the Windows, macOS and iOS apps also stop if that conflict appears during a session. The Android app disconnects on a physical network change.",
+      body: "Every client refuses to connect when a split-tunnel route overlaps your local network. If the conflict appears during a session, the CLI and the Windows, macOS and iOS apps stop the tunnel; the Android app disconnects when you join another Wi-Fi or Ethernet network, where reconnecting is then refused.",
     },
     {
       group: "Routing & DNS",
