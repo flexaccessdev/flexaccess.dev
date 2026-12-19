@@ -163,7 +163,9 @@ export function SplitDnsMock({ caption }: { caption: ReactNode }) {
         />
         <MNote>
           The server gateway is always routed automatically; add CIDRs here to
-          route more.
+          route more. 0.0.0.0/0 and ::/0 route all IPv4 or IPv6 traffic (full
+          tunnel, experimental), each only if the server assigns that address
+          family; the local network stays off the tunnel.
         </MNote>
       </MSection>
       <MSection label="Split DNS (conditional forwarding)">

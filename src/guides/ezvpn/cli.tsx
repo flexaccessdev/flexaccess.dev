@@ -234,8 +234,7 @@ routes6 = ["64:ff9b::/96"]`}
           </Callout>
           <p>
             Your own LAN stays off the tunnel. Full tunnel is available in the
-            CLI, the Windows app, and the macOS and iOS app; the Android app is
-            split-tunnel only.
+            CLI, the Windows app, the macOS and iOS app, and the Android app.
           </p>
         </>
       ),
