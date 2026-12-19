@@ -234,7 +234,67 @@ routes6 = ["64:ff9b::/96"]`}
           </Callout>
           <p>
             Your own LAN stays off the tunnel. Full tunnel is available in the
-            CLI, the Windows app, the macOS and iOS app, and the Android app.
+            CLI, the Windows app, the macOS and iOS app, and the Android app. It
+            does not make you anonymous: see{" "}
+            <a href="#not-anonymity">Full tunnel does not hide you</a>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "not-anonymity",
+      title: "Full tunnel does not hide you",
+      body: (
+        <>
+          <p>
+            Full tunnel sends your traffic out through the server's network, but
+            ezvpn is not built for anonymity, and some of your traffic still
+            leaves over your own connection. Some examples, not a complete list:
+          </p>
+          <ul>
+            <li>
+              <strong>Relay addresses go around the tunnel.</strong> The client
+              looks up every relay it may use, the default ones or your own, and
+              routes each address it gets back outside the tunnel, for every app
+              on the device, for the whole session. Those addresses are not
+              necessarily the relay's alone: a relay behind a CDN or a
+              Cloudflare Tunnel shares them with many unrelated websites, and
+              those sites then see your own IP address.
+            </li>
+            <li>
+              <strong>So do the server's public addresses.</strong> Anything
+              else at one of them, such as another service behind the same home
+              router, is reached over your own connection.
+            </li>
+            <li>
+              <strong>Your local network stays off the tunnel.</strong> If your
+              DNS server is on it, such as your home router, every name you look
+              up goes out over your own connection. The CLI, the Windows app and
+              the macOS app leave DNS settings as they are.
+            </li>
+            <li>
+              <strong>Only the address families you route are covered.</strong>{" "}
+              With <code>--route 0.0.0.0/0</code> alone, or when the server
+              assigns no IPv6 address, IPv6 traffic goes out directly, and a
+              site reachable over IPv6 sees your own IPv6 address.
+            </li>
+            <li>
+              <strong>There is no kill switch.</strong> When the connection
+              drops, while the client reconnects, and after it stops, traffic
+              goes out directly again.
+            </li>
+            <li>
+              <strong>The exit is the server's network.</strong> Sites see the
+              server's public address, typically that of your home, office or
+              cloud account, and the server's network can see every destination
+              you reach.
+            </li>
+          </ul>
+          <p>
+            The Android app keeps relay and server addresses in the tunnel for
+            other apps (only its own traffic goes around it); the other examples
+            apply to it too. Relays and discovery services can also see
+            connection metadata, such as which endpoints connect and when.
           </p>
         </>
       ),
