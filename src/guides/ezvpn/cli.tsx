@@ -224,6 +224,40 @@ routes6 = ["64:ff9b::/96"]`}
   --route 0.0.0.0/0 \\
   --route6 ::/0`}
           />
+          <p>
+            With both routes this is a dual-stack full tunnel: all IPv4 and IPv6
+            traffic goes through the server, as with a WireGuard client's{" "}
+            <code>AllowedIPs = 0.0.0.0/0, ::/0</code>. A family is tunneled only
+            if the server assigns it an address, so the IPv6 half needs{" "}
+            <code>network6</code> on the server. Route one family alone and the
+            other goes out directly.
+          </p>
+          <p>
+            On the server, give clients both families and let the host forward
+            and NAT their traffic out of its uplink (<code>eth0</code> here).
+            ezvpn does none of this itself:
+          </p>
+          <CodeBlock
+            title="vpn_server.toml"
+            code={`[network]
+network = "10.0.0.0/24"
+network6 = "fd00::/64"`}
+          />
+          <CodeBlock
+            code={`sudo sysctl -w net.ipv4.ip_forward=1
+sudo sysctl -w net.ipv6.conf.all.forwarding=1
+sudo iptables -t nat -A POSTROUTING -s 10.0.0.0/24 -o eth0 -j MASQUERADE
+sudo ip6tables -t nat -A POSTROUTING -s fd00::/64 -o eth0 -j MASQUERADE`}
+          />
+          <p>
+            <code>fd00::/64</code> is a private (ULA) prefix, so IPv6 needs NAT
+            as well to reach the internet. If the host takes its IPv6 default
+            route from router advertisements, set <code>accept_ra=2</code>{" "}
+            before turning on forwarding, and allow the forwarded traffic in the
+            host's firewall: see{" "}
+            <a href="/ezvpn/site-gateway#forwarding">Enable IP forwarding</a>{" "}
+            and the steps after it, which also cover making the rules permanent.
+          </p>
           <Callout kind="warn" title="Experimental">
             <p>
               Full tunnel works, but is more experimental than routing private
