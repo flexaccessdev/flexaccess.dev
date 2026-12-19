@@ -242,7 +242,7 @@ const text: GuideText = {
             rows={[
               [
                 <Ui>Connecting…</Ui>,
-                "Reaching the server and setting up the tunnel.",
+                "Reaching the server and setting up the tunnel. While the server can't be reached, it keeps trying.",
               ],
               [<Ui>Connected</Ui>, "The tunnel is up."],
               [
@@ -379,7 +379,10 @@ const text: GuideText = {
             can switch between Wi-Fi and cellular, join another Wi-Fi, or lose
             the network for a while. If the session is lost meanwhile, or the
             server restarts, the app shows <Ui>Reconnecting…</Ui> and retries
-            until it is back.
+            until it is back. Turning the tunnel on while the server is down or
+            not up yet works the same way: it shows <Ui>Connecting…</Ui> and
+            keeps trying until the server answers, and turning it off stops
+            that.
           </p>
           <p>
             <strong>
@@ -408,10 +411,20 @@ const text: GuideText = {
             head={["Message", "What to do"]}
             rows={[
               [
+                <>
+                  Stays on <Ui>Connecting…</Ui>
+                </>,
+                <>
+                  The server can't be reached, and the app keeps trying. Check
+                  that the server is running and reachable, and the profile's{" "}
+                  <Ui>Server node id</Ui>.
+                </>,
+              ],
+              [
                 "connect failed: …",
                 <>
-                  Check the <Ui>Server node id</Ui>, that the server is running,
-                  and that this key's public key ID is in its{" "}
+                  The server refused this connection, which the app does not
+                  retry. Check that this key's public key ID is in its{" "}
                   <code>authorized_clients</code>.
                 </>,
               ],
