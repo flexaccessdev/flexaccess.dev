@@ -113,9 +113,8 @@ adb install ezvpn.apk`}
               Use <code>0.0.0.0/0</code> to route all IPv4 traffic through the
               tunnel, <code>::/0</code> all IPv6, or both for a dual-stack full
               tunnel: your own LAN stays off it (whichever subnet the phone is
-              on, followed as it changes), and you should add tunnel DNS
-              servers too so name lookups go through the tunnel.
-              See{" "}
+              on, followed as it changes), and you should add tunnel DNS servers
+              too so name lookups go through the tunnel. See{" "}
               <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
               Tap <Ui>Save</Ui>.
             </li>
@@ -180,8 +179,8 @@ adb install ezvpn.apk`}
             </li>
             <li>
               <strong>Network changes and local networks.</strong> The tunnel
-              stays on through a network change, and stands by on a network
-              its routes overlap; see{" "}
+              stays on through a network change, and stands by on a network its
+              routes overlap; see{" "}
               <a href="#network-changes">Network changes and local networks</a>.
             </li>
             <li>
