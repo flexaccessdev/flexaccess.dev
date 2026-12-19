@@ -484,11 +484,12 @@ sudo iptables -A FORWARD -d 10.0.0.0/24 -m conntrack --ctstate RELATED,ESTABLISH
       body: (
         <>
           <p>
-            A client refuses a route that overlaps the network it is sitting on,
-            because routing its own LAN into the tunnel would cut it off from
-            its local hosts. So a site LAN in a commonly used range —{" "}
-            <code>192.168.1.0/24</code>, say — cannot be reached from another
-            LAN numbered the same way. Details in{" "}
+            A client never routes a subnet it is sitting on, because routing its
+            own LAN into the tunnel would cut it off from its local hosts: the
+            command-line client and the Apple and Windows apps stand by there,
+            and the Android app refuses to start. So a site LAN in a commonly
+            used range — <code>192.168.1.0/24</code>, say — cannot be reached
+            from another LAN numbered the same way. Details in{" "}
             <a href="/ezvpn/cli#overlap">Routes that overlap your network</a>.
           </p>
         </>
