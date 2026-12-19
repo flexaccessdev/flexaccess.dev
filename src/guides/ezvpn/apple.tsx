@@ -185,6 +185,13 @@ const text: GuideText = {
             <a href="#custom-relays">custom relays</a>, and the DNS fields are
             for <a href="#split-dns">split DNS on iOS</a>.
           </p>
+          <p>
+            Use <code>0.0.0.0/0</code> or <code>::/0</code> to route the whole
+            address family through the tunnel. Your own LAN stays off it. On
+            iOS, also add tunnel DNS servers so name lookups go through the
+            tunnel. See{" "}
+            <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
+          </p>
           <ProfileEditorMocks
             captions={[
               "New Profile: name, server node id, server key fingerprint, auth key and its public key ID.",
@@ -365,7 +372,8 @@ const text: GuideText = {
             A route such as <code>192.168.0.0/16</code> while on a{" "}
             <code>192.168.1.0/24</code> Wi-Fi would cut off the LAN, so the
             tunnel does not start. Narrow the route, or use a server network
-            that does not clash with the networks you connect from.
+            that does not clash with the networks you connect from. A full
+            tunnel (<code>0.0.0.0/0</code>, <code>::/0</code>) is exempt.
           </p>
           <p>
             <strong>

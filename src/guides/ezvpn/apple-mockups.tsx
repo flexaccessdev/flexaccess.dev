@@ -173,7 +173,7 @@ export function ProfileEditorMocks({
                   </MBar>
                 </MCard>
               </MSection>
-              <MSection label="Split tunnel (IPv4 private CIDRs)">
+              <MSection label="Tunnel routes (IPv4 CIDRs)">
                 <MCard>
                   <MField
                     stacked
@@ -185,7 +185,10 @@ export function ProfileEditorMocks({
               </MSection>
               <MNote>
                 The server gateway is always routed automatically; add CIDRs
-                here to route more.
+                here to route more. 0.0.0.0/0 and ::/0 route all IPv4 or IPv6
+                traffic (full tunnel, experimental), each only if the server
+                assigns that address family; the local network stays off the
+                tunnel.
               </MNote>
             </Sheet>
           ),
