@@ -341,21 +341,26 @@ sudo ip6tables -t nat -A POSTROUTING -s fd00::/64 -o eth0 -j MASQUERADE`}
       body: (
         <>
           <p>
-            The client refuses to start when a route you configured overlaps a
-            network this machine is on, since routing the local subnet into the
-            tunnel would cut off the hosts on it:
+            While a route you configured overlaps a network this machine is on,
+            the client stands by, since routing the local subnet into the tunnel
+            would cut off the hosts on it. The tunnel stays connected but routes
+            nothing, so the local network works normally, and{" "}
+            <code>ezvpn client status</code> says why:
           </p>
           <CodeBlock
-            code="refusing to start: split-tunnel route 192.168.1.0/24 overlaps current network 192.168.1.0/24 on en0"
+            code="Standby:        split-tunnel route 192.168.1.0/24 overlaps current network 192.168.1.0/24 on en0"
             wrap
             noCopy
           />
           <p>
-            If such a network appears while connected — you arrive home with the
-            VPN to home still up — the client exits with the same message and
-            does not retry. A <a href="#full-tunnel">full tunnel</a> is exempt.
-            So a site LAN on <code>192.168.1.0/24</code> cannot be routed from
-            another LAN numbered the same way.
+            This applies whether the client starts on such a network or one
+            appears while it is connected — you arrive home with the VPN to home
+            still up. Within a few seconds of leaving that network, the routes
+            come back on their own, without reconnecting. A{" "}
+            <a href="#full-tunnel">full tunnel</a> is exempt. So a site LAN on{" "}
+            <code>192.168.1.0/24</code> cannot be routed from another LAN
+            numbered the same way. In <code>--json</code> status the reason is{" "}
+            <code>standby</code>, and <code>routes</code> is empty meanwhile.
           </p>
         </>
       ),
@@ -416,10 +421,9 @@ exclude_direct_paths = ["100.64.0.0/10", "fd7a:115c:a1e0::/48"]  # Tailscale`}
             retried with backoff from 1 second up to one attempt a minute, so
             the client waits out a server that is down or not up yet. A
             permanent error — a rejected key, a server that does not prove the
-            pinned fingerprint, a bad config, a{" "}
-            <a href="#overlap">route that overlaps your network</a> — is not
-            retried. While it is down, <code>ezvpn client status</code> shows
-            the last error and the next attempt.
+            pinned fingerprint, a bad config — is not retried. While it is down,{" "}
+            <code>ezvpn client status</code> shows the last error and the next
+            attempt.
           </p>
           <Table
             head={["To", "Config", "Command line"]}

@@ -188,9 +188,10 @@ const text: GuideText = {
           <p>
             Click <Ui>Save</Ui>. Custom relays and reconnect settings are under{" "}
             <Ui>Advanced</Ui>; see <a href="#advanced">Advanced settings</a>. A
-            route that overlaps the network the PC is on is refused; see{" "}
-            <a href="#troubleshooting">Troubleshooting</a>. To change a profile,
-            disconnect it, select it and click <Ui>Edit</Ui> (<kbd>F2</kbd>).
+            route that overlaps the network the PC is on puts the tunnel on
+            standby there; see <a href="#standby">Standby</a>. To change a
+            profile, disconnect it, select it and click <Ui>Edit</Ui> (
+            <kbd>F2</kbd>).
           </p>
         </>
       ),
@@ -222,6 +223,15 @@ const text: GuideText = {
               [<Ui>Connecting…</Ui>, "Reaching the server."],
               [<Ui>Connected</Ui>, "The tunnel is up."],
               [
+                <Ui>Standby</Ui>,
+                <>
+                  Connected, but a route overlaps the network the PC is on, so
+                  the tunnel routes nothing and the local network works
+                  normally. It routes again on its own when you leave that
+                  network; see <a href="#standby">Standby</a>.
+                </>,
+              ],
+              [
                 <Ui>Reconnecting…</Ui>,
                 "An attempt failed and it is being retried; the card says how many attempts have failed and when the next one is due.",
               ],
@@ -246,9 +256,27 @@ const text: GuideText = {
         <p>
           A server that is down, or a connection that drops, is retried with
           backoff, and the status reads <Ui>Reconnecting…</Ui>. Failures that
-          would repeat, such as a refused key or a route that overlaps the local
-          network, are not retried: the profile shows <Ui>Stopped</Ui> with the
-          reason.
+          would repeat, such as a refused key, are not retried: the profile
+          shows <Ui>Stopped</Ui> with the reason.
+        </p>
+      ),
+    },
+    {
+      id: "standby",
+      title: "Standby on an overlapping network",
+      body: (
+        <p>
+          A route such as <code>192.168.0.0/16</code> while the PC is on a{" "}
+          <code>192.168.1.0/24</code> network would cut off the LAN. So on such
+          a network, whether you connect there or arrive while connected, the
+          profile shows <Ui>Standby</Ui> with a yellow dot, the tray icon turns
+          amber with pause bars, and the status card names the overlapping route
+          and network. The tunnel stays connected but routes nothing, so the
+          local network works normally. Within a few seconds of leaving that
+          network, it routes again on its own, without reconnecting. A full
+          tunnel (<code>0.0.0.0/0</code>, <code>::/0</code>) is exempt. To use
+          the tunnel on that network too, narrow the route, or use a server
+          network that does not clash with the networks you connect from.
         </p>
       ),
     },
@@ -312,15 +340,6 @@ const text: GuideText = {
       body: (
         <>
           <ul>
-            <li>
-              <strong>
-                "refusing to start: split-tunnel route … overlaps current
-                network …".
-              </strong>{" "}
-              A route covers the subnet the PC is on, which would cut off the
-              LAN. Narrow the route, or use a server network that does not clash
-              with the networks you connect from.
-            </li>
             <li>
               <strong>"server key not proven: …".</strong> The server did not
               prove the key the profile's <Ui>Server key fingerprint</Ui> names.
