@@ -112,9 +112,9 @@ adb install ezvpn.apk`}
               <code>10.0.0.0/8</code>; the server's gateway is always routed).
               Use <code>0.0.0.0/0</code> to route all IPv4 traffic through the
               tunnel, <code>::/0</code> all IPv6, or both for a dual-stack full
-              tunnel: your own LAN stays off it (the subnet the phone is on when
-              it connects; if that subnet changes, reconnect), and you should
-              add tunnel DNS servers too so name lookups go through the tunnel.
+              tunnel: your own LAN stays off it (whichever subnet the phone is
+              on, followed as it changes), and you should add tunnel DNS
+              servers too so name lookups go through the tunnel.
               See{" "}
               <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
               Tap <Ui>Save</Ui>.
@@ -179,14 +179,10 @@ adb install ezvpn.apk`}
               removes it so that you can add your keys again.
             </li>
             <li>
-              <strong>Network changes.</strong> A change of the phone's network
-              disconnects the tunnel; connect again on the new network.
-            </li>
-            <li>
-              <strong>Local networks.</strong> A profile whose route overlaps
-              the Wi-Fi or Ethernet subnet the phone is on is refused when it
-              connects on that network. A full tunnel (<code>0.0.0.0/0</code>,{" "}
-              <code>::/0</code>) is exempt.
+              <strong>Network changes and local networks.</strong> The tunnel
+              stays on through a network change, and stands by on a network
+              its routes overlap; see{" "}
+              <a href="#network-changes">Network changes and local networks</a>.
             </li>
             <li>
               <strong>Always-on VPN.</strong> Turn it on in{" "}
@@ -197,6 +193,40 @@ adb install ezvpn.apk`}
               it connects the last-used profile.
             </li>
           </ul>
+        </>
+      ),
+    },
+    {
+      id: "network-changes",
+      title: "Network changes and local networks",
+      body: (
+        <>
+          <p>
+            <strong>The tunnel stays on when the network changes.</strong> You
+            can switch between Wi-Fi and cellular, join another Wi-Fi, or lose
+            the network for a while. If the session is lost meanwhile, or the
+            server restarts, the app shows <Ui>Reconnecting…</Ui> and retries
+            until it is back. With split DNS (match domains), a new network
+            whose own DNS servers differ also shows <Ui>Reconnecting…</Ui> for a
+            moment, while the app picks up those servers for the names outside
+            the match domains.
+          </p>
+          <p>
+            <strong>
+              Routes that overlap the local network put the tunnel on standby.
+            </strong>{" "}
+            A route such as <code>192.168.0.0/16</code> while on a{" "}
+            <code>192.168.1.0/24</code> Wi-Fi would cut off the LAN. So on such
+            a network, whether you turn the tunnel on there or arrive while
+            connected, the profile shows <Ui>Standby</Ui> with a yellow dot and
+            switch, and the overlapping route and network as the reason. The
+            tunnel stays on but routes nothing, so the local network works
+            normally. When you leave that network, it routes again on its own,
+            without reconnecting. A full tunnel (<code>0.0.0.0/0</code>,{" "}
+            <code>::/0</code>) is exempt. To use the tunnel on that network too,
+            narrow the route, or use a server network that does not clash with
+            the networks you connect from.
+          </p>
         </>
       ),
     },
