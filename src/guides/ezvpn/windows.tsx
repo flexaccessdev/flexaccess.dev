@@ -20,9 +20,10 @@ const text: GuideText = {
       A native Windows app for x64 that connects to an ezvpn server. It keeps
       saved profiles, connects one at a time, and runs a dual-stack split
       tunnel: the server's gateway is always routed, plus the IPv4 and IPv6
-      ranges you add. The app itself runs without administrator rights: a
-      Windows service installed with it runs the tunnel. It keeps going in the
-      system tray when you close its window.
+      ranges you add, or everything in an experimental full tunnel. The app
+      itself runs without administrator rights: a Windows service installed with
+      it runs the tunnel. It keeps going in the system tray when you close its
+      window.
     </>
   ),
   sections: [

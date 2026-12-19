@@ -10,8 +10,9 @@ const text: GuideText = {
   intro: (
     <>
       A native Android app that connects to an ezvpn server: saved profiles, a
-      dual-stack split tunnel, optional split DNS, and always-on VPN support. It
-      needs Android 14 or later on a 64-bit device (arm64-v8a or x86_64).
+      dual-stack split tunnel, an experimental full tunnel, optional split DNS,
+      and always-on VPN support. It needs Android 14 or later on a 64-bit device
+      (arm64-v8a or x86_64).
     </>
   ),
   sections: [
@@ -109,6 +110,12 @@ adb install ezvpn.apk`}
               buttons), and optionally <Ui>IPv4 routes</Ui> and{" "}
               <Ui>IPv6 routes</Ui> (comma-separated CIDRs, for example{" "}
               <code>10.0.0.0/8</code>; the server's gateway is always routed).
+              Use <code>0.0.0.0/0</code> or <code>::/0</code> to route the whole
+              address family through the tunnel: your own LAN stays off it (the
+              subnet the phone is on when it connects; if that subnet changes,
+              reconnect), and you should add tunnel DNS servers too so name
+              lookups go through the tunnel. See{" "}
+              <a href="/ezvpn/cli#full-tunnel">Full tunnel (experimental)</a>.
               Tap <Ui>Save</Ui>.
             </li>
             <li>
@@ -177,7 +184,8 @@ adb install ezvpn.apk`}
             <li>
               <strong>Local networks.</strong> A profile whose route overlaps
               the Wi-Fi or Ethernet subnet the phone is on is refused when it
-              connects on that network.
+              connects on that network. A full tunnel (<code>0.0.0.0/0</code>,{" "}
+              <code>::/0</code>) is exempt.
             </li>
             <li>
               <strong>Always-on VPN.</strong> Turn it on in{" "}
