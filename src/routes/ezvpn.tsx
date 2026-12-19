@@ -66,7 +66,7 @@ export default function EzvpnPage() {
       <Band className={band()} id="install">
         <GetIt
           product={ezvpn}
-          lede="The CLI runs the server and a client; the apps are clients for each device. Every client connects to the server with its own key."
+          lede="The CLI runs the server and a client; the apps are clients for each device. Every client connects to the server with its own key, and the core is the same on all of them: a dual-stack split tunnel, an experimental full tunnel, reconnects, a tunnel that stays on through network changes, and standby on a network its routes overlap."
         />
       </Band>
 

@@ -446,8 +446,10 @@ exclude_direct_paths = ["100.64.0.0/10", "fd7a:115c:a1e0::/48"]  # Tailscale`}
             ]}
           />
           <p>
-            A dead connection is noticed after 30 seconds of silence. On
-            reconnect, a new client address is accepted with a warning, but a
+            A dead connection is noticed after 30 seconds of silence. Moving to
+            another network does not end the session by itself; if the
+            connection is lost in the move, it is retried like any other drop.
+            On reconnect, a new client address is accepted with a warning, but a
             changed server VPN address, or IPv4 or IPv6 added or removed on the
             server, makes the client exit; start it again to pick up the new
             settings.

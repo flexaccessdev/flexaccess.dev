@@ -257,7 +257,9 @@ const text: GuideText = {
           A server that is down, or a connection that drops, is retried with
           backoff, and the status reads <Ui>Reconnecting…</Ui>. Failures that
           would repeat, such as a refused key, are not retried: the profile
-          shows <Ui>Stopped</Ui> with the reason.
+          shows <Ui>Stopped</Ui> with the reason. Moving to another network does
+          not end the session by itself; if the connection is lost in the move,
+          it is retried the same way.
         </p>
       ),
     },
