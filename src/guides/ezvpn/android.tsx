@@ -10,8 +10,9 @@ const text: GuideText = {
   intro: (
     <>
       A native Android app that connects to an ezvpn server: saved profiles, a
-      dual-stack split tunnel, optional split DNS, and always-on VPN support. It
-      needs Android 14 or later on a 64-bit device (arm64-v8a or x86_64).
+      dual-stack split tunnel, an experimental full tunnel, optional split DNS,
+      and always-on VPN support. It needs Android 14 or later on a 64-bit device
+      (arm64-v8a or x86_64).
     </>
   ),
   sections: [

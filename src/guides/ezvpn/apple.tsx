@@ -18,8 +18,9 @@ const text: GuideText = {
       One SwiftUI app for macOS and iOS that connects to an ezvpn server. It
       keeps saved profiles, one per server, connects one at a time, and runs a
       dual-stack split tunnel: the server's gateway is always routed, plus the
-      IPv4 and IPv6 ranges you add. On macOS it also sits in the menu bar. On
-      iOS it can send DNS for chosen domains through the tunnel.
+      IPv4 and IPv6 ranges you add, or everything in an experimental full
+      tunnel. On macOS it also sits in the menu bar. On iOS it can send DNS for
+      chosen domains through the tunnel.
     </>
   ),
   sections: [
