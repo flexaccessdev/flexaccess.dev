@@ -172,7 +172,7 @@ export const ezvpn: Product = {
     {
       group: "Reachability",
       title: "Waits out outages",
-      body: "The CLI and Windows app retry from the first failed attempt by default, with exponential backoff. Status shows failed attempts, the last error, and when the next retry is due. The Apple and Android apps reconnect when they lose an established session.",
+      body: "Every client reconnects on its own when the session drops or the server restarts, and keeps the tunnel through a network change, such as Wi-Fi to cellular or one Wi-Fi to another. The CLI and Windows app also retry a first attempt that fails, with exponential backoff, so they can start before the server does; status shows failed attempts, the last error, and when the next retry is due.",
     },
     {
       group: "Addressing",
@@ -202,7 +202,7 @@ export const ezvpn: Product = {
     {
       group: "Routing & DNS",
       title: "Won't swallow your own LAN",
-      body: "Every client refuses to connect when a split-tunnel route overlaps your local network. If the conflict appears during a session, the CLI and the Windows, macOS and iOS apps stop the tunnel; the Android app disconnects when you join another Wi-Fi or Ethernet network, where reconnecting is then refused.",
+      body: "Every client, the CLI and each app, stands by while a split-tunnel route overlaps the network the device is on, whether you connect there or arrive while connected. The tunnel stays connected but routes nothing, so the local network keeps working, and it routes again on its own once you leave, without reconnecting. A full tunnel is exempt.",
     },
     {
       group: "Routing & DNS",
@@ -352,7 +352,7 @@ secret_file = "./vpn-server.key"`,
       platform: "macOS / iOS app",
       name: "ezvpn-apple",
       description:
-        "Native SwiftUI client with dual-stack split tunneling, experimental full tunnel, saved profiles, Keychain-backed keys, iOS split DNS, and macOS menu-bar controls. Stays connected across network changes. On macOS, install the signed, notarized .dmg to Applications and approve the system extension in System Settings. On iOS, build and sign the app under your own Apple Developer team.",
+        "Native SwiftUI client with a dual-stack split tunnel, experimental full tunnel, saved profiles, Keychain-backed keys, iOS split DNS, macOS menu-bar controls, and a live connection-path view. Stays connected across network changes, and stands by on a network its routes overlap. On macOS, install the signed, notarized .dmg to Applications and approve the system extension in System Settings. On iOS, build and sign the app under your own Apple Developer team.",
       distribution: "macOS: signed .dmg · iOS: build from source",
       repo: `${GITHUB_ORG_URL}/ezvpn-apple`,
       guide: "apple",
@@ -361,7 +361,7 @@ secret_file = "./vpn-server.key"`,
       platform: "Android app",
       name: "ezvpn-android",
       description:
-        "Native Kotlin / Jetpack Compose client with the ezvpn core running inside a VpnService: dual-stack split tunnel, experimental full tunnel, saved profiles, in-app keys, optional tunnel DNS with split-DNS match domains, always-on VPN, and a live connection-path view. A lost session reconnects in place; reconnect manually after a physical network change. Android 14+, arm64 and x86_64.",
+        "Native Kotlin / Jetpack Compose client with the ezvpn core running inside a VpnService: dual-stack split tunnel, experimental full tunnel, saved profiles, in-app keys, optional tunnel DNS with split-DNS match domains, always-on VPN, and a live connection-path view. Stays connected across network changes, and stands by on a network its routes overlap. Android 14+, arm64 and x86_64.",
       distribution: "alpha prerelease · unsigned .apk",
       repo: `${GITHUB_ORG_URL}/ezvpn-android`,
       guide: "android",
@@ -370,7 +370,7 @@ secret_file = "./vpn-server.key"`,
       platform: "Windows app",
       name: "ezvpn-windows",
       description:
-        "Native WinUI 3 app driving the ezvpn core through its C FFI: dual-stack split tunnel, experimental full tunnel, multiple profiles, ML-DSA-87 keys kept in Windows Credential Manager, live connection-path view. Closing the window hides it to the system tray with the tunnel still up. The app runs without administrator rights: the tunnel runs in a Windows service the MSI installs, so the only administrator prompt is at install. The MSI bundles wintun.dll; it is unsigned and x64-only.",
+        "Native WinUI 3 app driving the ezvpn core through its C FFI: dual-stack split tunnel, experimental full tunnel, multiple profiles, ML-DSA-87 keys kept in Windows Credential Manager, and a live connection-path view. Stays connected across network changes, and stands by on a network its routes overlap. Closing the window hides it to the system tray with the tunnel still up. The app runs without administrator rights: the tunnel runs in a Windows service the MSI installs, so the only administrator prompt is at install. The MSI bundles wintun.dll; it is unsigned and x64-only.",
       distribution: "unsigned .msi (x64)",
       repo: `${GITHUB_ORG_URL}/ezvpn-windows`,
       guide: "windows",
@@ -854,7 +854,7 @@ export const comparison: CompareRow[] = [
   {
     label: "Phones",
     ezvpn:
-      "iOS app, built from source under your own team. Android alpha with split DNS and always-on VPN as an unsigned .apk.",
+      "iOS and Android apps with the same tunnel features as the desktop clients, plus split DNS. Build the iOS app from source under your own team. The Android app is an alpha with always-on VPN, as an unsigned .apk.",
     flextunnel:
       "iOS alpha with browser and port forwards, no VPN profile. Sign the unsigned .ipa with your Apple Developer team. Android alpha with a SOCKS5 proxy and port forwards as an unsigned .apk.",
   },
