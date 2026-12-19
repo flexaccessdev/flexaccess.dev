@@ -236,6 +236,18 @@ const text: GuideText = {
             its switch stays off, and trying it leaves the connected profile up.
             Edit it and enter the fingerprint the server logs at startup.
           </p>
+          <h3 id="connect-on-demand">Connect on demand</h3>
+          <p>
+            Turn on <Ui>Connect on demand</Ui> in a profile's settings to keep
+            its tunnel on: once you turn it on, the system brings it back by
+            itself after a restart, after the system stops it, and on every
+            network, until you turn it off in the app. While it is waiting for a
+            network, the profile shows <Ui>On demand</Ui> and its switch stays
+            on. Turning another profile on turns this one off. If the tunnel
+            keeps failing, for example because the server refuses the key, the
+            system keeps retrying until you turn it off. On iOS it comes back
+            after the first unlock following a restart.
+          </p>
           <h3 id="connection-states">Connection states</h3>
           <Table
             head={["Status", "Meaning"]}
@@ -264,6 +276,14 @@ const text: GuideText = {
               [
                 <Ui>Waiting…</Ui>,
                 "Queued behind another profile that is still disconnecting.",
+              ],
+              [
+                <Ui>On demand</Ui>,
+                <>
+                  On, with <a href="#connect-on-demand">Connect on demand</a>,
+                  and waiting for a network: the system brings the tunnel up
+                  when there is one.
+                </>,
               ],
               [<Ui>Disconnecting…</Ui>, "Taking the tunnel down."],
               [
