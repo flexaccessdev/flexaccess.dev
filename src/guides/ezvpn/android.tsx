@@ -205,10 +205,13 @@ adb install ezvpn.apk`}
             can switch between Wi-Fi and cellular, join another Wi-Fi, or lose
             the network for a while. If the session is lost meanwhile, or the
             server restarts, the app shows <Ui>Reconnecting…</Ui> and retries
-            until it is back. With split DNS (match domains), a new network
-            whose own DNS servers differ also shows <Ui>Reconnecting…</Ui> for a
-            moment, while the app picks up those servers for the names outside
-            the match domains.
+            until it is back. Turning the tunnel on while the server is down or
+            not up yet works the same way: it shows <Ui>Connecting…</Ui> and
+            keeps trying until the server answers, and turning it off stops
+            that. With split DNS (match domains), a new network whose own DNS
+            servers differ also shows <Ui>Reconnecting…</Ui> for a moment, while
+            the app picks up those servers for the names outside the match
+            domains.
           </p>
           <p>
             <strong>
