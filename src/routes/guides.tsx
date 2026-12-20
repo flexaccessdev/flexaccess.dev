@@ -3,7 +3,7 @@ import { products } from "../guides/catalog";
 import { pageMeta } from "../seo";
 import { SectionHeading } from "../components/section-heading";
 import { BookOpen } from "lucide-react";
-import { GroupedGuideCards, GuideFinder } from "../components/guide-finder";
+import { GroupedGuideCards } from "../components/guide-finder";
 import { Band } from "../components/product-sections";
 import { bands } from "../components/bands";
 
@@ -61,9 +61,20 @@ export const meta: Route.MetaFunction = () =>
     path: "/guides",
   });
 
+/** The sections of the page, which its heading links down to. */
+const sections = [
+  ...products.map((product) => ({
+    id: product,
+    label: `${product} guides`,
+    icon: `/${product}.svg`,
+  })),
+  { id: "platform", label: "platform pages", icon: "/flexaccess.svg" },
+];
+
 /**
- * Every guide of both tools: first by where you use it, then each product's in
- * full, then the pages about the platform they share.
+ * Every guide of both tools, each listed once: a product's guides under what
+ * you set out to do, in its own groups, then the pages about the platform they
+ * share.
  */
 export default function GuidesPage() {
   const band = bands();
@@ -74,9 +85,20 @@ export default function GuidesPage() {
         <SectionHeading
           as="h1"
           title="Guides"
-          lede="Find the guide for where you'll use it, tool by tool. An ezvpn server runs from the command line; a flextunnel server runs from the command line on Linux, or from the desktop app on macOS and Windows."
+          lede="Find the guide for what you want to do, tool by tool; the marks on a guide say where it's used. An ezvpn server runs from the command line; a flextunnel server runs from the command line on Linux, or from the desktop app on macOS and Windows."
         />
-        <GuideFinder heading="h2" />
+        <nav className="guides-jump" aria-label="On this page">
+          {sections.map((section) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              className="button button-ghost"
+            >
+              <img src={section.icon} alt="" />
+              {section.label}
+            </a>
+          ))}
+        </nav>
       </Band>
 
       {products.map((product) => (
@@ -107,7 +129,7 @@ export default function GuidesPage() {
                   {page.title}
                 </span>
                 <p>{page.description}</p>
-                <span className="guide-card-surfaces">ezvpn · flextunnel</span>
+                <span className="guide-card-where">ezvpn · flextunnel</span>
               </a>
             </li>
           ))}

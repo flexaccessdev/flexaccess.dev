@@ -2,21 +2,18 @@ import { BookOpen, SquareTerminal } from "lucide-react";
 import {
   groupedGuides,
   guidePath,
-  guidesBySurface,
-  isCommandLine,
   products,
-  commandLineSystems,
-  onCommandLine,
-  surfacesOs,
+  usedOn,
   type GuideInfo,
 } from "../guides/catalog";
 import type { ProductSlug } from "../guides/types";
 import { OsIcons } from "./platform-icons";
 
 /**
- * Every guide, found by where you'll use it: a panel per product, each with
- * that product's own rows (the command line, its server, each app), since the
- * two are not built alike.
+ * Every guide, found by what you set out to do: a panel per product, each with
+ * that product's own rows (its groups in the catalog), since the two are not
+ * built alike. A guide is in one row only; the marks after its title say where
+ * it's used.
  */
 export function GuideFinder({
   heading: Heading = "h3",
@@ -38,36 +35,15 @@ export function GuideFinder({
               {product}
             </a>
           </Heading>
-          {guidesBySurface(product).map(({ surface, guides }) => (
-            <div key={surface.id} className="finder-row">
-              {isCommandLine(surface) ? (
-                // A terminal for the command line, and under it the logos of
-                // the systems it runs on in place of their names.
-                <span className="finder-label">
-                  <span className="os-label">
-                    <span className="os-icons" aria-hidden="true">
-                      <SquareTerminal className="os-icon" />
-                    </span>
-                    {surface.label}
-                  </span>
-                  <small>
-                    <OsIcons os={surface.os} />
-                    <span className="sr-only">{surface.detail}</span>
-                  </small>
-                </span>
-              ) : (
-                <span className="finder-label">
-                  <span className="os-label">
-                    <OsIcons os={surface.os} />
-                    {surface.label}
-                  </span>
-                  {surface.detail ? <small>{surface.detail}</small> : null}
-                </span>
-              )}
+          {groupedGuides(product).map((group) => (
+            <div key={group.name} className="finder-row">
+              <span className="finder-label">{group.name}</span>
               <ul>
-                {guides.map((guide) => (
+                {group.items.map((guide) => (
                   <li key={guide.slug}>
-                    <a href={guidePath(product, guide.slug)}>{guide.title}</a>
+                    <a href={guidePath(product, guide.slug)}>
+                      {guide.title} <UsedOn guide={guide} />
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -76,6 +52,26 @@ export function GuideFinder({
         </section>
       ))}
     </div>
+  );
+}
+
+/**
+ * Where a guide is used, as marks after its title in the finder: a terminal
+ * for the command line, then the logos of its systems. Nothing for a guide
+ * about containers only.
+ */
+function UsedOn({ guide }: { guide: GuideInfo }) {
+  if (!guide.cli && guide.os.length === 0) return null;
+  return (
+    <span className="finder-where">
+      {guide.cli ? (
+        <span className="os-icons" aria-hidden="true">
+          <SquareTerminal className="os-icon" />
+        </span>
+      ) : null}
+      <OsIcons os={guide.os} />
+      <span className="sr-only">{usedOn(guide)}</span>
+    </span>
   );
 }
 
@@ -89,43 +85,42 @@ export function GuideCards({
 }) {
   return (
     <ul className="guide-cards">
-      {guides.map((guide) => {
+      {guides.map((guide) => (
         // A card leads with one mark for where its guide is used, in place of
         // a line of text: a terminal for the command line, the logos of the
         // systems for an app or a Linux server, the book for containers. A
         // command-line card ends with the logos of the systems it runs on,
         // which the terminal does not say.
-        const cli = onCommandLine(guide);
-        const os = surfacesOs(product, guide.surfaces);
-        return (
-          <li key={guide.slug}>
-            <a href={guidePath(product, guide.slug)} className="guide-card">
-              <span className="guide-card-title">
-                {cli ? (
-                  <SquareTerminal aria-hidden="true" />
-                ) : os.length > 0 ? (
-                  <OsIcons os={os} />
-                ) : (
-                  <BookOpen aria-hidden="true" />
-                )}
-                {guide.title}
+        <li key={guide.slug}>
+          <a href={guidePath(product, guide.slug)} className="guide-card">
+            <span className="guide-card-title">
+              {guide.cli ? (
+                <SquareTerminal aria-hidden="true" />
+              ) : guide.os.length > 0 ? (
+                <OsIcons os={guide.os} />
+              ) : (
+                <BookOpen aria-hidden="true" />
+              )}
+              {guide.title}
+            </span>
+            <p>{guide.description}</p>
+            {guide.cli ? (
+              <span className="guide-card-where">
+                <OsIcons os={guide.os} />
+                <span className="sr-only">{usedOn(guide)}</span>
               </span>
-              <p>{guide.description}</p>
-              {cli ? (
-                <span className="guide-card-surfaces">
-                  <OsIcons os={os} />
-                  <span className="sr-only">{commandLineSystems(product)}</span>
-                </span>
-              ) : null}
-            </a>
-          </li>
-        );
-      })}
+            ) : null}
+          </a>
+        </li>
+      ))}
     </ul>
   );
 }
 
-/** All of a product's guides as cards, under their group headings. */
+/**
+ * All of a product's guides as cards, under their group headings. A group's
+ * note, if it has one, points to a part of a guide listed under another group.
+ */
 export function GroupedGuideCards({ product }: { product: ProductSlug }) {
   return (
     <div className="guide-groups">
@@ -133,6 +128,11 @@ export function GroupedGuideCards({ product }: { product: ProductSlug }) {
         <section key={group.name}>
           <h3 className="guide-group-title">{group.name}</h3>
           <GuideCards product={product} guides={group.items} />
+          {group.note ? (
+            <p className="guide-group-note">
+              {group.note.text} <a href={group.note.href}>{group.note.label}</a>
+            </p>
+          ) : null}
         </section>
       ))}
     </div>

@@ -26,7 +26,7 @@ export const meta: Route.MetaFunction = () =>
 
 /**
  * flextunnel runs on whatever you're holding — a terminal, a tray app, a
- * phone — so its page leads with every guide, by where you use it, then the
+ * phone — so its page leads with every guide, clients first, then the
  * recordings and getting the CLI and the apps. It is the app layer; the page
  * ends with what ezvpn, the network layer, adds beneath it.
  */
