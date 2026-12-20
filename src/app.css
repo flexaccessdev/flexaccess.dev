@@ -2339,6 +2339,12 @@ ol.steps > li:not(:last-child)::after {
   margin-bottom: 12px;
 }
 
+.guide-group-note {
+  margin-top: 12px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
 .guide-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
@@ -2391,7 +2397,7 @@ ol.steps > li:not(:last-child)::after {
   color: var(--ink-soft);
 }
 
-.guide-card-surfaces {
+.guide-card-where {
   margin-top: auto;
   padding-top: 6px;
   font-family: var(--font-mono);
@@ -2453,21 +2459,22 @@ ol.steps > li:not(:last-child)::after {
 }
 
 .finder-label {
-  display: flex;
-  flex-direction: column;
   font-weight: 600;
 }
 
-.finder-label small {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 400;
-  color: var(--ink-faint);
+/* Where a guide is used, as marks after its title: they stay together when
+   the title wraps, and start the next line flush when they don't fit. */
+.finder-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  white-space: nowrap;
 }
 
-/* The command line's systems, as logos, sit a little clear of its name. */
-.finder-label small .os-icons {
-  margin-top: 4px;
+.finder-where .os-icons {
+  color: var(--ink-faint);
 }
 
 .finder-row ul {
@@ -2498,6 +2505,19 @@ ol.steps > li:not(:last-child)::after {
 
 .guides-hub-product {
   margin-bottom: 28px;
+}
+
+/* The guides page's links down to its sections. */
+.guides-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.guides-jump img {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
 }
 
 .guides-hub-product a {
