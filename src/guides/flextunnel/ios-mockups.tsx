@@ -62,7 +62,8 @@ function Destinations() {
       <MNote>
         Each destination is a server, under the name you give it:
         &lt;name&gt;.localhost.flextunnel.internal with a port is the port on
-        the server itself, and its routes are the other hosts sent through it.
+        the server itself, unless it turns its loopback off, and its routes are
+        the other hosts sent through it.
       </MNote>
     </MSection>
   );
@@ -264,7 +265,7 @@ export function TunnelSheetMock({ caption }: { caption: ReactNode }) {
           <MRow
             title="site.localhost.flextunnel.internal"
             mono
-            sub="with a port: the server itself"
+            sub="with a port: the server itself, if it allows loopback"
           />
           <MRow title="*.corp.example" mono />
           <MRow title="10.20.0.0/16" mono />
@@ -280,7 +281,7 @@ export function TunnelSheetMock({ caption }: { caption: ReactNode }) {
           <MRow
             title="plain.localhost.flextunnel.internal"
             mono
-            sub="with a port: the server itself"
+            sub="with a port: the server itself, if it allows loopback"
           />
           <MButton kind="link">Server Status Page</MButton>
         </MCard>

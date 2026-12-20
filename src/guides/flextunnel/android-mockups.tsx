@@ -72,7 +72,8 @@ function DestinationScreen() {
       </MHeading>
       <MField stacked label="Name (one DNS label, e.g. machine1)" value="nas" />
       <MNote>
-        Reach the server's own ports as nas.localhost.flextunnel.internal.
+        Reach the server's own ports as nas.localhost.flextunnel.internal,
+        unless the server turns its loopback off.
       </MNote>
       <MField stacked label="Server node id" value={NODE_ID} mono />
       <MField

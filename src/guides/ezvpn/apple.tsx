@@ -417,9 +417,11 @@ const text: GuideText = {
             route and network as the reason. The tunnel stays on but routes
             nothing, so the local network works normally. When you leave that
             network, it routes again on its own, without reconnecting. A full
-            tunnel (<code>0.0.0.0/0</code>, <code>::/0</code>) is exempt. To use
-            the tunnel on that network too, narrow the route, or use a server
-            network that does not clash with the networks you connect from.
+            tunnel (<code>0.0.0.0/0</code>, <code>::/0</code>) is exempt, unless
+            another, more specific route overlaps: then standby withdraws the
+            full tunnel too. To use the tunnel on that network too, narrow the
+            route, or use a server network that does not clash with the networks
+            you connect from.
           </p>
         </>
       ),

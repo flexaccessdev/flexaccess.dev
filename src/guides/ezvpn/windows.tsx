@@ -228,9 +228,9 @@ const text: GuideText = {
                 <Ui>Standby</Ui>,
                 <>
                   Connected, but a route overlaps the network the PC is on, so
-                  the tunnel routes nothing and the local network works
-                  normally. It routes again on its own when you leave that
-                  network; see <a href="#standby">Standby</a>.
+                  the tunnel withdraws the profile's routes and the local
+                  network works normally. It routes again on its own when you
+                  leave that network; see <a href="#standby">Standby</a>.
                 </>,
               ],
               [
@@ -275,12 +275,15 @@ const text: GuideText = {
           a network, whether you connect there or arrive while connected, the
           profile shows <Ui>Standby</Ui> with a yellow dot, the tray icon turns
           amber with pause bars, and the status card names the overlapping route
-          and network. The tunnel stays connected but routes nothing, so the
-          local network works normally. Within a few seconds of leaving that
-          network, it routes again on its own, without reconnecting. A full
-          tunnel (<code>0.0.0.0/0</code>, <code>::/0</code>) is exempt. To use
-          the tunnel on that network too, narrow the route, or use a server
-          network that does not clash with the networks you connect from.
+          and network. The tunnel stays connected but withdraws the profile's
+          routes, so the local network works normally; only the host route to
+          the server's own VPN address stays in the tunnel. Within a few seconds
+          of leaving that network, it routes again on its own, without
+          reconnecting. A full tunnel (<code>0.0.0.0/0</code>, <code>::/0</code>
+          ) is exempt, unless another, more specific route overlaps: then
+          standby withdraws the full tunnel too. To use the tunnel on that
+          network too, narrow the route, or use a server network that does not
+          clash with the networks you connect from.
         </p>
       ),
     },

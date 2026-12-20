@@ -211,7 +211,7 @@ export const ezvpn: Product = {
     {
       group: "Routing & DNS",
       title: "Won't swallow your own LAN",
-      body: "Every client, the CLI and each app, stands by while a split-tunnel route overlaps the network the device is on, whether you connect there or arrive while connected. The tunnel stays connected but routes nothing, so the local network keeps working, and it routes again on its own once you leave, without reconnecting. A full tunnel is exempt.",
+      body: "Every client, the CLI and each app, stands by while a split-tunnel route overlaps the network the device is on, whether you connect there or arrive while connected. The tunnel stays connected but withdraws the routes you configured, so the local network keeps working, and it routes again on its own once you leave, without reconnecting. A full tunnel's default routes are exempt on their own.",
     },
     {
       group: "Routing & DNS",
@@ -595,7 +595,7 @@ flexaccess-keys show-client-key --private-key-file client.key
     },
     {
       title: "Write the server config",
-      body: "Paste each client's public key ID, its mldsa87-id: line, into ./authorized_clients, with a name after it if you like. Add the domains and IP ranges this server should accept. Its own loopback is always reachable by authorized clients.",
+      body: "Paste each client's public key ID, its mldsa87-id: line, into ./authorized_clients, with a name after it if you like. Add the domains and IP ranges this server should accept. Authorized clients can also reach its own loopback unless allow_implicit_loopback = false.",
       code: `secret_file = "./server.key"
 auth_key_file = "./server-auth.key"
 authorized_clients_file = "./authorized_clients"
@@ -723,7 +723,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
   notes: [
     {
       title: "Trusted clients, trusted host",
-      body: "Authorize keys only for trusted clients. Authorized clients can reach the server's loopback as well as targets allowed by its routing policy. Use host-level controls to limit the server's network reach. Any local user or process that can reach a proxy listener on 127.0.0.1 can use it without authenticating.",
+      body: "Authorize keys only for trusted clients. Authorized clients can reach targets allowed by the server's routing policy and, unless allow_implicit_loopback is turned off, its loopback. Use host-level controls to limit the server's network reach. Any local user or process that can reach a proxy listener on 127.0.0.1 can use it without authenticating.",
     },
     {
       title: "Need UDP forwarding?",
@@ -757,7 +757,7 @@ export const together: { title: string; body: string; href?: string }[] = [
   },
   {
     title: "On a phone next to a VPN",
-    body: "iOS and Android allow one active VPN at a time. flextunnel's apps are plain apps, so they keep working while ezvpn, or a work VPN, holds that slot.",
+    body: "A phone usually runs one VPN at a time. flextunnel's apps are plain apps, so they keep working while ezvpn, or a work VPN, holds that slot.",
     href: "/flextunnel/with-a-vpn",
   },
   {
