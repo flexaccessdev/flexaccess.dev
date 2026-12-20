@@ -1,7 +1,12 @@
 export const GITHUB_ORG_URL = "https://github.com/flexaccessdev";
 
+/** An operating system with a logo to show beside its name. */
+export type Os = "linux" | "apple" | "windows" | "android";
+
 export interface ClientApp {
   platform: string;
+  /** The systems it runs on, whose logos sit beside `platform`. */
+  os: Os[];
   name: string;
   description: string;
   /** How you get it — signed download, unsigned installer, build from source. */
@@ -13,6 +18,8 @@ export interface ClientApp {
 
 export interface InstallCommand {
   label: string;
+  /** The systems the command is for, whose logos sit beside the label. */
+  os: Os[];
   command: string;
   note?: string;
 }
@@ -21,6 +28,8 @@ export interface InstallCommand {
 export interface AppDownload {
   /** Platform shown in the card's title bar, e.g. "macOS". */
   label: string;
+  /** That platform, whose logo sits beside the label. */
+  os: Os[];
   /** The release asset to pick on the releases page. */
   file: string;
   href: string;
@@ -307,18 +316,21 @@ secret_file = "./vpn-server.key"`,
   install: {
     linux: {
       label: "Linux · CLI",
+      os: ["linux"],
       command:
         "curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash",
     },
     apps: [
       {
         label: "macOS · app",
+        os: ["apple"],
         file: "ezvpn.dmg",
         href: `${GITHUB_ORG_URL}/ezvpn-apple/releases/latest`,
         note: "Signed and notarized. Drag ezvpn to Applications, launch it, and approve the system extension in System Settings.",
       },
       {
         label: "Windows · app",
+        os: ["windows"],
         file: "ezvpn.msi",
         href: `${GITHUB_ORG_URL}/ezvpn-windows/releases/latest`,
         note: "Unsigned, x64, with wintun.dll bundled. If SmartScreen warns, choose More info → Run anyway. Installing asks for an administrator once; the app then runs without one.",
@@ -327,11 +339,13 @@ secret_file = "./vpn-server.key"`,
     otherCli: [
       {
         label: "macOS",
+        os: ["apple"],
         command:
           "curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash",
       },
       {
         label: "Windows (elevated PowerShell)",
+        os: ["windows"],
         command: "irm https://flexaccessdev.github.io/ezvpn/install.ps1 | iex",
         note: "Place the amd64 wintun.dll from wintun.net next to ezvpn.exe or in the system PATH.",
       },
@@ -341,6 +355,7 @@ secret_file = "./vpn-server.key"`,
   clients: [
     {
       platform: "CLI · client and server",
+      os: ["linux", "apple", "windows"],
       name: "ezvpn",
       description:
         "The core — command-line client and server for Linux / macOS / Windows.",
@@ -350,6 +365,7 @@ secret_file = "./vpn-server.key"`,
     },
     {
       platform: "macOS / iOS app",
+      os: ["apple"],
       name: "ezvpn-apple",
       description:
         "Native SwiftUI client with a dual-stack split tunnel, experimental full tunnel, saved profiles, Keychain-backed keys, iOS split DNS, macOS menu-bar controls, and a live connection-path view. Stays connected across network changes, and stands by on a network its routes overlap. On macOS, install the signed, notarized .dmg to Applications and approve the system extension in System Settings. On iOS, build and sign the app under your own Apple Developer team.",
@@ -359,6 +375,7 @@ secret_file = "./vpn-server.key"`,
     },
     {
       platform: "Android app",
+      os: ["android"],
       name: "ezvpn-android",
       description:
         "Native Kotlin / Jetpack Compose client with the ezvpn core running inside a VpnService: dual-stack split tunnel, experimental full tunnel, saved profiles, in-app keys, optional tunnel DNS with split-DNS match domains, always-on VPN, and a live connection-path view. Stays connected across network changes, and stands by on a network its routes overlap. Android 14+, arm64 and x86_64.",
@@ -368,6 +385,7 @@ secret_file = "./vpn-server.key"`,
     },
     {
       platform: "Windows app",
+      os: ["windows"],
       name: "ezvpn-windows",
       description:
         "Native WinUI 3 app driving the ezvpn core through its C FFI: dual-stack split tunnel, experimental full tunnel, multiple profiles, ML-DSA-87 keys kept in Windows Credential Manager, and a live connection-path view. Stays connected across network changes, and stands by on a network its routes overlap. Closing the window hides it to the system tray with the tunnel still up. The app runs without administrator rights: the tunnel runs in a Windows service the MSI installs, so the only administrator prompt is at install. The MSI bundles wintun.dll; it is unsigned and x64-only.",
@@ -622,18 +640,21 @@ routed_cidrs = ["10.0.0.0/8"]`,
   install: {
     linux: {
       label: "Linux · CLI",
+      os: ["linux"],
       command:
         "curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash",
     },
     apps: [
       {
         label: "macOS · desktop app",
+        os: ["apple"],
         file: "flextunnel-desktop-macos-arm64.dmg",
         href: `${GITHUB_ORG_URL}/flextunnel/releases/latest`,
         note: "Unsigned, Apple Silicon. Drag flextunnel.app to Applications; if macOS says it is damaged, run xattr -cr /Applications/flextunnel.app.",
       },
       {
         label: "Windows · desktop app",
+        os: ["windows"],
         file: "flextunnel-desktop-windows-amd64.msi",
         href: `${GITHUB_ORG_URL}/flextunnel/releases/latest`,
         note: "Unsigned, x64. If SmartScreen warns, choose More info → Run anyway.",
@@ -642,11 +663,13 @@ routed_cidrs = ["10.0.0.0/8"]`,
     otherCli: [
       {
         label: "macOS",
+        os: ["apple"],
         command:
           "curl -sSL https://flexaccessdev.github.io/flextunnel/install.sh | bash",
       },
       {
         label: "Windows (elevated PowerShell)",
+        os: ["windows"],
         command:
           "irm https://flexaccessdev.github.io/flextunnel/install.ps1 | iex",
         note: "Elevation is only for the installer, which writes to Program Files. Running flextunnel needs none.",
@@ -657,6 +680,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
   clients: [
     {
       platform: "CLI · client, and server on Linux",
+      os: ["linux", "apple", "windows"],
       name: "flextunnel",
       description:
         "The core — command-line client and read-only control panel for Linux / macOS / Windows, and the server on Linux. On macOS and Windows, the desktop app runs the server.",
@@ -666,6 +690,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
     },
     {
       platform: "macOS / Windows app · client and server",
+      os: ["apple", "windows"],
       name: "flextunnel-desktop",
       description:
         "The menu-bar or system-tray app can run a client and a server at the same time. One client manages multiple destinations and shares its optional SOCKS5 and HTTP listeners across them. The app supports local port forwards, in-app keys, live logs, a connection-path view, and import and export for destinations and forwards. It encrypts stored secrets with a key kept in the macOS Keychain or Windows Credential Manager.",
@@ -675,6 +700,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
     },
     {
       platform: "iOS app",
+      os: ["apple"],
       name: "flextunnel-ios",
       description:
         "Browse private sites through the in-app browser or forward localhost ports for apps like SSH and RDP. One session can reach multiple saved destinations using their configured routes. The app keeps keys in the Keychain. Port forwarding offers an opt-in, time-limited background keep-alive. The app runs without a VPN profile.",
@@ -685,6 +711,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
     },
     {
       platform: "Android app",
+      os: ["android"],
       name: "flextunnel-android",
       description:
         "Runs a SOCKS5 proxy on a fixed loopback port and local port forwards in one session, so any app on the phone — SSH and RDP clients, or Firefox through FoxyProxy — can reach private services. A foreground service keeps the session serving in the background. One session can reach multiple saved destinations using their configured routes. Stored secrets are sealed under an Android Keystore key. The app runs without a VPN. Android 14+, arm64 and x86_64.",
@@ -760,11 +787,13 @@ export const sharedKeys = {
   install: [
     {
       label: "Linux / macOS",
+      os: ["linux", "apple"],
       command:
         "curl -sSL https://flexaccessdev.github.io/flexaccess-keys/install.sh | bash",
     },
     {
       label: "Windows (PowerShell)",
+      os: ["windows"],
       command:
         "irm https://flexaccessdev.github.io/flexaccess-keys/install.ps1 | iex",
     },
