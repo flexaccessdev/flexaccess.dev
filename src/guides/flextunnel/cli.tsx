@@ -352,8 +352,11 @@ curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/status.json`}
           <p>
             Each server's own page, with its routed lists and host aliases, is
             under <code>/servers/&lt;name&gt;/</code>, with the same{" "}
-            <code>status.txt</code> and <code>status.json</code> variants.
-            Fetching it connects to that server.
+            <code>status.txt</code> and <code>status.json</code> variants. Its{" "}
+            <code>routed_domains</code> start with{" "}
+            <code>*.localhost.flextunnel.internal</code> while the server lets
+            clients reach its own loopback (<code>allow_implicit_loopback</code>
+            ). Fetching it connects to that server.
           </p>
           <CodeBlock
             code="curl -sS -x socks5h://127.0.0.1:1080 http://flextunnel.internal/servers/office/status.json"
@@ -398,8 +401,9 @@ curl -sS -x http://127.0.0.1:8081 http://flextunnel.internal/status.json`}
                 <code>server</code>,
                 <>
                   Whether that destination's server routes it too:{" "}
-                  <code>loopback</code>, <code>allowed</code>,{" "}
-                  <code>partly allowed</code>, <code>not allowed</code>,{" "}
+                  <code>allowed</code>, <code>partly allowed</code>,{" "}
+                  <code>not allowed</code> (a loopback name, when the server
+                  turned <code>allow_implicit_loopback</code> off),{" "}
                   <code>unchecked</code> (destination not used yet) or{" "}
                   <code>held</code> (an app such as the desktop app holds the
                   destination until it can set it up; the client refuses what it
