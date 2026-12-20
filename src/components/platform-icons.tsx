@@ -20,6 +20,7 @@ const paths: Record<Os, string> = {
  * them names the platforms.
  */
 export function OsIcons({ os }: { os: Os[] }) {
+  if (os.length === 0) return null;
   return (
     <span className="os-icons" aria-hidden="true">
       {os.map((id) => (
