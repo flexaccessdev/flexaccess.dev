@@ -13,5 +13,5 @@ export const meta = () =>
   });
 
 export default function Page() {
-  return <SharedPage crumbs={[]} title={TITLE} text={text} />;
+  return <SharedPage crumbs={[]} here="features" title={TITLE} text={text} />;
 }

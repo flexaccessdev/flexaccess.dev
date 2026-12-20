@@ -15,11 +15,17 @@ export interface Crumb {
  */
 export function SharedPage({
   crumbs,
+  here,
   title,
   text,
   after,
 }: {
   crumbs: Crumb[];
+  /**
+   * The page's own segment, shown last and unlinked, for a page directly under
+   * the home page, whose breadcrumb would otherwise be the home link alone.
+   */
+  here?: string;
   title: string;
   text: GuideText;
   /** Shown under the sections, such as links to the related pages. */
@@ -38,6 +44,12 @@ export function SharedPage({
                 <a href={crumb.href}>{crumb.label}</a>
               </span>
             ))}
+            {here && (
+              <span>
+                <span aria-hidden="true"> / </span>
+                {here}
+              </span>
+            )}
           </p>
           <h1 className="guide-title">{title}</h1>
           <div className="lede guide-intro">{text.intro}</div>
