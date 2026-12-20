@@ -11,7 +11,7 @@ export interface Surface {
   id: string;
   label: string;
   detail?: string;
-  /** The systems it is on, whose logos sit beside the label; none for containers. */
+  /** The systems it is on, whose logos stand for it; none for containers. */
   os: Os[];
 }
 
@@ -59,7 +59,11 @@ export const flextunnelSurfaces: Surface[] = [
     detail: "Docker · Kubernetes",
     os: [],
   },
-  { id: "desktop", label: "macOS and Windows app", os: ["apple", "windows"] },
+  {
+    id: "desktop",
+    label: "macOS and Windows app",
+    os: ["apple", "windows"],
+  },
   { id: "ios", label: "iOS app", os: ["apple"] },
   { id: "android", label: "Android app", os: ["android"] },
 ];
@@ -222,10 +226,28 @@ for (const product of products) {
 const surfaceOf = (product: ProductSlug, id: string) =>
   surfacesByProduct[product].find((surface) => surface.id === id)!;
 
-export const surfaceLabel = (product: ProductSlug, id: string) =>
-  surfaceOf(product, id).label;
+/**
+ * Whether a guide is used on the command line. Its card then leads with a
+ * terminal and ends with the logos of the systems the command line runs on.
+ */
+export const onCommandLine = (guide: GuideInfo) =>
+  guide.surfaces.includes("cli");
 
-/** The systems of a guide's surfaces, each once, in the order first listed. */
+/**
+ * Whether a surface is the command line, which a terminal stands for and
+ * whose systems are shown as logos instead of being spelled out.
+ */
+export const isCommandLine = (surface: Surface) => surface.id === "cli";
+
+/** The systems the command line runs on, in words: "Linux · macOS · Windows". */
+export const commandLineSystems = (product: ProductSlug) =>
+  surfaceOf(product, "cli").detail;
+
+/**
+ * The systems of a guide's surfaces, each once, in the order first listed:
+ * the logos the card of a guide off the command line leads with. Empty for a
+ * guide about containers only.
+ */
 export const surfacesOs = (product: ProductSlug, ids: string[]): Os[] =>
   Array.from(new Set(ids.flatMap((id) => surfaceOf(product, id).os)));
 
