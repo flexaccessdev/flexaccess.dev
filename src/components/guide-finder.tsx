@@ -5,9 +5,11 @@ import {
   guidesBySurface,
   products,
   surfaceLabel,
+  surfacesOs,
   type GuideInfo,
 } from "../guides/catalog";
 import type { ProductSlug } from "../guides/types";
+import { OsIcons } from "./platform-icons";
 
 /**
  * Every guide, found by where you'll use it: a panel per product, each with
@@ -37,7 +39,10 @@ export function GuideFinder({
           {guidesBySurface(product).map(({ surface, guides }) => (
             <div key={surface.id} className="finder-row">
               <span className="finder-label">
-                {surface.label}
+                <span className="os-label">
+                  <OsIcons os={surface.os} />
+                  {surface.label}
+                </span>
                 {surface.detail ? <small>{surface.detail}</small> : null}
               </span>
               <ul>
@@ -73,7 +78,8 @@ export function GuideCards({
               {guide.title}
             </span>
             <p>{guide.description}</p>
-            <span className="guide-card-surfaces">
+            <span className="guide-card-surfaces os-label">
+              <OsIcons os={surfacesOs(product, guide.surfaces)} />
               {guide.surfaces
                 .map((id) => surfaceLabel(product, id))
                 .join(" · ")}

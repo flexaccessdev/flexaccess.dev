@@ -1,3 +1,4 @@
+import type { Os } from "../data";
 import type { ProductSlug } from "./types";
 
 /**
@@ -10,6 +11,8 @@ export interface Surface {
   id: string;
   label: string;
   detail?: string;
+  /** The systems it is on, whose logos sit beside the label; none for containers. */
+  os: Os[];
 }
 
 /** A guide's listing: its title, one line about it, the group it is shown under, and where it's used. */
@@ -22,21 +25,43 @@ export interface GuideInfo {
   surfaces: string[];
 }
 
+const cliOs: Os[] = ["linux", "apple", "windows"];
+
 export const ezvpnSurfaces: Surface[] = [
-  { id: "cli", label: "Command line", detail: "Linux · macOS · Windows" },
-  { id: "macos", label: "macOS app" },
-  { id: "windows", label: "Windows app" },
-  { id: "ios", label: "iOS app" },
-  { id: "android", label: "Android app" },
+  {
+    id: "cli",
+    label: "Command line",
+    detail: "Linux · macOS · Windows",
+    os: cliOs,
+  },
+  { id: "macos", label: "macOS app", os: ["apple"] },
+  { id: "windows", label: "Windows app", os: ["windows"] },
+  { id: "ios", label: "iOS app", os: ["apple"] },
+  { id: "android", label: "Android app", os: ["android"] },
 ];
 
 export const flextunnelSurfaces: Surface[] = [
-  { id: "cli", label: "Command line", detail: "Linux · macOS · Windows" },
-  { id: "linux-server", label: "Server on Linux", detail: "command line" },
-  { id: "containers", label: "Containers", detail: "Docker · Kubernetes" },
-  { id: "desktop", label: "macOS and Windows app" },
-  { id: "ios", label: "iOS app" },
-  { id: "android", label: "Android app" },
+  {
+    id: "cli",
+    label: "Command line",
+    detail: "Linux · macOS · Windows",
+    os: cliOs,
+  },
+  {
+    id: "linux-server",
+    label: "Server on Linux",
+    detail: "command line",
+    os: ["linux"],
+  },
+  {
+    id: "containers",
+    label: "Containers",
+    detail: "Docker · Kubernetes",
+    os: [],
+  },
+  { id: "desktop", label: "macOS and Windows app", os: ["apple", "windows"] },
+  { id: "ios", label: "iOS app", os: ["apple"] },
+  { id: "android", label: "Android app", os: ["android"] },
 ];
 
 export const ezvpnGuides: GuideInfo[] = [
@@ -194,8 +219,15 @@ for (const product of products) {
   }
 }
 
+const surfaceOf = (product: ProductSlug, id: string) =>
+  surfacesByProduct[product].find((surface) => surface.id === id)!;
+
 export const surfaceLabel = (product: ProductSlug, id: string) =>
-  surfacesByProduct[product].find((surface) => surface.id === id)!.label;
+  surfaceOf(product, id).label;
+
+/** The systems of a guide's surfaces, each once, in the order first listed. */
+export const surfacesOs = (product: ProductSlug, ids: string[]): Os[] =>
+  Array.from(new Set(ids.flatMap((id) => surfaceOf(product, id).os)));
 
 export const productPath = (product: ProductSlug) => `/${product}`;
 export const guidePath = (product: ProductSlug, slug: string) =>
