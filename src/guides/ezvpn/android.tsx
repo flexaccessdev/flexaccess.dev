@@ -189,7 +189,9 @@ adb install ezvpn.apk`}
                 parts={["Settings", "Network & internet", "VPN", "ezvpn"]}
               />
               ; the path varies by phone maker. When the system starts the VPN,
-              it connects the last-used profile.
+              it connects the last-used profile. Android runs one VPN at a time;
+              to reach further sites meanwhile,{" "}
+              <a href="/flextunnel/with-a-vpn">flextunnel runs next to it</a>.
             </li>
           </ul>
         </>

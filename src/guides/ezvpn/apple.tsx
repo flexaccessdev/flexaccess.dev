@@ -224,9 +224,11 @@ const text: GuideText = {
           <p>
             Turn on the switch on a profile's row, or open the profile and click{" "}
             <Ui>Connect</Ui>. Only one profile connects at a time: turning on a
-            second one disconnects the first. <Ui>Disconnect</Ui>, or the row's
-            switch, takes the tunnel down. If the tunnel ends on its own, the
-            reason is shown in red under the status. Each status is explained in{" "}
+            second one disconnects the first (to reach further sites meanwhile,{" "}
+            <a href="/flextunnel/with-a-vpn">flextunnel runs next to it</a>).{" "}
+            <Ui>Disconnect</Ui>, or the row's switch, takes the tunnel down. If
+            the tunnel ends on its own, the reason is shown in red under the
+            status. Each status is explained in{" "}
             <a href="#connection-states">Connection states</a>.
           </p>
           <p>

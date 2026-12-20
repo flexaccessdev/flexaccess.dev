@@ -40,4 +40,5 @@ export const routes = [
   { path: "/flextunnel/desktop", changefreq: "weekly", priority: "0.7" },
   { path: "/flextunnel/ios", changefreq: "weekly", priority: "0.7" },
   { path: "/flextunnel/android", changefreq: "weekly", priority: "0.7" },
+  { path: "/flextunnel/with-a-vpn", changefreq: "weekly", priority: "0.7" },
 ];

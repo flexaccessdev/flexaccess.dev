@@ -1290,6 +1290,14 @@ exclude_direct_paths = ["10.147.0.0/16"]   # a ZeroTier network`}
             for every destination. The log says which paths are kept off: a
             server's at start, a client's each time a destination connects.
           </p>
+          <p>
+            Running flextunnel beside a VPN that holds a device's one VPN slot,
+            with the routes divided between them, is in{" "}
+            <a href="/flextunnel/with-a-vpn">
+              Use flextunnel next to a split-tunnel VPN
+            </a>
+            .
+          </p>
         </>
       ),
     },

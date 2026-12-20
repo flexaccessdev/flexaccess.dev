@@ -301,7 +301,11 @@ const text: GuideText = {
               VPN that is not recognized, such as ZeroTier; a listed network is
               kept off even when a VPN carries all of the phone's traffic. Both
               apply to every destination. See{" "}
-              <a href="/flextunnel/config#other-vpns">Other VPNs</a>.
+              <a href="/flextunnel/config#other-vpns">Other VPNs</a>, and{" "}
+              <a href="/flextunnel/with-a-vpn">
+                Use flextunnel next to a split-tunnel VPN
+              </a>{" "}
+              for the app beside the VPN that holds the phone's one VPN slot.
             </li>
             <li>
               <Ui>Background</Ui>: if your phone stops the app in the

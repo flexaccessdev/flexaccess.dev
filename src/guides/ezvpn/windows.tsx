@@ -207,7 +207,9 @@ const text: GuideText = {
             address. Click <Ui>Disconnect</Ui> to take the tunnel down. Any
             signed-in user can connect, administrator or not. Only one tunnel
             runs at a time: on another profile the button reads{" "}
-            <Ui>Switch here</Ui>. Each status is explained in{" "}
+            <Ui>Switch here</Ui> (to reach further sites meanwhile,{" "}
+            <a href="/flextunnel/with-a-vpn">flextunnel runs next to it</a>).
+            Each status is explained in{" "}
             <a href="#connection-states">Connection states</a>.
           </p>
           <DetailMock caption="Connected: the status card, the Connection card, and the profile's settings below, with the pinned server key fingerprint." />

@@ -340,7 +340,11 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             server is reachable only through the VPN, and name under{" "}
             <Ui>Excluded</Ui> the network of a VPN that is not recognized, such
             as ZeroTier. See{" "}
-            <a href="/flextunnel/config#other-vpns">Other VPNs</a>.
+            <a href="/flextunnel/config#other-vpns">Other VPNs</a>, and{" "}
+            <a href="/flextunnel/with-a-vpn">
+              Use flextunnel next to a split-tunnel VPN
+            </a>{" "}
+            for the app beside a VPN.
           </p>
         </>
       ),
