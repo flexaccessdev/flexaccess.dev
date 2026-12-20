@@ -141,8 +141,9 @@ const text: GuideText = {
             </li>
             <li>
               <strong>Start.</strong> Tap <Ui>Start</Ui>. A destination connects
-              when something is first sent to it. <Ui>Stop</Ui> ends the
-              session.
+              when something is first sent to it. Once it has, its row says{" "}
+              <code>{LOOPBACK}: server: not allowed</code> if its server turned
+              its loopback off. <Ui>Stop</Ui> ends the session.
             </li>
           </Steps>
           <AndroidMocks

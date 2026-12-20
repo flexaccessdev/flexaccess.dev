@@ -508,7 +508,10 @@ const text: GuideText = {
             <Ui>Tunnel</Ui> sheet: each destination's state and routes, and{" "}
             <Ui>Disconnect</Ui>, which returns to the setup screen.{" "}
             <Ui>Restart Session</Ui> appears there when the session has stopped
-            or a destination can't be reached.
+            or a destination can't be reached. Once a destination has
+            connected, its loopback name is marked{" "}
+            <code>server: not allowed</code> if its server turned its loopback
+            off; the forwarding screen's destination list marks it too.
           </p>
           <TunnelSheetMock caption="The Tunnel sheet: each destination with what it reaches, its connection path and its server's status page." />
 
