@@ -544,17 +544,23 @@ ezvpn client status --instance work`}
             title="PowerShell (Administrator)"
             code={`Add-DnsClientNrptRule -Namespace ".<INTERNAL_ZONE>" -NameServers "<RESOLVER_IP>"
 
-Get-DnsClientNrptRule                          # verify
-Resolve-DnsName test.<INTERNAL_ZONE>           # test
-
-# undo
-Get-DnsClientNrptRule | ? { $_.Namespace -eq ".<INTERNAL_ZONE>" } | Remove-DnsClientNrptRule -Force`}
+Get-DnsClientNrptRule                          # verify; Name is the new rule's ID
+Resolve-DnsName test.<INTERNAL_ZONE>           # test`}
           />
           <p>
             The rule persists across reboots. Test with{" "}
             <code>Resolve-DnsName</code>, not <code>nslookup</code>, which
             ignores the NRPT.
           </p>
+          <p>
+            To undo it, remove that one rule by its <code>Name</code>, the ID in
+            braces that <code>Get-DnsClientNrptRule</code> shows for it, so that
+            any other rule for the same zone is left alone:
+          </p>
+          <CodeBlock
+            title="PowerShell (Administrator)"
+            code={`Remove-DnsClientNrptRule -Name "<RULE_NAME>" -Force`}
+          />
 
           <h3 id="split-dns-macos">macOS</h3>
           <CodeBlock

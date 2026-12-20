@@ -76,7 +76,7 @@ export default function GuidesPage() {
           title="Guides"
           lede="Find the guide for where you'll use it, tool by tool. An ezvpn server runs from the command line; a flextunnel server runs from the command line on Linux, or from the desktop app on macOS and Windows."
         />
-        <GuideFinder />
+        <GuideFinder heading="h2" />
       </Band>
 
       {products.map((product) => (

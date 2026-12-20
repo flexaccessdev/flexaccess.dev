@@ -356,7 +356,11 @@ export function MPill({
   tone?: Tone;
   children: ReactNode;
 }) {
-  return <span className={`m-pill m-tone-${tone}`}>{children}</span>;
+  return (
+    <span className={`m-pill m-tone-${tone}`}>
+      <span>{children}</span>
+    </span>
+  );
 }
 
 /** A list row: title, lines under it, and what sits at its right. */

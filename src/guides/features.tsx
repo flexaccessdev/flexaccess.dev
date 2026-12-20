@@ -143,7 +143,11 @@ const features: GuideText = {
             and take another path, or the relay.
           </p>
           <Table
-            head={["", "ezvpn", "flextunnel"]}
+            head={[
+              <span className="sr-only">What is compared</span>,
+              "ezvpn",
+              "flextunnel",
+            ]}
             rows={[
               [
                 "Networks to keep off",

@@ -74,22 +74,37 @@ const text: GuideText = {
             means Windows cannot find the DLL.
           </p>
           <h3 id="install-release">A specific release, or a prerelease</h3>
+          <p>
+            To pin a release, pass its tag in place of{" "}
+            <code>&lt;RELEASE_TAG&gt;</code>. The tag must be v0.0.89 or later,
+            the releases that ship their binaries compressed, which is what the
+            installers download:
+          </p>
           <CodeBlock
             title="Linux and macOS"
-            code={`curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s <RELEASE_TAG>
-curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s -- --prerelease`}
+            code="curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s -- <RELEASE_TAG>"
+            wrap
           />
           <CodeBlock
             title="Windows PowerShell"
-            code={`& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) <RELEASE_TAG>
-& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) -PreRelease`}
+            code="& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) <RELEASE_TAG>"
+            wrap
           />
           <p>
-            <code>--prerelease</code> (<code>-PreRelease</code>) installs the
-            newest release, prereleases included. A tag must be v0.0.89 or
-            later, the releases that ship their binaries compressed, which is
-            what the installers download.
+            To install the newest release, prereleases included, pass{" "}
+            <code>--prerelease</code> (<code>-PreRelease</code> in PowerShell)
+            instead of a tag:
           </p>
+          <CodeBlock
+            title="Linux and macOS"
+            code="curl -sSL https://flexaccessdev.github.io/ezvpn/install.sh | sudo bash -s -- --prerelease"
+            wrap
+          />
+          <CodeBlock
+            title="Windows PowerShell"
+            code="& ([scriptblock]::Create((irm https://flexaccessdev.github.io/ezvpn/install.ps1))) -PreRelease"
+            wrap
+          />
           <h3 id="from-source">From source</h3>
           <p>With a Rust toolchain, from a clone of the repository:</p>
           <CodeBlock
