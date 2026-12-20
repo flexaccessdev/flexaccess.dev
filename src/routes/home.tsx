@@ -107,7 +107,6 @@ export default function Home() {
       <section className="hero">
         <div className="container hero-inner">
           <div className="hero-copy">
-            <p className="kicker">open source · flexaccessdev</p>
             <h1>Reach private networks through a server with no open port.</h1>
             <p className="lede">
               Two open-source tools you install on their own: ezvpn, a VPN for
