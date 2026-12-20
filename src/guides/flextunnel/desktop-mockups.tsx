@@ -345,7 +345,7 @@ export function ServerIntroMock({ caption }: { caption: ReactNode }) {
           {step(
             "3",
             "What clients reach",
-            "This computer's localhost by default (the Loopback setting turns it off). Optionally more — domains or networks reachable from here.",
+            "This computer's localhost (on by default; untick Loopback in the server settings to turn it off). Optionally more — domains or networks reachable from here.",
           )}
         </MCard>
       </MSection>
