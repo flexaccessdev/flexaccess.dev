@@ -285,22 +285,26 @@ export default function Home() {
             lede="Both reach private services through a server with no open port, and they run together. What each layer adds is how traffic gets there, and what that asks of the device."
           />
           <div className="compare-scroll">
-            <div className="compare-table" role="table">
+            <div
+              className="compare-table"
+              role="table"
+              aria-label="What ezvpn and flextunnel each cover"
+            >
               <div className="compare-row compare-head" role="row">
-                <span role="columnheader" />
+                <span role="columnheader">
+                  <span className="sr-only">What is compared</span>
+                </span>
                 {products.map((product) => (
-                  <a
-                    key={product.slug}
-                    href={`/${product.slug}`}
-                    role="columnheader"
-                  >
-                    <img
-                      src={`/${product.slug}.svg`}
-                      alt=""
-                      className="compare-icon"
-                    />
-                    {product.name}
-                  </a>
+                  <span key={product.slug} role="columnheader">
+                    <a href={`/${product.slug}`}>
+                      <img
+                        src={`/${product.slug}.svg`}
+                        alt=""
+                        className="compare-icon"
+                      />
+                      {product.name}
+                    </a>
+                  </span>
                 ))}
               </div>
               {comparison.map((row) => (

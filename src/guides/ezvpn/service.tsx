@@ -217,9 +217,19 @@ ezvpn server status    # the endpoint ID clients dial; the key fingerprint they 
 sudo chmod 644        /Library/LaunchDaemons/com.ezvpn.client.work.plist
 
 sudo launchctl bootstrap system /Library/LaunchDaemons/com.ezvpn.client.work.plist
-sudo launchctl print     system/com.ezvpn.client.work     # inspect
-sudo launchctl kickstart -k system/com.ezvpn.client.work  # restart
-sudo launchctl bootout   system/com.ezvpn.client.work     # stop and unload`}
+sudo launchctl print     system/com.ezvpn.client.work     # inspect: state = running`}
+          />
+          <p>To restart the client:</p>
+          <CodeBlock
+            code={`sudo launchctl kickstart -k system/com.ezvpn.client.work`}
+          />
+          <p>
+            To stop it and unload the job, which stays unloaded until the next
+            boot or <code>bootstrap</code> (delete the plist as well to remove
+            it for good):
+          </p>
+          <CodeBlock
+            code={`sudo launchctl bootout system/com.ezvpn.client.work`}
           />
           <p>
             For a single client, leave the two <code>--instance</code> strings
@@ -291,13 +301,21 @@ secret_file = "/usr/local/etc/ezvpn/vpn-server.key"`}
 sudo chmod 644        /Library/LaunchDaemons/com.ezvpn.server.plist
 
 sudo launchctl bootstrap system /Library/LaunchDaemons/com.ezvpn.server.plist
-sudo launchctl print     system/com.ezvpn.server     # inspect
-sudo launchctl kickstart -k system/com.ezvpn.server  # restart
-sudo launchctl bootout   system/com.ezvpn.server     # stop and unload
+sudo launchctl print     system/com.ezvpn.server     # inspect: state = running
 
 ezvpn server status   # the endpoint ID clients dial; the key fingerprint they pin is in the startup log
 ezvpn server list`}
           />
+          <p>To restart the server:</p>
+          <CodeBlock
+            code={`sudo launchctl kickstart -k system/com.ezvpn.server`}
+          />
+          <p>
+            To stop it and unload the job, which stays unloaded until the next
+            boot or <code>bootstrap</code> (delete the plist as well to remove
+            it for good):
+          </p>
+          <CodeBlock code={`sudo launchctl bootout system/com.ezvpn.server`} />
           <p>
             To upgrade, move the new binary into place at{" "}
             <code>/usr/local/bin/ezvpn</code> — do not copy over the running one
@@ -337,10 +355,8 @@ nssm set ezvpn-work AppStdout C:\ProgramData\ezvpn\logs\work.log
 nssm set ezvpn-work AppStderr C:\ProgramData\ezvpn\logs\work.log
 nssm set ezvpn-work Start SERVICE_AUTO_START
 
-nssm start   ezvpn-work
-nssm restart ezvpn-work
-nssm stop    ezvpn-work
-nssm remove  ezvpn-work confirm   # uninstall`}
+nssm start  ezvpn-work
+nssm status ezvpn-work    # SERVICE_RUNNING`}
           />
           <p>
             <code>ezvpn client status --instance work</code> and{" "}
@@ -353,6 +369,17 @@ nssm remove  ezvpn-work confirm   # uninstall`}
             <code>ezvpn client stop</code>: NSSM restarts an app that exits, so
             the client would come straight back.
           </p>
+          <p>To restart the service:</p>
+          <CodeBlock
+            title="PowerShell (Administrator)"
+            code={`nssm restart ezvpn-work`}
+          />
+          <p>To stop the service and uninstall it:</p>
+          <CodeBlock
+            title="PowerShell (Administrator)"
+            code={`nssm stop   ezvpn-work
+nssm remove ezvpn-work confirm`}
+          />
         </>
       ),
     },
@@ -425,10 +452,8 @@ nssm set ezvpn-server AppRotateFiles 1
 nssm set ezvpn-server AppRotateOnline 1
 nssm set ezvpn-server AppRotateBytes 10485760
 
-nssm start   ezvpn-server
-nssm restart ezvpn-server
-nssm stop    ezvpn-server
-nssm remove  ezvpn-server confirm   # uninstall`}
+nssm start  ezvpn-server
+nssm status ezvpn-server    # SERVICE_RUNNING`}
               />
             </li>
           </Steps>
@@ -439,9 +464,21 @@ nssm remove  ezvpn-server confirm   # uninstall`}
             <code>AppStderr</code> only: adding <code>AppStdout</code> with
             online rotation can leave the service stuck in "stop pending".
           </p>
+          <p>To restart the service:</p>
+          <CodeBlock
+            title="PowerShell (Administrator)"
+            code={`nssm restart ezvpn-server`}
+          />
+          <p>To stop the service and uninstall it:</p>
+          <CodeBlock
+            title="PowerShell (Administrator)"
+            code={`nssm stop   ezvpn-server
+nssm remove ezvpn-server confirm`}
+          />
           <p>
-            <strong>Upgrading:</strong> stop the service, run the installer
-            again, and start the service.
+            <strong>Upgrading:</strong> stop the service with{" "}
+            <code>nssm stop ezvpn-server</code>, run the installer again, and
+            start it with <code>nssm start ezvpn-server</code>.
           </p>
         </>
       ),

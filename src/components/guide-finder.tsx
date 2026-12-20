@@ -14,7 +14,12 @@ import type { ProductSlug } from "../guides/types";
  * that product's own rows (the command line, its server, each app), since the
  * two are not built alike.
  */
-export function GuideFinder() {
+export function GuideFinder({
+  heading: Heading = "h3",
+}: {
+  /** The level of each panel's heading: one below the heading above the finder. */
+  heading?: "h2" | "h3";
+}) {
   return (
     <div className="finder-panels">
       {products.map((product) => (
@@ -23,12 +28,12 @@ export function GuideFinder() {
           className="finder"
           aria-label={`${product} guides`}
         >
-          <h3 className="finder-head">
+          <Heading className="finder-head">
             <a href={`/${product}`}>
               <img src={`/${product}.svg`} alt="" className="finder-icon" />
               {product}
             </a>
-          </h3>
+          </Heading>
           {guidesBySurface(product).map(({ surface, guides }) => (
             <div key={surface.id} className="finder-row">
               <span className="finder-label">

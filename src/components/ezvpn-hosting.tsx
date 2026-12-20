@@ -98,7 +98,9 @@ export function EzvpnHosting() {
           aria-label="AWS Client VPN compared with ezvpn on an EC2 instance"
         >
           <div className="compare-row compare-head" role="row">
-            <span role="columnheader" />
+            <span role="columnheader">
+              <span className="sr-only">What is compared</span>
+            </span>
             <span role="columnheader">AWS Client VPN</span>
             <span role="columnheader">ezvpn on an EC2 instance</span>
           </div>
