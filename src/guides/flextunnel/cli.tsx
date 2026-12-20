@@ -55,6 +55,14 @@ const text: GuideText = {
             Linux and macOS (<code>.gz</code>) and zipped for Windows (
             <code>.zip</code>).
           </p>
+          <p>
+            On macOS, <code>flextunnel</code> run in a terminal has that
+            terminal app's Local Network access, set under System Settings ›
+            Privacy &amp; Security › Local Network. Without it, peers on the
+            local network are neither discovered nor reached directly, and
+            flextunnel logs one warning saying so; servers are still reached
+            through relays and over direct paths across the internet.
+          </p>
           <h3 id="install-release">
             Install a specific release or download only
           </h3>
