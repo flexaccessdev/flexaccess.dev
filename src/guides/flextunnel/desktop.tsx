@@ -92,6 +92,18 @@ const text: GuideText = {
             title="Terminal"
             code="xattr -cr /Applications/flextunnel.app"
           />
+          <p>
+            macOS asks whether flextunnel may find and connect to devices on
+            your local network. Allowing it enables discovery of servers on the
+            same network and direct connections to them. Without it, flextunnel
+            still reaches servers through relays and over direct paths across
+            the internet; the Client and Server panes then say the access is
+            off, with an <Ui>Open Settings</Ui> button that takes you to{" "}
+            <UiPath
+              parts={["System Settings", "Privacy & Security", "Local Network"]}
+            />
+            , where you can turn it on at any time.
+          </p>
 
           <h3 id="install-windows">Windows</h3>
           <Steps>
