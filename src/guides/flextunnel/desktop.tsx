@@ -464,10 +464,11 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
 
           <h3 id="server-reach">What clients reach</h3>
           <p>
-            Clients can always reach this computer's own <code>localhost</code>,
-            on any port, at <code>{LOOPBACK}</code>.{" "}
-            <Ui>TUNNEL SET & RELAYS</Ui> → <Ui>Edit</Ui> sets what else they may
-            reach:
+            Clients reach this computer's own <code>localhost</code>, on any
+            port, at <code>{LOOPBACK}</code>, unless <Ui>Loopback</Ui> is
+            unticked under <Ui>TUNNEL SET & RELAYS</Ui> → <Ui>Edit</Ui>. The
+            same form sets what else they may reach (with the loopback off and
+            both lists empty, the server pane warns that nothing is routed):
           </p>
           <ul>
             <li>

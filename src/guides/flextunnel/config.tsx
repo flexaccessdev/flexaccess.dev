@@ -895,6 +895,20 @@ routed_cidrs   = ["10.0.0.0/8"]
                 "Networks or single IPs whose direct paths are kept off as well.",
               ),
               key(
+                "allow_implicit_loopback",
+                <>
+                  bool, <code>true</code>
+                </>,
+                <>
+                  Let clients reach this machine's own <code>localhost</code>,
+                  on any port, at{" "}
+                  <code>&lt;name&gt;.localhost.flextunnel.internal</code>.{" "}
+                  <code>false</code> refuses those requests; loopback that{" "}
+                  <code>routed_cidrs</code> or a host alias names stays
+                  reachable.
+                </>,
+              ),
+              key(
                 "routed_domains",
                 "list, empty",
                 <>
@@ -994,9 +1008,14 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
           <p>
             A server rejects any target not on its lists ("connection not
             allowed"), so a route must be on both the client's destination and
-            the server. Its own loopback and status page are always reachable,
-            so a server with no lists is valid: clients reach just that machine.
-            List <a href="#host-aliases">host alias</a> names here too.
+            the server. Its status page is always reachable, and so is its own
+            loopback unless <code>allow_implicit_loopback = false</code> (while
+            on, the server routes <code>*.localhost.flextunnel.internal</code>{" "}
+            with a host alias to <code>localhost</code>, and its status page
+            lists both), so a server with no lists is valid: clients reach just
+            that machine. With the loopback off as well, nothing is routed: the
+            server still starts, and logs a warning. List{" "}
+            <a href="#host-aliases">host alias</a> names here too.
           </p>
           <h3 id="matching">How entries match</h3>
           <ul>
