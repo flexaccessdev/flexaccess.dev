@@ -28,4 +28,5 @@ export default [
   route("flextunnel/desktop", "routes/flextunnel-desktop.tsx"),
   route("flextunnel/ios", "routes/flextunnel-ios.tsx"),
   route("flextunnel/android", "routes/flextunnel-android.tsx"),
+  route("flextunnel/with-a-vpn", "routes/flextunnel-with-a-vpn.tsx"),
 ] satisfies RouteConfig;

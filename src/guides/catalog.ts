@@ -200,6 +200,14 @@ export const flextunnelGuides: GuideInfo[] = [
     group: "Apps",
     surfaces: ["android"],
   },
+  {
+    slug: "with-a-vpn",
+    title: "Use flextunnel next to a split-tunnel VPN",
+    description:
+      "Keep a split-tunnel VPN, ezvpn or another, in the one VPN slot of a phone or an app, and reach further sites with flextunnel at the same time: who carries what, how to divide the routes, where flextunnel's own connection goes, and why a full tunnel is a different case.",
+    group: "Next to a VPN",
+    surfaces: ["cli", "desktop", "ios", "android"],
+  },
 ];
 
 export const guidesByProduct: Record<ProductSlug, GuideInfo[]> = {

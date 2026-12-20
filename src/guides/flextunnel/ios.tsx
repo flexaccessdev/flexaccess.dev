@@ -466,7 +466,11 @@ const text: GuideText = {
             <Ui>Excluded networks</Ui> the network of a VPN that is not
             recognized, such as ZeroTier. Both settings apply to every
             destination, and the status screens show how they are set. See{" "}
-            <a href="/flextunnel/config#other-vpns">Other VPNs</a>.
+            <a href="/flextunnel/config#other-vpns">Other VPNs</a>, and{" "}
+            <a href="/flextunnel/with-a-vpn">
+              Use flextunnel next to a split-tunnel VPN
+            </a>{" "}
+            for the app beside the VPN that holds the iPhone's one VPN slot.
           </p>
         </>
       ),

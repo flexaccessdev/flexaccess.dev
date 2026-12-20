@@ -223,7 +223,16 @@ export default function Home() {
           <ul className="repo-grid">
             {together.map((item) => (
               <li key={item.title} className="repo-card">
-                <h3>{item.title}</h3>
+                <h3>
+                  {item.href ? (
+                    <a href={item.href} className="client-name">
+                      {item.title}
+                      <ArrowRight aria-hidden="true" />
+                    </a>
+                  ) : (
+                    item.title
+                  )}
+                </h3>
                 <p>{item.body}</p>
               </li>
             ))}

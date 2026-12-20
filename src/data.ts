@@ -749,8 +749,8 @@ routed_cidrs = ["10.0.0.0/8"]`,
   },
 };
 
-/** How the two layers combine; shown on the home page. */
-export const together: { title: string; body: string }[] = [
+/** How the two layers combine; shown on the home page. `href` is the guide a card's title links to. */
+export const together: { title: string; body: string; href?: string }[] = [
   {
     title: "Side by side on one computer",
     body: "flextunnel isn't a VPN, so it runs next to ezvpn: ezvpn routes a site's subnets through the routing table, and flextunnel serves the apps you point at its proxies and port forwards.",
@@ -758,6 +758,7 @@ export const together: { title: string; body: string }[] = [
   {
     title: "On a phone next to a VPN",
     body: "iOS and Android allow one active VPN at a time. flextunnel's apps are plain apps, so they keep working while ezvpn, or a work VPN, holds that slot.",
+    href: "/flextunnel/with-a-vpn",
   },
   {
     title: "One key format, the same relays",

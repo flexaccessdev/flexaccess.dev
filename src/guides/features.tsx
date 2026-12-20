@@ -173,7 +173,12 @@ const features: GuideText = {
           />
           <p>
             Details in <a href="/ezvpn/cli#exclude-direct-path">ezvpn</a> and{" "}
-            <a href="/flextunnel/config#other-vpns">flextunnel</a>.
+            <a href="/flextunnel/config#other-vpns">flextunnel</a>. The two side
+            by side on a device that runs one VPN at a time are in{" "}
+            <a href="/flextunnel/with-a-vpn">
+              Use flextunnel next to a split-tunnel VPN
+            </a>
+            .
           </p>
         </>
       ),
