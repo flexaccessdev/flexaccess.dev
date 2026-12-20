@@ -66,7 +66,9 @@ export const ezvpnGuides: GuideInfo[] = [
       "Turn the server into a gateway: IP forwarding, firewall rules, and a return path by NAT or routing, for IPv4 and IPv6.",
     group: "Run the server",
     cli: true,
-    os: cliOs,
+    // Its steps are Linux's (sysctl, iptables); a Windows gateway is not
+    // documented and a macOS one has no walkthrough.
+    os: ["linux"],
   },
   {
     slug: "service",

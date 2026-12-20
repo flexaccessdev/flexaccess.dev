@@ -189,8 +189,8 @@ adb install ezvpn.apk`}
                 parts={["Settings", "Network & internet", "VPN", "ezvpn"]}
               />
               ; the path varies by phone maker. When the system starts the VPN,
-              it connects the last-used profile. Android runs one VPN at a time;
-              to reach further sites meanwhile,{" "}
+              it connects the last-used profile. Android runs one VPN at a time
+              in each user or work profile; to reach further sites meanwhile,{" "}
               <a href="/flextunnel/with-a-vpn">flextunnel runs next to it</a>.
             </li>
           </ul>
@@ -227,9 +227,10 @@ adb install ezvpn.apk`}
             tunnel stays on but routes nothing, so the local network works
             normally. When you leave that network, it routes again on its own,
             without reconnecting. A full tunnel (<code>0.0.0.0/0</code>,{" "}
-            <code>::/0</code>) is exempt. To use the tunnel on that network too,
-            narrow the route, or use a server network that does not clash with
-            the networks you connect from.
+            <code>::/0</code>) is exempt, unless another, more specific route
+            overlaps: then standby withdraws the full tunnel too. To use the
+            tunnel on that network too, narrow the route, or use a server
+            network that does not clash with the networks you connect from.
           </p>
         </>
       ),

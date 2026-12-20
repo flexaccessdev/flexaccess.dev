@@ -112,7 +112,8 @@ routed_domains     = ["*.corp.example"]`}
             code={`# A routed target: DNS and the connection happen on the server (note socks5h)
 curl -x socks5h://127.0.0.1:1080 https://wiki.corp.example/
 
-# The server machine itself (port 8000 on its loopback), no server config needed
+# The server machine itself (port 8000 on its loopback), while the server keeps
+# allow_implicit_loopback at its default, on
 curl -sS -x socks5h://127.0.0.1:1080 http://office.localhost.flextunnel.internal:8000/
 
 # This client's status

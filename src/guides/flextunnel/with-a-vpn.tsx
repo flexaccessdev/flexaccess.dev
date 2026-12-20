@@ -21,16 +21,16 @@ import { Callout, Steps, Table, Ui } from "../visuals";
 const text: GuideText = {
   intro: (
     <>
-      A phone runs one VPN at a time, and each ezvpn app connects one profile at
-      a time, so a VPN gives a device one site. flextunnel isn't a VPN: it has
-      no VPN profile, no network interface and no routes of its own. It is an
-      ordinary app that listens on the device's own loopback, so it runs while a
-      VPN holds the slot, and one session reaches any number of servers. This
-      guide sets the two side by side: the VPN, ezvpn or another, as a split
-      tunnel to one site, and flextunnel to the others. It covers who carries
-      what, how to divide the routes, the path flextunnel's own connection takes
-      around the VPN, and why a full tunnel is a different case. It assumes a
-      flextunnel server at each further site (
+      A phone usually runs one VPN at a time, and each ezvpn app connects one
+      profile at a time, so a VPN gives a device one server's networks.
+      flextunnel isn't a VPN: it has no VPN profile, no network interface and no
+      routes of its own. It is an ordinary app that listens on the device's own
+      loopback, so it runs while a VPN holds the slot, and one session reaches
+      any number of servers. This guide sets the two side by side: the VPN,
+      ezvpn or another, as a split tunnel to one site, and flextunnel to the
+      others. It covers who carries what, how to divide the routes, the path
+      flextunnel's own connection takes around the VPN, and why a full tunnel is
+      a different case. It assumes a flextunnel server at each further site (
       <a href="/flextunnel/server">on Linux</a>, or{" "}
       <a href="/flextunnel/desktop#server">the desktop app</a> on macOS and
       Windows) and a client on the device: the <a href="/flextunnel/cli">CLI</a>
@@ -50,11 +50,11 @@ const text: GuideText = {
             rows={[
               [
                 "iPhone and iPad",
-                "iOS runs one VPN at a time: turning on another turns the first off.",
+                "iOS runs one VPN at a time: turning on another turns the first off. Managed devices can also give chosen apps a per-app VPN.",
               ],
               [
                 "Android",
-                "One VPN app is active at a time, and an always-on VPN keeps the slot.",
+                "One VPN app is active at a time in each user or work profile, and an always-on VPN keeps the slot. A VPN app can cover only chosen apps.",
               ],
               [
                 "The ezvpn apps",
@@ -62,7 +62,8 @@ const text: GuideText = {
                   The <a href="/ezvpn/apple#connect">macOS and iOS app</a>, the{" "}
                   <a href="/ezvpn/windows#connect">Windows app</a> and the{" "}
                   <a href="/ezvpn/android">Android app</a> connect one profile
-                  at a time, so one server's network.
+                  at a time, so one server's networks. A server that is a{" "}
+                  <a href="/ezvpn/site-gateway">gateway</a> can route several.
                 </>,
               ],
               [
@@ -72,9 +73,12 @@ const text: GuideText = {
             ]}
           />
           <p>
-            In each case the VPN reaches one site, through the routing table,
-            for every app. flextunnel adds the other sites on top, app by app,
-            without asking the system for anything a VPN needs:
+            The examples on this page take the common case: a VPN for the whole
+            device, as a split tunnel that covers every app and lets traffic off
+            its routes out over the device's own network. Its site is one LAN
+            here, reached through the routing table, for every app. flextunnel
+            adds the other sites on top, app by app, without asking the system
+            for anything a VPN needs:
           </p>
           <FlowDiagram
             label="The VPN in the device's one VPN slot: any app sends to an address on the VPN's routes, the routing table hands it to the VPN, which carries it to the site LAN."
@@ -134,6 +138,16 @@ const text: GuideText = {
             per server. Everything below applies there too when the two are used
             together.
           </p>
+          <p>
+            A VPN that covers only some apps, a per-app VPN or one in a work
+            profile, changes the results below. A request that flextunnel's
+            proxy connects directly leaves from the flextunnel app, so it goes
+            through such a VPN only if the VPN covers flextunnel too: a work VPN
+            that covers the browser alone does not carry the browser's requests
+            through the proxy. And an Android VPN set to block connections
+            without VPN can block the traffic that goes around it, flextunnel's
+            own connections among it.
+          </p>
         </>
       ),
     },
@@ -143,12 +157,12 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            The VPN works through the routing table: every app, any protocol,
-            for the prefixes it routes. flextunnel works per app: only what you
-            point at its proxy, a forwarded port or, on iOS, its in-app browser,
-            and only TCP. With the VPN routing <code>192.168.1.0/24</code> to
-            home, and flextunnel routing <code>*.corp.example</code> and{" "}
-            <code>10.20.0.0/16</code> to office:
+            The VPN works through the routing table: every app it covers, any
+            protocol, for the prefixes it routes. flextunnel works per app: only
+            what you point at its proxy, a forwarded port or, on iOS, its in-app
+            browser, and only TCP. With the VPN routing{" "}
+            <code>192.168.1.0/24</code> to home, and flextunnel routing{" "}
+            <code>*.corp.example</code> and <code>10.20.0.0/16</code> to office:
           </p>
           <Table
             head={["A request from", "To", "Carried by"]}
@@ -274,7 +288,15 @@ routed_domains     = ["*.lab.example"]`}
             <code>192.168.1.50</code>, while <code>192.168.1.50</code> itself
             stays the VPN's, at home. The lab server's own services need no
             alias: <code>lab.localhost.flextunnel.internal</code> is that
-            machine's loopback.
+            machine's loopback, as long as the server leaves{" "}
+            <a href="/flextunnel/config#server-config">
+              <code>allow_implicit_loopback</code>
+            </a>{" "}
+            at its default, on; in the macOS and Windows app's server, that is{" "}
+            <a href="/flextunnel/desktop#server-reach">
+              <Ui>Loopback</Ui>
+            </a>
+            .
           </p>
           <h3 id="names">Names and DNS</h3>
           <p>
@@ -328,6 +350,7 @@ routed_domains     = ["*.lab.example"]`}
               <CodeBlock
                 title="client.toml"
                 code={`socks_port    = 1080
+http_port     = 8080
 auth_key_file = "~/.config/flextunnel/client.key"
 
 [[destinations]]
@@ -368,8 +391,9 @@ remote_port = 22`}
                   [
                     "iPhone and iPad",
                     <>
-                      The app's{" "}
-                      <a href="/flextunnel/ios#browse">in-app browser</a>, and{" "}
+                      One mode per session: <Ui>Browse the web</Ui>, the app's{" "}
+                      <a href="/flextunnel/ios#browse">in-app browser</a>, or{" "}
+                      <Ui>Forward ports</Ui>,{" "}
                       <a href="/flextunnel/ios#port-forwarding">
                         port forwards
                       </a>{" "}
@@ -406,8 +430,9 @@ remote_port = 22`}
                   [
                     "Command line",
                     <>
-                      <code>socks5h://127.0.0.1:1080</code>, the HTTP proxy and
-                      forwards: see{" "}
+                      <code>socks5h://127.0.0.1:1080</code>, the HTTP proxy on{" "}
+                      <code>127.0.0.1:8080</code> and the forward on{" "}
+                      <code>127.0.0.1:2222</code>: see{" "}
                       <a href="/flextunnel/proxy">
                         Use the proxy from your apps
                       </a>
@@ -466,9 +491,10 @@ remote_port = 22`}
                 Bypass routes for the tunnel's own traffic
               </a>
               ). With the same relays in both tools, flextunnel's relay
-              connection then stays outside as well. A split tunnel of private
-              prefixes has no bypass routes at all, and a private address is
-              never bypassed.
+              connection then stays outside as well, as long as the relay still
+              has the address ezvpn resolved when it connected. A split tunnel
+              of private prefixes has no bypass routes at all, and a private
+              address is never bypassed.
             </li>
           </ul>
           <h3 id="direct-paths">Direct paths</h3>
@@ -562,12 +588,14 @@ remote_port = 22`}
           </p>
           <ul>
             <li>
-              <strong>Everything leaves through the VPN.</strong> A full-tunnel
-              VPN carries the device's default route, so flextunnel's relay
-              connection and its direct paths all run inside it: a tunnel inside
-              a tunnel, with the VPN's overhead and packet size, interrupted
-              whenever the VPN drops. flextunnel does not keep itself off such a
-              VPN, since there is no other way out.
+              <strong>Most of it leaves through the VPN.</strong> A full-tunnel
+              VPN carries the device's default route for each address family it
+              tunnels, so flextunnel's relay connection and its direct paths in
+              that family run inside it: a tunnel inside a tunnel, with the
+              VPN's overhead and packet size, interrupted whenever the VPN
+              drops. flextunnel does not keep itself off such a VPN, since there
+              is no other way out. A VPN that tunnels IPv4 alone leaves IPv6
+              paths outside it.
             </li>
             <li>
               <strong>The server sees the VPN's exit, not the device.</strong>{" "}
@@ -578,12 +606,16 @@ remote_port = 22`}
               <strong>ezvpn's full tunnel adds its bypass routes.</strong> To
               keep its own connection out of itself, ezvpn routes the addresses
               of its relays and the public addresses of its server around the
-              tunnel, for every app on the device. A flextunnel that uses the
-              same relays then reaches the relay outside the tunnel while its
+              tunnel, for every app on the device. It takes the relays'
+              addresses when it connects, and the Apple app takes its server's
+              then too. A flextunnel that uses the same relays, at the same
+              addresses, then reaches the relay outside the tunnel while its
               direct paths go through it; with other relays, the relay
-              connection goes through the tunnel too. The ezvpn Android app
-              takes only itself off the VPN instead, so there every other app's
-              traffic to those addresses stays in the tunnel.
+              connection goes through the tunnel too. A direct path to a
+              flextunnel server on the ezvpn server's machine, at that same
+              public address, goes around the tunnel as well. The ezvpn Android
+              app takes only itself off the VPN instead, so there every other
+              app's traffic to those addresses stays in the tunnel.
             </li>
           </ul>
           <p>
@@ -610,8 +642,10 @@ remote_port = 22`}
               <a href="/flextunnel/cli#control-panel">control panel</a>, lists a
               destination's connection paths, direct or relay, and which is in
               use. The apps show the same under a destination's connection path.
-              A direct path should be to an address that is on none of the VPN's
-              routes.
+              To tell whether a direct path is inside the VPN, check its address
+              against the routes in effect: it is outside when it is on none of
+              the VPN's routes, in an address family the VPN does not carry, or
+              on a host route around the tunnel, such as ezvpn's bypass routes.
             </li>
             <li>
               <strong>What flextunnel keeps off.</strong> The client's log says
