@@ -2380,6 +2380,12 @@ ol.steps > li:not(:last-child)::after {
   height: 15px;
 }
 
+/* A guide off the command line has its systems' logos where the book would
+   be, in its colour. */
+.guide-card-title .os-icons {
+  color: inherit;
+}
+
 .guide-card p {
   font-size: 0.88rem;
   color: var(--ink-soft);
@@ -2457,6 +2463,11 @@ ol.steps > li:not(:last-child)::after {
   font-size: 0.72rem;
   font-weight: 400;
   color: var(--ink-faint);
+}
+
+/* The command line's systems, as logos, sit a little clear of its name. */
+.finder-label small .os-icons {
+  margin-top: 4px;
 }
 
 .finder-row ul {

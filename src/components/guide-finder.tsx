@@ -1,10 +1,12 @@
-import { BookOpen } from "lucide-react";
+import { BookOpen, SquareTerminal } from "lucide-react";
 import {
   groupedGuides,
   guidePath,
   guidesBySurface,
+  isCommandLine,
   products,
-  surfaceLabel,
+  commandLineSystems,
+  onCommandLine,
   surfacesOs,
   type GuideInfo,
 } from "../guides/catalog";
@@ -38,13 +40,30 @@ export function GuideFinder({
           </Heading>
           {guidesBySurface(product).map(({ surface, guides }) => (
             <div key={surface.id} className="finder-row">
-              <span className="finder-label">
-                <span className="os-label">
-                  <OsIcons os={surface.os} />
-                  {surface.label}
+              {isCommandLine(surface) ? (
+                // A terminal for the command line, and under it the logos of
+                // the systems it runs on in place of their names.
+                <span className="finder-label">
+                  <span className="os-label">
+                    <span className="os-icons" aria-hidden="true">
+                      <SquareTerminal className="os-icon" />
+                    </span>
+                    {surface.label}
+                  </span>
+                  <small>
+                    <OsIcons os={surface.os} />
+                    <span className="sr-only">{surface.detail}</span>
+                  </small>
                 </span>
-                {surface.detail ? <small>{surface.detail}</small> : null}
-              </span>
+              ) : (
+                <span className="finder-label">
+                  <span className="os-label">
+                    <OsIcons os={surface.os} />
+                    {surface.label}
+                  </span>
+                  {surface.detail ? <small>{surface.detail}</small> : null}
+                </span>
+              )}
               <ul>
                 {guides.map((guide) => (
                   <li key={guide.slug}>
@@ -70,23 +89,38 @@ export function GuideCards({
 }) {
   return (
     <ul className="guide-cards">
-      {guides.map((guide) => (
-        <li key={guide.slug}>
-          <a href={guidePath(product, guide.slug)} className="guide-card">
-            <span className="guide-card-title">
-              <BookOpen aria-hidden="true" />
-              {guide.title}
-            </span>
-            <p>{guide.description}</p>
-            <span className="guide-card-surfaces os-label">
-              <OsIcons os={surfacesOs(product, guide.surfaces)} />
-              {guide.surfaces
-                .map((id) => surfaceLabel(product, id))
-                .join(" · ")}
-            </span>
-          </a>
-        </li>
-      ))}
+      {guides.map((guide) => {
+        // A card leads with one mark for where its guide is used, in place of
+        // a line of text: a terminal for the command line, the logos of the
+        // systems for an app or a Linux server, the book for containers. A
+        // command-line card ends with the logos of the systems it runs on,
+        // which the terminal does not say.
+        const cli = onCommandLine(guide);
+        const os = surfacesOs(product, guide.surfaces);
+        return (
+          <li key={guide.slug}>
+            <a href={guidePath(product, guide.slug)} className="guide-card">
+              <span className="guide-card-title">
+                {cli ? (
+                  <SquareTerminal aria-hidden="true" />
+                ) : os.length > 0 ? (
+                  <OsIcons os={os} />
+                ) : (
+                  <BookOpen aria-hidden="true" />
+                )}
+                {guide.title}
+              </span>
+              <p>{guide.description}</p>
+              {cli ? (
+                <span className="guide-card-surfaces">
+                  <OsIcons os={os} />
+                  <span className="sr-only">{commandLineSystems(product)}</span>
+                </span>
+              ) : null}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 }
