@@ -1,11 +1,21 @@
 import { Download } from "lucide-react";
 import type { AppDownload, InstallCommand } from "../data";
 import { CodeBlock } from "./code-block";
+import { OsIcons } from "./platform-icons";
 
 function CommandItem({ item }: { item: InstallCommand }) {
   return (
     <div className="install">
-      <CodeBlock code={item.command} title={item.label} wrap />
+      <CodeBlock
+        code={item.command}
+        title={
+          <span className="os-label">
+            <OsIcons os={item.os} />
+            {item.label}
+          </span>
+        }
+        wrap
+      />
       {item.note ? <p className="install-hint">{item.note}</p> : null}
     </div>
   );
@@ -16,7 +26,10 @@ function DownloadItem({ item }: { item: AppDownload }) {
     <div className="install">
       <div className="download-card">
         <div className="code-block-title">
-          <span>{item.label}</span>
+          <span className="os-label">
+            <OsIcons os={item.os} />
+            {item.label}
+          </span>
         </div>
         <div className="download-card-body">
           <a href={item.href} className="button">

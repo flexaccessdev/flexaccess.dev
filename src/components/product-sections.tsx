@@ -7,6 +7,7 @@ import {
   Play,
 } from "lucide-react";
 import type { ClientApp, Feature, Product } from "../data";
+import { OsIcons } from "./platform-icons";
 import { GITHUB_ORG_URL, sharedKeys } from "../data";
 import { guideInfo, guidePath } from "../guides/catalog";
 import { InstallBlock } from "./install-block";
@@ -265,7 +266,10 @@ export function ClientCards({
     <ul className="client-grid">
       {clients.map((client) => (
         <li key={client.name} className="client-card">
-          <span className="client-platform">{client.platform}</span>
+          <span className="client-platform os-label">
+            <OsIcons os={client.os} />
+            {client.platform}
+          </span>
           <a href={client.repo} className="client-name">
             {client.name}
             <ArrowUpRight aria-hidden="true" />

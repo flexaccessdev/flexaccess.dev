@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CopyButton } from "./copy-button";
 
 interface CodeBlockProps {
@@ -6,7 +6,7 @@ interface CodeBlockProps {
   /** Soft-wrap long single lines instead of scrolling (used for one-line installs). */
   wrap?: boolean;
   /** Optional title bar (file name, platform, shell). The copy button lives there when present. */
-  title?: string;
+  title?: ReactNode;
   /** Hide the copy button, for illustrative output. */
   noCopy?: boolean;
 }

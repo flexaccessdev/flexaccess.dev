@@ -993,6 +993,26 @@
   color: var(--ink-faint);
 }
 
+/* A platform's name with the logos of the systems before it. */
+.os-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.os-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+}
+
+.os-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
 .client-name {
   display: inline-flex;
   align-items: center;
