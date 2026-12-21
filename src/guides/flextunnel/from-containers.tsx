@@ -571,10 +571,12 @@ def duration(url: str) -> str:
             <a href={MODAL_EXAMPLE}>flextunnel-modal-example</a> is this
             function grown into a complete sample you can run: a GPU function
             that transcribes audio served only at home and writes the transcript
-            to an S3 store there. It makes the client's key inside Modal, fails
-            before any GPU work when the server is down, and logs where each
-            run's billed time went. Its README lists what a run needs, starting
-            with <a href="#upload-speed">enough upload speed at the site</a>.
+            to an S3 store there. It makes the client's key inside Modal, checks
+            that the server is reachable before it fetches anything or loads the
+            model, and logs how long each stage of a run took. Run its check
+            function first: it times the same fetch on a container with no GPU.
+            Its README lists what a run needs, including{" "}
+            <a href="#upload-speed">enough upload speed at the site</a>.
           </p>
         </>
       ),

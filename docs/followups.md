@@ -12,4 +12,4 @@ ezvpn binaries it is installed beside run on glibc 2.28 and up, which is what th
 states for them. Build it against the same glibc as the other two, or say on `/keys` which
   systems it runs on. Found while building
   [flextunnel-modal-example](https://github.com/flexaccessdev/flextunnel-modal-example),
-  whose small image is pinned to Debian 13 for this reason.
+  whose key-generation image is pinned to Debian 13 for this reason.
