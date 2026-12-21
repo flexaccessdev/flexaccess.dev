@@ -5,6 +5,8 @@ import type { GuideText } from "../types";
 import { Callout, Steps, Table } from "../visuals";
 
 const REPO = "https://github.com/flexaccessdev/flextunnel";
+const MODAL_EXAMPLE =
+  "https://github.com/flexaccessdev/flextunnel-modal-example";
 
 const text: GuideText = {
   intro: (
@@ -565,6 +567,15 @@ def duration(url: str) -> str:
             goes through the tunnel. Other platforms differ in how an image is
             built and where a secret is kept, not in what the client needs.
           </p>
+          <p>
+            <a href={MODAL_EXAMPLE}>flextunnel-modal-example</a> is this
+            function grown into a complete sample you can run: a GPU function
+            that transcribes audio served only at home and writes the transcript
+            to an S3 store there. It makes the client's key inside Modal, fails
+            before any GPU work when the server is down, and logs where each
+            run's billed time went. Its README lists what a run needs, starting
+            with <a href="#upload-speed">enough upload speed at the site</a>.
+          </p>
         </>
       ),
     },
@@ -585,6 +596,24 @@ def duration(url: str) -> str:
               file reaches what the server allows. Keep it in a secret, not in
               an image layer or a repository, and remove its line from{" "}
               <code>authorized_clients</code> to revoke it.
+            </li>
+            <li id="upload-speed">
+              <strong>
+                The site's upload speed is the job's download speed.
+              </strong>{" "}
+              What the job reads leaves the private site through its uplink,
+              which on many home connections is a fraction of the download
+              speed. A platform that bills by the second bills the wait as well:
+              a GPU that spends ten minutes receiving a file is paid for those
+              ten minutes. So size what crosses the tunnel to the uplink, and
+              time the fetch on a container with no GPU first. Check that the
+              connection is direct too: the public relays limit the rate of what
+              they carry, so a connection that stays relayed is slow whatever
+              the uplink is (see{" "}
+              <a href="/flextunnel/cli#control-panel">
+                <code>client status</code>
+              </a>{" "}
+              for the path in use, and <a href="/relays">Relays</a>).
             </li>
             <li>
               <strong>TCP only.</strong> The client carries TCP connections
