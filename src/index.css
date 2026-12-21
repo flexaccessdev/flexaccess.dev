@@ -22,7 +22,7 @@
   --font-sans:
     "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --text-display: clamp(2.3rem, 4.8vw, 3.3rem);
+  --text-display: clamp(2rem, 4vw, 2.7rem);
 }
 
 @media (prefers-color-scheme: dark) {

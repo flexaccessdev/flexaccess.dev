@@ -389,8 +389,8 @@
 .hero-copy h1 {
   font-size: var(--text-display);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.028em;
+  line-height: 1.12;
+  letter-spacing: -0.024em;
   margin-bottom: 20px;
   text-wrap: balance;
 }
