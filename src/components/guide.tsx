@@ -44,7 +44,7 @@ export function GuidePage({
   ));
 
   return (
-    <article className="guide-page">
+    <article className="guide-page guide-page-product">
       <header className="guide-head">
         <div className="container">
           <p className="kicker guide-crumb">
@@ -65,13 +65,17 @@ export function GuidePage({
       </header>
 
       <div className="container guide">
-        {/* A sidebar beside the text on a wide screen; above it, folded, on a narrow one. */}
+        {/*
+          On a wide screen, the product's guides to the left of the text and
+          this page's contents to its right; on a medium one, both in one
+          sidebar to the left; on a narrow one, folded above the text.
+        */}
         <div className="toc">
           <nav className="guide-nav" aria-label={`${product} guides`}>
             <h2>{product} guides</h2>
             {guideList}
           </nav>
-          <nav aria-label="On this page">
+          <nav className="page-nav" aria-label="On this page">
             <h2>On this page</h2>
             {contents}
           </nav>

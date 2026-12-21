@@ -56,9 +56,10 @@ export function SharedPage({
         </div>
       </header>
 
-      <div className="container guide">
+      <div className="container guide guide-solo">
+        {/* The contents to the right of the text; folded above it on a narrow screen. */}
         <div className="toc">
-          <nav aria-label="On this page">
+          <nav className="page-nav" aria-label="On this page">
             <h2>On this page</h2>
             {contents}
           </nav>
