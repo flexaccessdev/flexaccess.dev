@@ -90,26 +90,31 @@ export function useContents(text: GuideText) {
     return () => window.removeEventListener("scroll", onScroll);
   }, [sections]);
 
-  // The sidebar scrolls on its own when it is taller than the window: keep
-  // the marked heading inside what it shows.
+  // The contents scroll on their own when they are taller than the window:
+  // keep the marked heading inside what they show. What scrolls is the
+  // sidebar, or the contents themselves where they stand alone in a column
+  // to the right of the text (the sidebar then has no box of its own).
   useEffect(() => {
-    const sidebar = document.querySelector<HTMLElement>(".toc");
-    if (!sidebar || sidebar.clientHeight === 0) return;
-    const link = sidebar.querySelector<HTMLElement>(
-      'a[aria-current="location"]',
-    );
-    if (!link) {
-      // Above the first section: back to the top of the sidebar.
-      sidebar.scrollTop = 0;
-      return;
-    }
-    const margin = 48;
-    const linkBox = link.getBoundingClientRect();
-    const sidebarBox = sidebar.getBoundingClientRect();
-    if (linkBox.top < sidebarBox.top + margin) {
-      sidebar.scrollTop -= sidebarBox.top + margin - linkBox.top;
-    } else if (linkBox.bottom > sidebarBox.bottom - margin) {
-      sidebar.scrollTop += linkBox.bottom - (sidebarBox.bottom - margin);
+    for (const scroller of document.querySelectorAll<HTMLElement>(
+      ".toc, .toc > .page-nav",
+    )) {
+      if (scroller.clientHeight === 0) continue;
+      const link = scroller.querySelector<HTMLElement>(
+        'a[aria-current="location"]',
+      );
+      if (!link) {
+        // Above the first section: back to the top.
+        scroller.scrollTop = 0;
+        continue;
+      }
+      const margin = 48;
+      const linkBox = link.getBoundingClientRect();
+      const scrollerBox = scroller.getBoundingClientRect();
+      if (linkBox.top < scrollerBox.top + margin) {
+        scroller.scrollTop -= scrollerBox.top + margin - linkBox.top;
+      } else if (linkBox.bottom > scrollerBox.bottom - margin) {
+        scroller.scrollTop += linkBox.bottom - (scrollerBox.bottom - margin);
+      }
     }
   }, [current]);
 

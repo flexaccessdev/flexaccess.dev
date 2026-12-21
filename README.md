@@ -57,7 +57,7 @@ The user guides for both tools and their apps live here, not in the product repo
 - `src/guides/<product>/<slug>.tsx` — one guide each, a `GuideText`: an intro and sections with stable `id`s (the product repos link to them). A subheading inside a section is an `<h3 id="…">` in its body: the contents list it under the section, and the build fails on one without an `id` or on an `id` used twice in a page
 - `src/guides/visuals.tsx` — `Steps`, `Ui`, `UiPath`, `Callout`, `Table`, and `Still` for the few screenshots
 - `src/guides/mockups.tsx` — the kit the apps' screens are drawn with; each guide with pictures has its own `<slug>-mockups.tsx`
-- `src/components/guide.tsx` — the guide layout: title, the sticky "On this page" contents (`use-contents.tsx`: the sections and, under each, its subheadings), the sections, and the product's other guides
+- `src/components/guide.tsx` — the guide layout: title, the product's guides and the sticky "On this page" contents (`use-contents.tsx`: the sections and, under each, its subheadings), the sections, and the product's other guides. From 1280px wide, the guides are a column to the left of the text and the contents a column to its right, and the page, with the site's header and footer, is wider than the rest of the site to fit them; narrower, both share the left sidebar; up to 960px, both fold above the text. A page with no list of guides (`shared-page.tsx`) has its contents to the right whenever they are not folded
 
 A new guide needs its catalog entry (in one of its product's groups), its content file, a route module in `src/routes/` (copy an existing one), and its path in `src/routes.ts` and `site.config.mjs`.
 

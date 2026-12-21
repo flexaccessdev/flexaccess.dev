@@ -389,8 +389,8 @@
 .hero-copy h1 {
   font-size: var(--text-display);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.028em;
+  line-height: 1.12;
+  letter-spacing: -0.024em;
   margin-bottom: 20px;
   text-wrap: balance;
 }
@@ -2028,6 +2028,68 @@
 
 .toc nav + nav {
   margin-top: 28px;
+}
+
+/* A page with no list of guides: its contents sit to the right of the text */
+@media (min-width: 961px) {
+  .guide-solo {
+    grid-template-columns: minmax(0, 1fr) 13.5rem;
+  }
+
+  .guide-solo > .toc {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .guide-solo > .guide-body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+/*
+ * A guide on a wide screen: the product's guides to the left of the text and
+ * the page's contents to its right. The sidebar gives up its box, and each of
+ * its two lists becomes a column that sticks and scrolls on its own.
+ */
+@media (min-width: 1280px) {
+  /* The site's header and footer widen with the page, to keep its edges */
+  .guide-page-product .container,
+  .site:has(.guide-page-product) > .site-header > .container,
+  .site:has(.guide-page-product) > .site-footer > .container {
+    max-width: 1344px;
+  }
+
+  .guide-page-product .guide {
+    grid-template-columns: 13.5rem minmax(0, 1fr) 13.5rem;
+  }
+
+  .guide-page-product .toc {
+    display: contents;
+  }
+
+  .guide-page-product .toc > nav {
+    grid-row: 1;
+    position: sticky;
+    top: 60px;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+    margin-top: 0;
+    padding: 32px 0;
+  }
+
+  .guide-page-product .toc > .guide-nav {
+    grid-column: 1;
+  }
+
+  .guide-page-product .toc > .page-nav {
+    grid-column: 3;
+  }
+
+  .guide-page-product .guide-body {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 
 /* This product's guides, above the contents of the one being read */
