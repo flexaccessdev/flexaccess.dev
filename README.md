@@ -25,16 +25,17 @@ npm run format        # rewrite files with Prettier
 npm run format:check  # report unformatted files without changing them
 ```
 
-The build runs `react-router build`, then three post-build steps:
+The build runs `react-router build`, then four post-build steps:
 
 - `scripts/flatten-html.mjs` — renames prerendered `route/index.html` files to `route.html` so pages are served at clean URLs without trailing slashes, and deletes React Router's unused `__spa-fallback.html`
 - `scripts/generate-sitemap.mjs` — writes `sitemap.xml` from the route list in `site.config.mjs`
 - `scripts/generate-llms.mjs` — writes `llms.txt`, the site summarized for language models, from each prerendered page's title and description
+- `scripts/generate-llms-full.mjs` — writes `llms-full.txt`, the text of every prerendered page as Markdown in one file
 
 ## Editing content
 
 - `public/robots.txt` — lets every crawler, search engines and named AI crawlers alike, index the whole site, and declares Content Signals allowing search, AI input and AI training; `src/seo.ts` gives every page its OpenGraph tags, canonical URL and schema.org JSON-LD
-- `public/_headers` — tells Cloudflare to send `llms.txt` as UTF-8; without it browsers garble the dashes
+- `public/_headers` — tells Cloudflare to send `llms.txt` and `llms-full.txt` as UTF-8; without it browsers garble the dashes
 - `site.config.mjs` — site URL and the list of prerendered routes (drives prerendering, the sitemap, and canonical URLs). Any new route must be added here or it won't be emitted as static HTML.
 - `src/data.ts` — all product content (taglines, each product's layer, features, install commands and app downloads, client apps, `withOther`: what the other tool adds, written per product; `together`: how the two combine, on the home page; shared repos; the "What each layer covers" table)
 - `src/routes/` — page components. `home.tsx` presents the platform: the two layers, how they combine, the guide finder and the shared foundation. `connection.tsx` (`/connection`: the one connection both tools make, step by step, then what each tool carries over it, the relays and the shared repos) and `keys.tsx` (flexaccess-keys) are the platform pages. The connection page covers only what the two tools share; how each tool carries traffic stays in the "How it works" section of its own page, which the connection page hands off to and which links back. Its steps are sourced from flexaccess-iroh's `docs/`, so update them together. `ezvpn.tsx` and `flextunnel.tsx` are the product landing pages, each composing its own order from `src/components/product-sections.tsx` (`GetIt` holds a product's apps, CLI and install commands; `WithOther` ends the page with what the other tool adds); the two are not built alike, so neither are their pages. Every other route module is one guide
