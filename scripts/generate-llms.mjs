@@ -79,6 +79,10 @@ ${[home, guides, ...others].map(link).join("\n")}
 
 ${sections.join("\n\n")}
 
+## Full text
+
+- [llms-full.txt](${SITE_URL}/llms-full.txt): every page of this site, as Markdown in one file.
+
 ## Source code
 
 - [flexaccessdev on GitHub](${ORG}): every repository, including the tools' apps.
