@@ -2,4 +2,5 @@ package-lock.json
 build/
 .react-router/
 tmp/
+.wrangler/
 .claude/settings.local.json

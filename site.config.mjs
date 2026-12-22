@@ -3,8 +3,8 @@
 // and the route modules in src/ (canonical / OpenGraph URLs).
 //
 // No URL ends in a slash. A product's landing page `/ezvpn` is `ezvpn.html`, beside
-// the `ezvpn/` folder of its guides (`ezvpn/server.html`, …): GitHub Pages serves
-// `ezvpn.html` at `/ezvpn` rather than redirecting to the folder.
+// the `ezvpn/` folder of its guides (`ezvpn/server.html`, …): Cloudflare serves
+// `ezvpn.html` at `/ezvpn` and redirects `/ezvpn/` there.
 
 export const SITE_URL = "https://flexaccess.dev";
 

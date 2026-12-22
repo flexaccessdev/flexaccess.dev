@@ -1,0 +1,14 @@
+{
+  "name": "flexaccess-dev",
+  "compatibility_date": "2026-12-22",
+  // The site is served at its own domain only, which is set in the Cloudflare dashboard.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Static files alone, with no `main`: requests for them are free and unlimited, while a Worker
+  // script's are counted and can be billed.
+  "assets": {
+    "directory": "./build/client",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

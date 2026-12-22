@@ -27,7 +27,7 @@ npm run format:check  # report unformatted files without changing them
 
 The build runs `react-router build`, then three post-build steps:
 
-- `scripts/flatten-html.mjs` — renames prerendered `route/index.html` files to `route.html` so GitHub Pages serves clean URLs without trailing slashes, and deletes React Router's unused `__spa-fallback.html`
+- `scripts/flatten-html.mjs` — renames prerendered `route/index.html` files to `route.html` so pages are served at clean URLs without trailing slashes, and deletes React Router's unused `__spa-fallback.html`
 - `scripts/generate-sitemap.mjs` — writes `sitemap.xml` from the route list in `site.config.mjs`
 - `scripts/generate-llms.mjs` — writes `llms.txt`, the site summarized for language models, from each prerendered page's title and description
 
@@ -51,7 +51,7 @@ The build runs `react-router build`, then three post-build steps:
 
 ## The guides
 
-The user guides for both tools and their apps live here, not in the product repos, which keep only their development docs. A product's landing page (`/ezvpn`, `/flextunnel`) has its guides under it (`/ezvpn/server`, `/flextunnel/ios`, …). The landing page is built as `ezvpn.html`, beside the `ezvpn/` folder of guides: GitHub Pages serves a `.html` file before it redirects to a folder of the same name, so `/ezvpn` needs no trailing slash.
+The user guides for both tools and their apps live here, not in the product repos, which keep only their development docs. A product's landing page (`/ezvpn`, `/flextunnel`) has its guides under it (`/ezvpn/server`, `/flextunnel/ios`, …). The landing page is built as `ezvpn.html`, beside the `ezvpn/` folder of guides: Cloudflare serves it at `/ezvpn` and redirects `/ezvpn/` there.
 
 - `src/guides/catalog.ts` — every guide's slug, title, one-line description, group and where it's used (`cli`, `os`), and each product's groups in order; the guide lists (`/guides`, the home page's finder, the landing pages, the sidebar in each guide), the guide footers and the page titles read it. A group is something a reader sets out to do (run a server, connect a client), not a platform, and a guide is in one group only, so no list repeats it: a guide used on several platforms shows their logos instead. Each product has its own groups; a group's `note` points to a part of a guide listed under another group
 - `src/guides/<product>/<slug>.tsx` — one guide each, a `GuideText`: an intro and sections with stable `id`s (the product repos link to them). A subheading inside a section is an `<h3 id="…">` in its body: the contents list it under the section, and the build fails on one without an `id` or on an `id` used twice in a page
@@ -98,6 +98,8 @@ If a recording's terminal size or length changes, update `cols`, `rows` and `pos
 
 ## Deployment
 
-`.github/workflows/pages.yml` builds the site on every push to `main` and publishes
-`build/client` to GitHub Pages. GitHub Pages serves `public/404.html` for unknown paths.
+Cloudflare serves `build/client` as Workers static assets, with no Worker script; `wrangler.jsonc`
+says how. Workers Builds, connected to this repository in the Cloudflare dashboard, runs
+`npm run build` and `npx wrangler deploy` on every push to `main`. Cloudflare serves
+`public/404.html` for unknown paths.
 `.github/workflows/format.yml` runs `npm run format:check` on every push to `main` and on pull requests.

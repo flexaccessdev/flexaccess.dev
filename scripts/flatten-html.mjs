@@ -1,15 +1,11 @@
 // Flattens prerendered `<route>/index.html` files into sibling `<route>.html`
-// files so GitHub Pages serves clean URLs WITHOUT a trailing slash.
-//
-// GitHub Pages serves `about.html` at `/about`, while `about/index.html` makes
-// `/about` redirect to `/about/`. We prerender the former shape here to match
-// the canonical/og:url/sitemap URLs (no trailing slash).
+// files, the shape of the canonical/og:url/sitemap URLs (no trailing slash), so
+// `about.html` is served at `/about` by Cloudflare and by `npm run preview` alike.
 //
 // A product's landing page shares its folder with its guides: `/ezvpn` becomes
-// `ezvpn.html` beside `ezvpn/server.html`, …, which GitHub Pages serves at
-// `/ezvpn` rather than redirecting to the folder.
+// `ezvpn.html` beside `ezvpn/server.html`, …, and is served at `/ezvpn`.
 //
-// It also deletes React Router's `__spa-fallback.html`: GitHub Pages falls back to
+// It also deletes React Router's `__spa-fallback.html`: Cloudflare falls back to
 // `404.html`, so the blank page would only be found by crawlers.
 //
 // Run as part of `npm run build` (after `react-router build`).
