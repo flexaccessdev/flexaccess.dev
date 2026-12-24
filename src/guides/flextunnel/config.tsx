@@ -758,7 +758,8 @@ remote_port = 5432`}
                 "port, required",
                 <>
                   The port to listen on, on <code>127.0.0.1</code> and{" "}
-                  <code>::1</code>.
+                  <code>::1</code>. A port that another forward or the client's
+                  own SOCKS5 or HTTP proxy uses is a startup error.
                 </>,
               ),
               key(

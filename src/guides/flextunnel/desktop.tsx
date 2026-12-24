@@ -383,6 +383,12 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
             on one of its routes. Each forward's row shows which destination
             carries it (<code>via nas</code>), or <code>no route</code>.
           </p>
+          <p>
+            A local port belongs to one forward or proxy, whichever destination
+            it goes through and even while it is switched off. If the port you
+            type is taken, the form names what has it and offers the next free
+            one, such as <Ui>Use 5433</Ui>.
+          </p>
           <ForwardEditorMock caption="Adding a port forward: local port 5432 to db.home.example:5432, reached through whichever destination routes it." />
         </>
       ),
@@ -422,7 +428,9 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
           and port forwards to a JSON file; <Ui>Import…</Ui> reads one back on
           another computer. Auth keys and relay tokens are not in the file, so
           you re-enter them after an import. Imported port forwards arrive
-          switched off: switch on the ones you want.
+          switched off: switch on the ones you want. One whose local port is
+          already used here for another destination is skipped, and the app says
+          which.
         </p>
       ),
     },
