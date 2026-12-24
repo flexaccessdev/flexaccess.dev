@@ -137,7 +137,9 @@ const text: GuideText = {
               remote host <code>nas.localhost.flextunnel.internal</code>, remote
               port <code>22</code>; then any SSH app connects to{" "}
               <code>127.0.0.1</code> port <code>2222</code>. Its host must be a
-              server's loopback name or on a destination's routes.
+              server's loopback name or on a destination's routes. Each local
+              port belongs to one forward, even one switched off; if it is
+              taken, the form offers the next free one.
             </li>
             <li>
               <strong>Start.</strong> Tap <Ui>Start</Ui>. A destination connects

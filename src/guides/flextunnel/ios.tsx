@@ -606,7 +606,9 @@ const text: GuideText = {
               (for example <code>2222</code>); under <Ui>Remote target</Ui>, the{" "}
               <Ui>Host or IP</Ui> and its <Ui>Port</Ui> (for example{" "}
               <code>nas.localhost.flextunnel.internal</code> and <code>22</code>
-              ). Tap <Ui>Save</Ui>.
+              ). Tap <Ui>Save</Ui>. Each local port belongs to one forward, even
+              one switched off; if it is taken, the sheet offers the next free
+              one.
             </li>
             <li>
               A new forward starts switched on. Point the other app at{" "}
