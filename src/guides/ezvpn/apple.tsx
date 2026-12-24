@@ -323,7 +323,8 @@ const text: GuideText = {
             server addresses kept out of the tunnel so its own traffic is never
             captured. <Ui>Connection path…</Ui> shows whether the server is
             reached directly or through a relay, and the health of any custom
-            relays.
+            relays. On iOS it says that the connection is idle while nothing
+            uses the tunnel.
           </p>
           <StatusMocks
             captions={[
@@ -416,12 +417,23 @@ const text: GuideText = {
             connected, the profile shows <Ui>Standby</Ui> with the overlapping
             route and network as the reason. The tunnel stays on but routes
             nothing, so the local network works normally. When you leave that
-            network, it routes again on its own, without reconnecting. A full
-            tunnel (<code>0.0.0.0/0</code>, <code>::/0</code>) is exempt, unless
+            network, it routes again on its own. A full tunnel (
+            <code>0.0.0.0/0</code>, <code>::/0</code>) is exempt, unless
             another, more specific route overlaps: then standby withdraws the
             full tunnel too. To use the tunnel on that network too, narrow the
             route, or use a server network that does not clash with the networks
             you connect from.
+          </p>
+          <p>
+            <strong>
+              On iOS, an unused tunnel closes its connection to save power.
+            </strong>{" "}
+            This happens after two minutes without traffic, and within seconds
+            when the device goes to sleep or the tunnel is on standby. The
+            profile still shows <Ui>Connected</Ui>, and the connection opens
+            again on its own as soon as something uses the tunnel, which can
+            take a moment. Until then the device can't be reached from the
+            server's side.
           </p>
         </>
       ),
