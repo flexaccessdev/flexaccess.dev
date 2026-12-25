@@ -155,22 +155,33 @@ mldsa87-id:BBBB...  build server`}
           <p>
             A server can instead admit each client only until a date, which you
             renew for as long as the client should keep its access. The clients
-            and their dates are kept in a database that the{" "}
-            <code>flextunnel server clients</code> commands manage while the
-            server runs, so nothing here needs a restart:
+            and their dates are kept in a database, which the server's config
+            names with <code>expiring_clients_db</code> in place of{" "}
+            <code>authorized_clients_file</code>:
+          </p>
+          <CodeBlock
+            title="server.toml"
+            code={`secret_file             = "./server.key"
+auth_key_file           = "./server-auth.key"
+expiring_clients_db     = "./clients.db"`}
+          />
+          <p>
+            The <code>flextunnel server clients</code> commands manage the
+            clients while the server runs, so nothing here needs a restart. Each
+            is given the server's config, and finds the database through it:
           </p>
           <CodeBlock
             code={`# authorize a client for 30 days; the first add creates the database
-flextunnel server clients add mldsa87-id:AAAA... --name laptop --for 30d --db clients.db
+flextunnel server clients add mldsa87-id:AAAA... --name laptop --for 30d -c server.toml
 
 # who is authorized, and until when
-flextunnel server clients list --db clients.db
+flextunnel server clients list -c server.toml
 
 # a new date, counted from now; also brings back a client that has expired
-flextunnel server clients renew laptop --for 30d --db clients.db
+flextunnel server clients renew laptop --for 30d -c server.toml
 
 # take a client off
-flextunnel server clients remove laptop --db clients.db`}
+flextunnel server clients remove laptop -c server.toml`}
           />
           <p>
             <code>--for</code> takes a number and a unit, <code>m</code>,{" "}
@@ -184,21 +195,10 @@ flextunnel server clients remove laptop --db clients.db`}
             <code>renew</code> and <code>remove</code> name a client by its name
             or its public key ID. A name is optional, and is letters, digits and
             hyphens, 63 at most, kept in lowercase: the same rule as a
-            destination's name. In place of <code>--db FILE</code>, each command
-            takes the server's config with <code>-c FILE</code> or{" "}
-            <code>--default-config</code> and reads the database's path from it.
+            destination's name. The config goes after the command's name, as{" "}
+            <code>-c FILE</code> or <code>--default-config</code> for{" "}
+            <code>~/.config/flextunnel/server.toml</code>.
           </p>
-          <p>
-            Point the server at the database with{" "}
-            <code>expiring_clients_db</code> in place of{" "}
-            <code>authorized_clients_file</code>:
-          </p>
-          <CodeBlock
-            title="server.toml"
-            code={`secret_file             = "./server.key"
-auth_key_file           = "./server-auth.key"
-expiring_clients_db     = "./clients.db"`}
-          />
           <p>
             A server is in one mode or the other: it refuses to start with both
             settings, and in this mode no client is admitted without a date. It
