@@ -197,6 +197,9 @@ flextunnel server clients set-expiry laptop --by +7d --server <ENDPOINT_ID>
 flextunnel server clients set-expiry laptop --by -12h --server <ENDPOINT_ID>
 flextunnel server clients set-expiry laptop --until 2027-01-31T17:00:00Z --server <ENDPOINT_ID>
 
+# expire a client now and keep it listed, with a date that has passed
+flextunnel server clients set-expiry laptop --by -30d --server <ENDPOINT_ID>
+
 # take a client off
 flextunnel server clients remove laptop --server <ENDPOINT_ID>`}
           />
@@ -223,18 +226,21 @@ flextunnel server clients remove laptop --server <ENDPOINT_ID>`}
               given
             </strong>
             , so a mistyped duration or year cannot authorize a client for long.
-            Nor can a date be set in the past: to cut a client off, remove it.{" "}
-            <code>set-expiry</code> and <code>remove</code> name a client by its
-            name or its public key ID. <code>list</code> shows 100 clients at a
-            time, the soonest to expire first, and only the expired ones with{" "}
-            <code>--expired</code> or only the others with{" "}
-            <code>--not-expired</code>: <code>--limit N</code> changes that, up
-            to 1000, and <code>--offset N</code> passes over the clients of the
-            pages before, as the last line of a page says. <code>--json</code>{" "}
-            prints the page with its offset and the total. A name is optional,
-            and is letters, digits and hyphens, 63 at most, kept in lowercase:
-            the same rule as a destination's name. <code>--server</code> goes
-            after the command's name.
+            <code>set-expiry</code> also takes a date that has passed, with{" "}
+            <code>--by</code> or <code>--until</code> and however far back: the
+            client is expired and stays listed, so you can give it a date again
+            later, where <code>remove</code> forgets it. <code>set-expiry</code>{" "}
+            and <code>remove</code> name a client by its name or its public key
+            ID. <code>list</code> shows 100 clients at a time, the soonest to
+            expire first, and only the expired ones with <code>--expired</code>{" "}
+            or only the others with <code>--not-expired</code>:{" "}
+            <code>--limit N</code> changes that, up to 1000, and{" "}
+            <code>--offset N</code> passes over the clients of the pages before,
+            as the last line of a page says. <code>--json</code> prints the page
+            with its offset and the total. A name is optional, and is letters,
+            digits and hyphens, 63 at most, kept in lowercase: the same rule as
+            a destination's name. <code>--server</code> goes after the command's
+            name.
           </p>
           <p>
             A server is in one mode or the other: it refuses to start with both
@@ -255,7 +261,7 @@ flextunnel server clients remove laptop --server <ENDPOINT_ID>`}
             <code>client authorization expired</code>. Once you give it a date
             ahead, it connects again on its own. A later date set before the
             date passes keeps the client connected, and a client that is
-            removed, or whose date is moved earlier, is disconnected within a
+            removed, or whose date is set in the past, is disconnected within a
             minute of it. Dates are compared with the server's clock.
           </p>
           <p>
