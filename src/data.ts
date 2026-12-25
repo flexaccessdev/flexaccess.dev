@@ -650,7 +650,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
         os: ["apple"],
         file: "flextunnel-desktop-macos-arm64.dmg",
         href: `${GITHUB_ORG_URL}/flextunnel/releases/latest`,
-        note: "Unsigned, Apple Silicon. Drag flextunnel.app to Applications; if macOS says it is damaged, run xattr -cr /Applications/flextunnel.app.",
+        note: "Signed and notarized, Apple Silicon. Drag flextunnel.app to Applications and launch it.",
       },
       {
         label: "Windows · desktop app",
@@ -694,7 +694,7 @@ routed_cidrs = ["10.0.0.0/8"]`,
       name: "flextunnel-desktop",
       description:
         "The menu-bar or system-tray app can run a client and a server at the same time. One client manages multiple destinations and shares its optional SOCKS5 and HTTP listeners across them. The app supports local port forwards, in-app keys, live logs, a connection-path view, and import and export for destinations and forwards. It encrypts stored secrets with a key kept in the macOS Keychain or Windows Credential Manager.",
-      distribution: "unsigned .dmg (Apple Silicon) / .msi (Windows x64)",
+      distribution: "signed .dmg (Apple Silicon) / unsigned .msi (Windows x64)",
       repo: `${GITHUB_ORG_URL}/flextunnel/tree/main/crates/flextunnel-desktop`,
       guide: "desktop",
     },
@@ -879,7 +879,7 @@ export const comparison: CompareRow[] = [
     ezvpn:
       "macOS app as a signed .dmg, Windows app as an unsigned .msi — plus the CLI",
     flextunnel:
-      "macOS / Windows tray app as unsigned .dmg / .msi — plus the CLI",
+      "macOS tray app as a signed .dmg, Windows tray app as an unsigned .msi — plus the CLI",
   },
   {
     label: "Phones",

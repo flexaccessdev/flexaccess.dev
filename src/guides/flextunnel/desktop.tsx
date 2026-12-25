@@ -62,21 +62,21 @@ const text: GuideText = {
       body: (
         <>
           <p>
-            The installers are on the <a href={RELEASES}>releases page</a>. They
-            are <strong>unsigned</strong>, so macOS Gatekeeper and Windows
-            SmartScreen warn about them. The simplest way around both is to
-            download with <code>curl</code> instead of a browser, since browsers
-            mark downloaded files and <code>curl</code> does not.
+            The installers are on the <a href={RELEASES}>releases page</a>. The
+            macOS app is signed and notarized; the Windows installer is{" "}
+            <strong>unsigned</strong>.
           </p>
 
           <h3 id="install-macos">macOS</h3>
           <Steps>
             <li>
-              <p>Download the disk image from the terminal:</p>
-              <CodeBlock
-                title="Terminal"
-                code={`curl -fL -o flextunnel-desktop.dmg \\\n  ${RELEASES}/download/flextunnel-desktop-macos-arm64.dmg`}
-              />
+              Download{" "}
+              <a
+                href={`${RELEASES}/download/flextunnel-desktop-macos-arm64.dmg`}
+              >
+                <code>flextunnel-desktop-macos-arm64.dmg</code>
+              </a>
+              .
             </li>
             <li>
               Open the <code>.dmg</code>, drag <code>flextunnel.app</code> onto{" "}
@@ -84,14 +84,6 @@ const text: GuideText = {
             </li>
             <li>Open flextunnel from Applications.</li>
           </Steps>
-          <p>
-            If you downloaded it with a browser and macOS says{" "}
-            <em>"flextunnel" is damaged and can't be opened</em>, run:
-          </p>
-          <CodeBlock
-            title="Terminal"
-            code="xattr -cr /Applications/flextunnel.app"
-          />
           <p>
             macOS asks whether flextunnel may find and connect to devices on
             your local network. Allowing it enables discovery of servers on the
@@ -106,6 +98,12 @@ const text: GuideText = {
           </p>
 
           <h3 id="install-windows">Windows</h3>
+          <p>
+            Windows SmartScreen warns about the unsigned installer when a
+            browser downloaded it, since browsers mark downloaded files.{" "}
+            <code>curl</code> does not, so the simplest way around the warning
+            is to download with it.
+          </p>
           <Steps>
             <li>
               <p>Download the installer in PowerShell:</p>
@@ -774,15 +772,6 @@ curl --proxy socks5h://127.0.0.1:1080 http://wiki.corp.example/`}
                 does <Ui>Not now</Ui>, with that role off until you decide.{" "}
                 <Ui>Start fresh</Ui> deletes them, and you enter that role's
                 secrets again. The other role's secrets are kept in every case.
-              </>,
-            ],
-            [
-              <>
-                <em>"flextunnel" is damaged and can't be opened</em> on macOS
-              </>,
-              <>
-                Run <code>xattr -cr /Applications/flextunnel.app</code>; see{" "}
-                <a href="#install-macos">Install</a>.
               </>,
             ],
           ]}
