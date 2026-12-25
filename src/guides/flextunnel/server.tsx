@@ -184,8 +184,8 @@ expiring_clients_db     = "./clients.db"`}
             <code>flextunnel show-iroh-id</code> prints:
           </p>
           <CodeBlock
-            code={`# authorize a client for 30 days
-flextunnel server clients add mldsa87-id:AAAA... --name laptop --for 30d --server <ENDPOINT_ID>
+            code={`# authorize a client for 21 days
+flextunnel server clients add mldsa87-id:AAAA... --name laptop --for 21d --server <ENDPOINT_ID>
 
 # who is authorized, and until when
 flextunnel server clients list --server <ENDPOINT_ID>
