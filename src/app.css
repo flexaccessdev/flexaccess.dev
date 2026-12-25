@@ -855,6 +855,7 @@
 }
 
 .install-note a,
+.feature a,
 .product-note a {
   display: inline-flex;
   align-items: center;
@@ -865,11 +866,13 @@
 }
 
 .install-note a:hover,
+.feature a:hover,
 .product-note a:hover {
   text-decoration: underline;
 }
 
 .install-note a svg,
+.feature a svg,
 .product-note a svg {
   width: 14px;
   height: 14px;

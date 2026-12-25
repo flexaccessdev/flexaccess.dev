@@ -176,7 +176,18 @@ export function Features({ product }: { product: Product }) {
               {group.items.map((feature) => (
                 <li key={feature.title} className="feature">
                   <h4>{feature.title}</h4>
-                  <p>{feature.body}</p>
+                  <p>
+                    {feature.body}
+                    {feature.link ? (
+                      <>
+                        {" "}
+                        <a href={feature.link.href}>
+                          {feature.link.label}
+                          <ArrowUpRight aria-hidden="true" />
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
                 </li>
               ))}
             </ul>

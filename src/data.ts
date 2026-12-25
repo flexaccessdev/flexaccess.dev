@@ -57,6 +57,8 @@ export interface Feature {
   body: string;
   /** Heading the feature is grouped under on the product page. */
   group: string;
+  /** The guide section that sets the feature up, linked after the body. */
+  link?: { label: string; href: string };
 }
 
 export interface QuickStartStep {
@@ -443,6 +445,7 @@ export const flextunnel: Product = {
     "Your services run in Docker or Kubernetes and publish no ports — a server inside the network reaches them by their own names",
     "Your code runs in a container that can't run a VPN — a serverless, GPU or CI job — and needs a private service",
     "You want a temporary tunnel with session-only keys to a machine you can access, using --quick",
+    "You want access that ends on its own — the server gives every client an end date, and you renew the ones that stay",
   ],
   summary: [
     "A flextunnel client configures each server as a named destination. The optional local SOCKS5 and HTTP proxies send matching requests through that destination over an encrypted QUIC connection. The server resolves hostnames and opens the TCP connection from its own network. Unmatched proxy requests connect directly from your device. Local port forwards always use a destination.",
@@ -462,7 +465,7 @@ export const flextunnel: Product = {
     {
       label: "Authentication",
       value:
-        "Mutual, with post-quantum ML-DSA-87 keys: clients pin the server's key, the server lists its authorized clients",
+        "Mutual, with post-quantum ML-DSA-87 keys: clients pin the server's key, the server lists its authorized clients, with an end date for each if you choose",
     },
     {
       label: "VPN profile",
@@ -513,6 +516,15 @@ export const flextunnel: Product = {
       group: "Security",
       title: "Mutual keys",
       body: "The server proves its key against the fingerprint each destination pins before a client sends its own public key, its proof or any traffic; then every client proves its own keypair. Both proofs sign the connection's TLS session, so a captured handshake can't be replayed, and whoever runs the server decides which keys get in.",
+    },
+    {
+      group: "Security",
+      title: "Access that expires",
+      body: "A server can admit each client only until a date, set at most 30 days ahead and renewed for as long as the client should keep its access. A client whose date passes is disconnected, and connects again on its own once you renew it. The flextunnel server clients commands add, list, renew and remove clients on the running server, with no restart, and clients need nothing for it.",
+      link: {
+        label: "Give every client an end date",
+        href: "/flextunnel/server#expiring-clients",
+      },
     },
     {
       group: "Security",
@@ -872,7 +884,7 @@ export const comparison: CompareRow[] = [
     label: "Authentication",
     ezvpn: "Pinned server key, per-client key (flexaccess-keys, ML-DSA-87)",
     flextunnel:
-      "Pinned server key, per-client key (flexaccess-keys, ML-DSA-87), or keys made for the session in --quick mode",
+      "Pinned server key, per-client key (flexaccess-keys, ML-DSA-87) with an optional end date, or keys made for the session in --quick mode",
   },
   {
     label: "Desktop apps",
