@@ -138,10 +138,13 @@ mldsa87-id:BBBB...  build server`}
             <code>mldsa87-pub:…</code>) or a secret key, and on a public key ID
             that was mistyped: the checksum catches it, and the error names the
             line. It reads the file at startup; a file named in the config must
-            exist. With no client in it, or no file named, the server still
-            starts and refuses every client.{" "}
+            exist. With no client in it the server still starts and refuses
+            every client, as does a server whose config names neither this file
+            nor the <a href="#expiring-clients">database of the next section</a>
+            .{" "}
             <strong>
-              Restart the server after adding or removing a client.
+              Restart the server after adding a client to the file or removing
+              one.
             </strong>
           </p>
         </>
@@ -221,6 +224,14 @@ flextunnel server clients remove laptop --server <ENDPOINT_ID>`}
             new server admits no one until you add its first client.
           </p>
           <p>
+            The two lists are separate as well. A server on a database never
+            reads an authorized-clients file, and one on a file has no dates.
+            flextunnel does not move clients from one to the other: to switch a
+            server over, change the setting yourself and enter its clients again
+            on the new side, each with <code>clients add</code> and a date, or
+            as a line of the file.
+          </p>
+          <p>
             A client that is connected when its date passes is disconnected
             then, and refused when it reconnects; its status shows{" "}
             <code>client authorization expired</code>. Once you renew it, it
@@ -291,8 +302,9 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.0/24"]
               [
                 <code>authorized_clients_file</code>,
                 <>
-                  The authorized-clients file described above. Optional: without
-                  it the server starts and refuses every client.
+                  The authorized-clients file described above. Optional: with
+                  neither it nor <code>expiring_clients_db</code>, the server
+                  starts and refuses every client.
                 </>,
               ],
               [
@@ -667,7 +679,9 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
         <ConnectionSecurity
           authorizedClients={
             <>
-              its <code>authorized_clients_file</code>
+              its <code>authorized_clients_file</code>, or its{" "}
+              <code>expiring_clients_db</code> on a server whose clients each
+              have an end date
             </>
           }
         />
@@ -680,10 +694,18 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
         <>
           <p>
             flextunnel is for trusted clients. Every authorized client can reach
-            the server machine's <code>localhost</code> on any port and every
-            target on the server's lists; there are no per-client permissions.
-            For different sets of clients with different reach, run a server per
-            set, each with its own identity key and config.
+            every target on the server's lists and, unless{" "}
+            <code>allow_implicit_loopback = false</code>, the server machine's{" "}
+            <code>localhost</code> on any port; there are no per-client
+            permissions. For different sets of clients with different reach, run
+            a server per set, each with its own identity key and config.
+          </p>
+          <p>
+            That setting turns off only the built-in{" "}
+            <code>&lt;name&gt;.localhost.flextunnel.internal</code> route.
+            Loopback that the lists name themselves, as{" "}
+            <code>routed_cidrs</code> with <code>127.0.0.0/8</code> or a host
+            alias to <code>localhost</code> do, stays reachable.
           </p>
           <p>
             The server checks the requested name against its lists, then

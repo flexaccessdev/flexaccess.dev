@@ -11,7 +11,8 @@ const IROH_DOCS =
  * go with them. Sourced from flexaccess-iroh's
  * docs/relays-and-address-lookup.md and relay-failover.md, and from each
  * product's own settings; keep them in step, and claim no more than they do.
- * Relay-only mode is tunnel-rs's alone and stays off this page.
+ * Relay-only operation is a testing aid (ezvpn's `server start --relay-only`
+ * is in its server guide) and stays off this page.
  */
 const relays: GuideText = {
   intro: (

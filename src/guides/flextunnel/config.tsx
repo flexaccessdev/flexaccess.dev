@@ -864,7 +864,8 @@ routed_cidrs   = ["10.0.0.0/8"]
                   The authorized clients, one <code>mldsa87-id:…</code> public
                   key ID per line, read at startup: restart the server after
                   changing it. A file named here must exist. With no client in
-                  it, or none named, the server starts and refuses every client.
+                  it the server starts and refuses every client, as it does with
+                  neither this nor <code>expiring_clients_db</code> set.
                 </>,
               ),
               key(
@@ -1149,7 +1150,9 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.5"]`}
         <ConnectionSecurity
           authorizedClients={
             <>
-              its <code>authorized_clients_file</code>
+              its <code>authorized_clients_file</code>, or its{" "}
+              <code>expiring_clients_db</code> on a server whose clients each
+              have an end date
             </>
           }
           quick={
