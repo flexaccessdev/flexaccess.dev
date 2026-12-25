@@ -519,7 +519,7 @@ export const flextunnel: Product = {
     },
     {
       group: "Security",
-      title: "Access that expires",
+      title: "Access that expires (beta)",
       body: "A server can admit each client only until a date, set at most 30 days ahead and moved ahead for as long as the client should keep its access. A client whose date passes is disconnected, and connects again on its own once you give it a date ahead. The flextunnel server clients commands add and list clients, set their dates and remove them on the running server, with no restart, and clients need nothing for it.",
       link: {
         label: "Give every client an end date",

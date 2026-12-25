@@ -152,7 +152,7 @@ mldsa87-id:BBBB...  build server`}
     },
     {
       id: "expiring-clients",
-      title: "Or give every client an end date",
+      title: "Or give every client an end date (beta)",
       body: (
         <>
           <p>
@@ -169,6 +169,12 @@ mldsa87-id:BBBB...  build server`}
 auth_key_file           = "./server-auth.key"
 expiring_clients_db     = "./clients.db"`}
           />
+          <Callout kind="warn" title="Beta">
+            <p>
+              Expiring clients are in beta. The mode works, but its commands and
+              its database may still change from one release to the next.
+            </p>
+          </Callout>
           <p>
             The <code>flextunnel server clients</code> commands manage the
             clients by asking the running server, so nothing here needs a
@@ -325,7 +331,7 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.0/24"]
                   In place of <code>authorized_clients_file</code>: the database
                   of clients that each have an end date (see{" "}
                   <a href="#expiring-clients">
-                    Or give every client an end date
+                    Or give every client an end date (beta)
                   </a>
                   ). Never set together with it.
                 </>,
@@ -831,10 +837,10 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
                 <>
                   <code>add</code>, <code>set-expiry</code>, <code>list</code>{" "}
                   and <code>remove</code> the clients of a running server whose
-                  clients expire, named with <code>--server ENDPOINT_ID</code>.
-                  See{" "}
+                  clients expire (beta), named with{" "}
+                  <code>--server ENDPOINT_ID</code>. See{" "}
                   <a href="#expiring-clients">
-                    Or give every client an end date
+                    Or give every client an end date (beta)
                   </a>
                   .
                 </>,

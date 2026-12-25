@@ -380,7 +380,7 @@ const text: GuideText = {
               [
                 <code>--expiring-clients-db FILE</code>,
                 <>
-                  In place of <code>--authorized-clients-file</code>: the
+                  Beta. In place of <code>--authorized-clients-file</code>: the
                   database of{" "}
                   <a href="/flextunnel/server#expiring-clients">
                     clients that each have an end date
@@ -872,8 +872,8 @@ routed_cidrs   = ["10.0.0.0/8"]
                 "expiring_clients_db",
                 "path, none",
                 <>
-                  In place of <code>authorized_clients_file</code>, and never
-                  set with it: the database of{" "}
+                  Beta. In place of <code>authorized_clients_file</code>, and
+                  never set with it: the database of{" "}
                   <a href="/flextunnel/server#expiring-clients">
                     clients that each have an end date
                   </a>
