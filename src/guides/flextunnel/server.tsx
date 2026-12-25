@@ -205,7 +205,9 @@ flextunnel server clients remove laptop --server <ENDPOINT_ID>`}
             , so a mistyped duration or year cannot authorize a client for long.{" "}
             <code>renew</code> and <code>remove</code> name a client by its name
             or its public key ID. <code>list</code> shows 100 clients at a time,
-            the soonest to expire first: <code>--limit N</code> changes that, up
+            the soonest to expire first, and only the expired ones with{" "}
+            <code>--expired</code> or only the others with{" "}
+            <code>--not-expired</code>: <code>--limit N</code> changes that, up
             to 1000, and <code>--offset N</code> passes over the clients of the
             pages before, as the last line of a page says. <code>--json</code>{" "}
             prints the page with its offset and the total. A name is optional,
