@@ -378,6 +378,17 @@ const text: GuideText = {
                 </>,
               ],
               [
+                <code>--expiring-clients-db FILE</code>,
+                <>
+                  In place of <code>--authorized-clients-file</code>: the
+                  database of{" "}
+                  <a href="/flextunnel/server#expiring-clients">
+                    clients that each have an end date
+                  </a>
+                  .
+                </>,
+              ],
+              [
                 <>
                   <code>--relay-url URL</code> (repeatable),{" "}
                   <code>--relay-auth-token TOKEN</code>,{" "}
@@ -854,6 +865,20 @@ routed_cidrs   = ["10.0.0.0/8"]
                   key ID per line, read at startup: restart the server after
                   changing it. A file named here must exist. With no client in
                   it, or none named, the server starts and refuses every client.
+                </>,
+              ),
+              key(
+                "expiring_clients_db",
+                "path, none",
+                <>
+                  In place of <code>authorized_clients_file</code>, and never
+                  set with it: the database of{" "}
+                  <a href="/flextunnel/server#expiring-clients">
+                    clients that each have an end date
+                  </a>
+                  , at most 30 days ahead, managed with{" "}
+                  <code>flextunnel server clients</code> while the server runs.
+                  The server creates the file, and nothing else opens it.
                 </>,
               ),
               key(
