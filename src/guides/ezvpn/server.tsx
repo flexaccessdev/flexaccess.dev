@@ -705,6 +705,18 @@ relay_quic_addr_discovery = false`}
             ]}
           />
           <p>
+            To test the relay path without blocking UDP,{" "}
+            <code>server start</code> also takes <code>--relay-only</code>,
+            which leaves the server without direct paths, so that every client
+            reaches it through a relay:
+          </p>
+          <CodeBlock code="sudo ezvpn server start -c vpn_server.toml --relay-only" />
+          <p>
+            It works with the public relays, which limit the rate of what they
+            carry, as well as with relays of your own. It is a flag only, with
+            no config setting, so that it is not left on by accident.
+          </p>
+          <p>
             Measurements are in{" "}
             <a href={`${REPO}/blob/main/docs/Benchmarks.md`}>Benchmarks</a>, and
             the internals in{" "}
