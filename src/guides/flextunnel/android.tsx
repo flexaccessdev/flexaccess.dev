@@ -166,7 +166,9 @@ const text: GuideText = {
           <p>
             While the session is on, the SOCKS5 proxy listens at{" "}
             <code>127.0.0.1:&lt;port&gt;</code> (<code>1080</code> unless
-            changed in <Ui>Settings</Ui>), with no password.
+            changed in <Ui>Settings</Ui>), with no password. It is on unless you
+            turned <Ui>SOCKS5 proxy</Ui> off there, which leaves a session with
+            its port forwards only: turn it back on before setting up a browser.
           </p>
           <p>
             <strong>The one rule: resolve names through the proxy.</strong> Set
@@ -287,10 +289,12 @@ const text: GuideText = {
             </li>
             <li>
               <Ui>Relays</Ui>: custom relay URLs, one per line (empty for the
-              defaults), and a relay auth token. A token is sent only over TLS,
-              so with one set every relay URL must be <code>https://</code>.
-              Turn <Ui>QUIC address discovery</Ui> off for relays behind a
-              Cloudflare Tunnel or another HTTP-only front.
+              defaults), and a relay auth token. The app takes{" "}
+              <code>https://</code> and <code>http://</code> relay URLs, and no{" "}
+              <code>wss://</code> or <code>ws://</code> one. A token is sent
+              only over TLS, so with one set every relay URL must be{" "}
+              <code>https://</code>. Turn <Ui>QUIC address discovery</Ui> off
+              for relays behind a Cloudflare Tunnel or another HTTP-only front.
             </li>
             <li>
               <Ui>Other VPNs</Ui>: connections are kept off direct paths through
@@ -331,8 +335,9 @@ const text: GuideText = {
             you don't need it.
           </li>
           <li>
-            If another app holds the SOCKS5 port, the session won't start: pick
-            another port in <Ui>Settings</Ui> and update the browser.
+            If another app holds the SOCKS5 port, the session won't start while
+            the proxy is on: pick another port in <Ui>Settings</Ui> and update
+            the browser, or turn the proxy off there if you only use forwards.
           </li>
           <li>
             A destination showing <code>Refused</code> means its server doesn't
