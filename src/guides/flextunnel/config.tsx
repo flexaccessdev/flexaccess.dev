@@ -878,7 +878,7 @@ routed_cidrs   = ["10.0.0.0/8"]
                   </a>
                   , at most 30 days ahead, managed with{" "}
                   <code>flextunnel server clients</code> while the server runs.
-                  The database must exist; adding the first client creates it.
+                  The server creates the file, and nothing else opens it.
                 </>,
               ),
               key(

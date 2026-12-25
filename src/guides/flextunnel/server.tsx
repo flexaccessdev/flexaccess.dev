@@ -154,10 +154,11 @@ mldsa87-id:BBBB...  build server`}
         <>
           <p>
             A server can instead admit each client only until a date, which you
-            renew for as long as the client should keep its access. The clients
-            and their dates are kept in a database, which the server's config
-            names with <code>expiring_clients_db</code> in place of{" "}
-            <code>authorized_clients_file</code>:
+            renew for as long as the client should keep its access. The server
+            keeps the clients and their dates in a database of its own, which
+            its config names with <code>expiring_clients_db</code> in place of{" "}
+            <code>authorized_clients_file</code>. The server creates the file
+            when it first starts:
           </p>
           <CodeBlock
             title="server.toml"
@@ -167,22 +168,32 @@ expiring_clients_db     = "./clients.db"`}
           />
           <p>
             The <code>flextunnel server clients</code> commands manage the
-            clients while the server runs, so nothing here needs a restart. Each
-            is given the server's config, and finds the database through it:
+            clients by asking the running server, so nothing here needs a
+            restart. Each names the server with <code>--server</code> and its
+            endpoint ID, which the server logs when it starts (
+            <code>server_node_id</code>) and{" "}
+            <code>flextunnel show-iroh-id</code> prints:
           </p>
           <CodeBlock
-            code={`# authorize a client for 30 days; the first add creates the database
-flextunnel server clients add mldsa87-id:AAAA... --name laptop --for 30d -c server.toml
+            code={`# authorize a client for 30 days
+flextunnel server clients add mldsa87-id:AAAA... --name laptop --for 30d --server <ENDPOINT_ID>
 
 # who is authorized, and until when
-flextunnel server clients list -c server.toml
+flextunnel server clients list --server <ENDPOINT_ID>
 
 # a new date, counted from now; also brings back a client that has expired
-flextunnel server clients renew laptop --for 30d -c server.toml
+flextunnel server clients renew laptop --for 30d --server <ENDPOINT_ID>
 
 # take a client off
-flextunnel server clients remove laptop -c server.toml`}
+flextunnel server clients remove laptop --server <ENDPOINT_ID>`}
           />
+          <p>
+            Run them on the server's machine, as the user the server runs as (in
+            a container, with <code>docker exec</code>): they reach the server
+            over a local socket that only that user can open, and no command
+            opens the database itself. With the server stopped there is nothing
+            to ask, and a command says so.
+          </p>
           <p>
             <code>--for</code> takes a number and a unit, <code>m</code>,{" "}
             <code>h</code>, <code>d</code> or <code>w</code> (<code>12h</code>,{" "}
@@ -195,23 +206,22 @@ flextunnel server clients remove laptop -c server.toml`}
             <code>renew</code> and <code>remove</code> name a client by its name
             or its public key ID. A name is optional, and is letters, digits and
             hyphens, 63 at most, kept in lowercase: the same rule as a
-            destination's name. The config goes after the command's name, as{" "}
-            <code>-c FILE</code> or <code>--default-config</code> for{" "}
-            <code>~/.config/flextunnel/server.toml</code>.
+            destination's name. <code>--server</code> goes after the command's
+            name.
           </p>
           <p>
             A server is in one mode or the other: it refuses to start with both
-            settings, and in this mode no client is admitted without a date. It
-            also refuses to start before the database exists, so add the first
-            client first.
+            settings, and in this mode no client is admitted without a date. A
+            new server admits no one until you add its first client.
           </p>
           <p>
             A client that is connected when its date passes is disconnected
             then, and refused when it reconnects; its status shows{" "}
             <code>client authorization expired</code>. Once you renew it, it
             connects again on its own. A renewal made before the date keeps the
-            client connected, and a removed client is disconnected within a
-            minute. Dates are compared with the server's clock.
+            client connected, and a client that is removed, or renewed to an
+            earlier date, is disconnected within a minute of it. Dates are
+            compared with the server's clock.
           </p>
           <p>
             Clients need nothing for this: the CLI and the desktop, iOS and
@@ -780,8 +790,9 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
                 <code>flextunnel server clients</code>,
                 <>
                   <code>add</code>, <code>renew</code>, <code>list</code> and{" "}
-                  <code>remove</code> the clients of a server whose clients
-                  expire, while it runs. See{" "}
+                  <code>remove</code> the clients of a running server whose
+                  clients expire, named with <code>--server ENDPOINT_ID</code>.
+                  See{" "}
                   <a href="#expiring-clients">
                     Or give every client an end date
                   </a>
