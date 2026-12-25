@@ -173,10 +173,12 @@ flexaccess-keys show-client-key --private-key-file client.key
             only the <code>mldsa87-id:…</code> public key ID, which is the
             SHA-384 of the key's public half with a checksum, so a mistyped one
             is refused instead of standing for another key: a Linux server lists
-            it in its authorized-clients file, and the desktop app under{" "}
-            <strong>Authorized clients</strong>. The operator names the client
-            on their side. The public key ID is also a line of{" "}
-            <code>client.key</code>, and the client logs it when it starts.
+            it in its authorized-clients file, or adds it with{" "}
+            <a href="/flextunnel/server#expiring-clients">an end date</a>, and
+            the desktop app lists it under <strong>Authorized clients</strong>.
+            The operator names the client on their side. The public key ID is
+            also a line of <code>client.key</code>, and the client logs it when
+            it starts.
           </p>
         </>
       ),

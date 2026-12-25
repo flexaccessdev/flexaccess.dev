@@ -148,6 +148,81 @@ mldsa87-id:BBBB...  build server`}
       ),
     },
     {
+      id: "expiring-clients",
+      title: "Or give every client an end date",
+      body: (
+        <>
+          <p>
+            A server can instead admit each client only until a date, which you
+            renew for as long as the client should keep its access. The clients
+            and their dates are kept in a database that the{" "}
+            <code>flextunnel server clients</code> commands manage while the
+            server runs, so nothing here needs a restart:
+          </p>
+          <CodeBlock
+            code={`# authorize a client for 30 days; the first add creates the database
+flextunnel server clients add mldsa87-id:AAAA... --name laptop --for 30d --db clients.db
+
+# who is authorized, and until when
+flextunnel server clients list --db clients.db
+
+# a new date, counted from now; also brings back a client that has expired
+flextunnel server clients renew laptop --for 30d --db clients.db
+
+# take a client off
+flextunnel server clients remove laptop --db clients.db`}
+          />
+          <p>
+            <code>--for</code> takes a number and a unit, <code>m</code>,{" "}
+            <code>h</code>, <code>d</code> or <code>w</code> (<code>12h</code>,{" "}
+            <code>30d</code>, <code>2w</code>), and <code>--until</code> takes
+            the date itself (<code>2027-01-31T17:00:00Z</code>).{" "}
+            <strong>
+              No date can be set more than 30 days ahead, either way
+            </strong>
+            , so a mistyped duration or year cannot authorize a client for long.{" "}
+            <code>renew</code> and <code>remove</code> name a client by its name
+            or its public key ID. A name is optional, and is letters, digits and
+            hyphens, 63 at most, kept in lowercase: the same rule as a
+            destination's name. In place of <code>--db FILE</code>, each command
+            takes the server's config with <code>-c FILE</code> or{" "}
+            <code>--default-config</code> and reads the database's path from it.
+          </p>
+          <p>
+            Point the server at the database with{" "}
+            <code>expiring_clients_db</code> in place of{" "}
+            <code>authorized_clients_file</code>:
+          </p>
+          <CodeBlock
+            title="server.toml"
+            code={`secret_file             = "./server.key"
+auth_key_file           = "./server-auth.key"
+expiring_clients_db     = "./clients.db"`}
+          />
+          <p>
+            A server is in one mode or the other: it refuses to start with both
+            settings, and in this mode no client is admitted without a date. It
+            also refuses to start before the database exists, so add the first
+            client first.
+          </p>
+          <p>
+            A client that is connected when its date passes is disconnected
+            then, and refused when it reconnects; its status shows{" "}
+            <code>client authorization expired</code>. Once you renew it, it
+            connects again on its own. A renewal made before the date keeps the
+            client connected, and a removed client is disconnected within a
+            minute. Dates are compared with the server's clock.
+          </p>
+          <p>
+            Clients need nothing for this: the CLI and the desktop, iOS and
+            Android apps connect to such a server as to any other. The mode
+            itself is the CLI server's; a server run from the desktop app has
+            the authorized-clients list only.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "config",
       title: "Write the server config",
       body: (
@@ -202,6 +277,17 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.0/24"]
                 <>
                   The authorized-clients file described above. Optional: without
                   it the server starts and refuses every client.
+                </>,
+              ],
+              [
+                <code>expiring_clients_db</code>,
+                <>
+                  In place of <code>authorized_clients_file</code>: the database
+                  of clients that each have an end date (see{" "}
+                  <a href="#expiring-clients">
+                    Or give every client an end date
+                  </a>
+                  ). Never set together with it.
                 </>,
               ],
               [
@@ -607,6 +693,8 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
             </a>
             ). Restart the server after any change to its config or{" "}
             <code>authorized_clients</code>; neither is reloaded while it runs.
+            The <a href="#expiring-clients">expiring-clients database</a> is
+            read at every check instead, so its changes need no restart.
           </p>
           <p>
             Two servers must never share an identity key, nor two clients one
@@ -686,6 +774,18 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
                   A throwaway server for one client, with keys made for the
                   session. See{" "}
                   <a href="/flextunnel/cli#quick">A quick throwaway tunnel</a>.
+                </>,
+              ],
+              [
+                <code>flextunnel server clients</code>,
+                <>
+                  <code>add</code>, <code>renew</code>, <code>list</code> and{" "}
+                  <code>remove</code> the clients of a server whose clients
+                  expire, while it runs. See{" "}
+                  <a href="#expiring-clients">
+                    Or give every client an end date
+                  </a>
+                  .
                 </>,
               ],
               [
