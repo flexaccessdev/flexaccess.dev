@@ -152,16 +152,16 @@ mldsa87-id:BBBB...  build server`}
     },
     {
       id: "expiring-clients",
-      title: "Or give every client an end date",
+      title: "Or give every client an end date (beta)",
       body: (
         <>
           <p>
             A server can instead admit each client only until a date, which you
-            renew for as long as the client should keep its access. The server
-            keeps the clients and their dates in a database of its own, which
-            its config names with <code>expiring_clients_db</code> in place of{" "}
-            <code>authorized_clients_file</code>. The server creates the file
-            when it first starts:
+            move ahead for as long as the client should keep its access. The
+            server keeps the clients and their dates in a database of its own,
+            which its config names with <code>expiring_clients_db</code> in
+            place of <code>authorized_clients_file</code>. The server creates
+            the file when it first starts:
           </p>
           <CodeBlock
             title="server.toml"
@@ -169,6 +169,12 @@ mldsa87-id:BBBB...  build server`}
 auth_key_file           = "./server-auth.key"
 expiring_clients_db     = "./clients.db"`}
           />
+          <Callout kind="warn" title="Beta">
+            <p>
+              Expiring clients are in beta. The mode works, but its commands and
+              its database may still change from one release to the next.
+            </p>
+          </Callout>
           <p>
             The <code>flextunnel server clients</code> commands manage the
             clients by asking the running server, so nothing here needs a
@@ -178,14 +184,21 @@ expiring_clients_db     = "./clients.db"`}
             <code>flextunnel show-iroh-id</code> prints:
           </p>
           <CodeBlock
-            code={`# authorize a client for 30 days
-flextunnel server clients add mldsa87-id:AAAA... --name laptop --for 30d --server <ENDPOINT_ID>
+            code={`# authorize a client for 21 days
+flextunnel server clients add mldsa87-id:AAAA... --name laptop --for 21d --server <ENDPOINT_ID>
 
 # who is authorized, and until when
 flextunnel server clients list --server <ENDPOINT_ID>
 
-# a new date, counted from now; also brings back a client that has expired
-flextunnel server clients renew laptop --for 30d --server <ENDPOINT_ID>
+# move its date 7 days later; also brings back a client that has expired
+flextunnel server clients set-expiry laptop --by +7d --server <ENDPOINT_ID>
+
+# 12 hours earlier, or to a date and time
+flextunnel server clients set-expiry laptop --by -12h --server <ENDPOINT_ID>
+flextunnel server clients set-expiry laptop --until 2027-01-31T17:00:00Z --server <ENDPOINT_ID>
+
+# expire a client now and keep it listed, with a date that has passed
+flextunnel server clients set-expiry laptop --by -30d --server <ENDPOINT_ID>
 
 # take a client off
 flextunnel server clients remove laptop --server <ENDPOINT_ID>`}
@@ -202,21 +215,32 @@ flextunnel server clients remove laptop --server <ENDPOINT_ID>`}
             <code>h</code>, <code>d</code> or <code>w</code> (<code>12h</code>,{" "}
             <code>30d</code>, <code>2w</code>), and <code>--until</code> takes
             the date itself (<code>2027-01-31T17:00:00Z</code>).{" "}
+            <code>set-expiry</code> changes the date a client already has:{" "}
+            <code>--by</code> takes a sign and the same kind of duration, and
+            moves the date later (<code>+7d</code>) or earlier (
+            <code>-12h</code>), and <code>--until</code> sets the date itself.
+            For a client that has expired, <code>+7d</code> counts from now, so
+            it gets its 7 days.{" "}
             <strong>
-              No date can be set more than 30 days ahead, either way
+              No date can be set more than 30 days ahead, whichever way it is
+              given
             </strong>
-            , so a mistyped duration or year cannot authorize a client for long.{" "}
-            <code>renew</code> and <code>remove</code> name a client by its name
-            or its public key ID. <code>list</code> shows 100 clients at a time,
-            the soonest to expire first, and only the expired ones with{" "}
-            <code>--expired</code> or only the others with{" "}
-            <code>--not-expired</code>: <code>--limit N</code> changes that, up
-            to 1000, and <code>--offset N</code> passes over the clients of the
-            pages before, as the last line of a page says. <code>--json</code>{" "}
-            prints the page with its offset and the total. A name is optional,
-            and is letters, digits and hyphens, 63 at most, kept in lowercase:
-            the same rule as a destination's name. <code>--server</code> goes
-            after the command's name.
+            , so a mistyped duration or year cannot authorize a client for long.
+            <code>set-expiry</code> also takes a date that has passed, with{" "}
+            <code>--by</code> or <code>--until</code> and however far back: the
+            client is expired and stays listed, so you can give it a date again
+            later, where <code>remove</code> forgets it. <code>set-expiry</code>{" "}
+            and <code>remove</code> name a client by its name or its public key
+            ID. <code>list</code> shows 100 clients at a time, the soonest to
+            expire first, and only the expired ones with <code>--expired</code>{" "}
+            or only the others with <code>--not-expired</code>:{" "}
+            <code>--limit N</code> changes that, up to 1000, and{" "}
+            <code>--offset N</code> passes over the clients of the pages before,
+            as the last line of a page says. <code>--json</code> prints the page
+            with its offset and the total. A name is optional, and is letters,
+            digits and hyphens, 63 at most, kept in lowercase: the same rule as
+            a destination's name. <code>--server</code> goes after the command's
+            name.
           </p>
           <p>
             A server is in one mode or the other: it refuses to start with both
@@ -234,11 +258,11 @@ flextunnel server clients remove laptop --server <ENDPOINT_ID>`}
           <p>
             A client that is connected when its date passes is disconnected
             then, and refused when it reconnects; its status shows{" "}
-            <code>client authorization expired</code>. Once you renew it, it
-            connects again on its own. A renewal made before the date keeps the
-            client connected, and a client that is removed, or renewed to an
-            earlier date, is disconnected within a minute of it. Dates are
-            compared with the server's clock.
+            <code>client authorization expired</code>. Once you give it a date
+            ahead, it connects again on its own. A later date set before the
+            date passes keeps the client connected, and a client that is
+            removed, or whose date is set in the past, is disconnected within a
+            minute of it. Dates are compared with the server's clock.
           </p>
           <p>
             Clients need nothing for this: the CLI and the desktop, iOS and
@@ -313,7 +337,7 @@ routed_cidrs   = ["10.0.0.0/8", "192.168.1.0/24"]
                   In place of <code>authorized_clients_file</code>: the database
                   of clients that each have an end date (see{" "}
                   <a href="#expiring-clients">
-                    Or give every client an end date
+                    Or give every client an end date (beta)
                   </a>
                   ). Never set together with it.
                 </>,
@@ -817,12 +841,12 @@ printf 'net.core.rmem_max=7500000\\nnet.core.wmem_max=7500000\\n' | sudo tee /et
               [
                 <code>flextunnel server clients</code>,
                 <>
-                  <code>add</code>, <code>renew</code>, <code>list</code> and{" "}
-                  <code>remove</code> the clients of a running server whose
-                  clients expire, named with <code>--server ENDPOINT_ID</code>.
-                  See{" "}
+                  <code>add</code>, <code>set-expiry</code>, <code>list</code>{" "}
+                  and <code>remove</code> the clients of a running server whose
+                  clients expire (beta), named with{" "}
+                  <code>--server ENDPOINT_ID</code>. See{" "}
                   <a href="#expiring-clients">
-                    Or give every client an end date
+                    Or give every client an end date (beta)
                   </a>
                   .
                 </>,

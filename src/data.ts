@@ -445,7 +445,7 @@ export const flextunnel: Product = {
     "Your services run in Docker or Kubernetes and publish no ports — a server inside the network reaches them by their own names",
     "Your code runs in a container that can't run a VPN — a serverless, GPU or CI job — and needs a private service",
     "You want a temporary tunnel with session-only keys to a machine you can access, using --quick",
-    "You want access that ends on its own — the server gives every client an end date, and you renew the ones that stay",
+    "You want access that ends on its own — the server gives every client an end date, and you extend the ones that stay",
   ],
   summary: [
     "A flextunnel client configures each server as a named destination. The optional local SOCKS5 and HTTP proxies send matching requests through that destination over an encrypted QUIC connection. The server resolves hostnames and opens the TCP connection from its own network. Unmatched proxy requests connect directly from your device. Local port forwards always use a destination.",
@@ -519,8 +519,8 @@ export const flextunnel: Product = {
     },
     {
       group: "Security",
-      title: "Access that expires",
-      body: "A server can admit each client only until a date, set at most 30 days ahead and renewed for as long as the client should keep its access. A client whose date passes is disconnected, and connects again on its own once you renew it. The flextunnel server clients commands add, list, renew and remove clients on the running server, with no restart, and clients need nothing for it.",
+      title: "Access that expires (beta)",
+      body: "A server can admit each client only until a date, set at most 30 days ahead and moved ahead for as long as the client should keep its access. A client whose date passes is disconnected, and connects again on its own once you give it a date ahead. The flextunnel server clients commands add and list clients, set their dates and remove them on the running server, with no restart, and clients need nothing for it.",
       link: {
         label: "Give every client an end date",
         href: "/flextunnel/server#expiring-clients",
