@@ -12,6 +12,7 @@ import {
   MPill,
   MRow,
   MSection,
+  MSegmented,
   MSelect,
   MSplit,
   MToggle,
@@ -109,29 +110,25 @@ export function KeysMock({ caption }: { caption: ReactNode }) {
     <Window caption={caption}>
       <Dialog title="Auth keys" buttons={<MButton>Done</MButton>}>
         <MNote>
-          A profile authenticates with the key it selects. Add a key's public
-          key ID to the server's authorized_clients file.
+          Each profile signs in with one of these keys. The server accepts a key
+          once its public key ID is in the server's authorized_clients file.
         </MNote>
-        <MRow
-          title="this pc"
-          sub={<MCode>{KEY_ID}</MCode>}
-          side={
-            <>
-              <MButton>Copy</MButton>
-              <MButton>Copy secret</MButton>
-              <MButton>Delete</MButton>
-            </>
-          }
-        />
+        <MRow title="this pc" sub={<MCode>{KEY_ID}</MCode>} />
+        <MBar>
+          <MButton>Copy public key ID</MButton>
+          <MButton>Rename</MButton>
+          <MButton>Copy secret key</MButton>
+          <MButton>Delete</MButton>
+        </MBar>
         <strong>Add a key</strong>
         <MField stacked label="Name" placeholder="e.g. this pc" />
-        <MField
-          stacked
-          label="Secret key (leave blank to generate a new one)"
-          placeholder="mldsa87-sec:…"
-          mono
-        />
-        <MButton kind="primary">Add key</MButton>
+        <MBar>
+          <MSegmented
+            options={["Generate a new key", "Enter an existing key"]}
+            selected={0}
+          />
+        </MBar>
+        <MButton kind="primary">Generate key</MButton>
       </Dialog>
     </Window>
   );

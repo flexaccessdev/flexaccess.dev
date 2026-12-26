@@ -143,22 +143,23 @@ const text: GuideText = {
             </li>
             <li>
               Under <Ui>Add a key</Ui>, type a <Ui>Name</Ui> (for example "this
-              pc"), leave the secret key field empty, and click <Ui>Add key</Ui>
-              .
+              pc"), keep <Ui>Generate a new key</Ui> selected, and click{" "}
+              <Ui>Generate key</Ui>.
             </li>
             <li>
-              Click the key's copy button (<Ui>Copy public key ID</Ui>). Add
-              that <code>mldsa87-id:…</code> line to the server's{" "}
+              Click <Ui>Copy public key ID</Ui> on the new key. Add that{" "}
+              <code>mldsa87-id:…</code> line to the server's{" "}
               <code>authorized_clients</code> file and restart the server.
             </li>
           </Steps>
           <KeysMock caption="Auth keys with one key, its public key ID below its name, and the form to add another." />
           <p>
             To reuse a key from another device or from{" "}
-            <code>flexaccess-keys generate-client-key</code>, paste its{" "}
-            <code>mldsa87-sec:…</code> secret into the secret field instead. A
-            secret key ends in a checksum, so one with a wrong character is
-            refused with a message that says so.
+            <code>flexaccess-keys generate-client-key</code>, select{" "}
+            <Ui>Enter an existing key</Ui> instead, paste its{" "}
+            <code>mldsa87-sec:…</code> secret into <Ui>Secret key</Ui>, and
+            click <Ui>Add key</Ui>. A secret key ends in a checksum, so one with
+            a wrong character is refused with a message that says so.
           </p>
         </>
       ),
