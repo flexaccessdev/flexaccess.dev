@@ -810,6 +810,15 @@ remote_port = 5432`}
             ordinary target that both the destination and the server must route.
           </p>
           <p>
+            There is no forward in the other direction, a port on the server
+            that leads back to the client (ssh's <code>-R</code>). For what to
+            do instead, see{" "}
+            <a href="/flextunnel/proxy#reverse-tunnels">
+              A reverse tunnel, like ssh -R
+            </a>
+            .
+          </p>
+          <p>
             Forwards bind loopback only. For another local address, see{" "}
             <a href="/flextunnel/proxy#custom-bind-addresses">
               Custom bind addresses

@@ -405,6 +405,10 @@ ssh -o ProxyCommand='flextunnel client nc %h %p' \\
 ssh -o ProxyCommand='flextunnel client nc %h %p' \\
     -D 127.0.0.1:1081 user@workstation.corp.example`}
           />
+          <p>
+            For a remote forward (<code>-R</code>), see{" "}
+            <a href="#reverse-tunnels">A reverse tunnel, like ssh -R</a>.
+          </p>
         </>
       ),
     },
@@ -481,6 +485,135 @@ socat TCP-LISTEN:8080,bind=127.0.0.1,reuseaddr,fork \\
               curl -H 'Host: wiki.corp.example' http://localhost:8080/
             </code>
             ) or use the proxy directly.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "reverse-tunnels",
+      title: "A reverse tunnel, like ssh -R",
+      body: (
+        <>
+          <p>
+            ssh's <code>-R</code> opens a port on a remote machine that leads
+            back to a service on the machine ssh runs on, for a machine that
+            nothing can connect to. flextunnel has no forward in that direction:
+            a server never listens on a port for its clients. It rarely needs
+            one, because a flextunnel server needs no public IP and no open
+            inbound port. <strong>Swap the roles</strong>: run the server on the
+            machine that has the service, and a client with an ordinary forward
+            on the machine where the port should appear.
+          </p>
+          <p>
+            Take <code>ssh -R 8080:localhost:3000 user@vps</code>, run on a
+            machine at home. With flextunnel:
+          </p>
+          <ol>
+            <li>
+              On the home machine, run a server (
+              <a href="/flextunnel/server">the CLI on Linux</a>, or{" "}
+              <a href="/flextunnel/desktop">the desktop app</a> on macOS and
+              Windows) and authorize the VPS's client key.
+            </li>
+            <li>
+              On the VPS, run a client with the home server as a destination and
+              a forward to its loopback name:
+            </li>
+          </ol>
+          <CodeBlock
+            title="client.toml on the VPS"
+            code={`auth_key_file = "./client.key"
+
+[[destinations]]
+name               = "home"
+server_node_id     = "HOME_ENDPOINT_ID"
+server_fingerprint = "HOME_KEY_FINGERPRINT"
+
+[[forwards]]
+local_port  = 8080
+remote_host = "home.localhost.flextunnel.internal"
+remote_port = 3000`}
+          />
+          <FlowDiagram
+            label="A reverse tunnel with the roles swapped: something on the VPS connects to localhost:8080, the flextunnel client on the VPS carries it over QUIC to the flextunnel server on the home machine, which connects to the service on its own localhost:3000. The home machine needs no open inbound port."
+            items={[
+              {
+                kind: "node",
+                icon: Laptop,
+                title: "on the VPS",
+                sub: "localhost:8080",
+              },
+              { kind: "link", label: "TCP" },
+              {
+                kind: "node",
+                icon: Waypoints,
+                title: "flextunnel client",
+                sub: "[[forwards]]",
+                accent: true,
+              },
+              { kind: "link", label: "QUIC", style: "tunnel" },
+              {
+                kind: "node",
+                icon: Server,
+                title: "home server",
+                sub: "no open port",
+              },
+              { kind: "link", label: "TCP" },
+              {
+                kind: "node",
+                icon: Database,
+                title: "your service",
+                sub: "localhost:3000",
+              },
+            ]}
+          />
+          <p>
+            <code>localhost:8080</code> on the VPS now reaches port 3000 on the
+            home machine. What differs from ssh:
+          </p>
+          <ul>
+            <li>
+              <strong>Nothing to keep alive.</strong> The client connects to the
+              home server when something first connects to the port, and redials
+              by itself after a drop or an idle period, with no{" "}
+              <code>autossh</code> around it.
+            </li>
+            <li>
+              <strong>Loopback only</strong>, as with ssh's default. To let
+              other machines reach the port (ssh's <code>GatewayPorts</code>),
+              see <a href="#custom-bind-addresses">Custom bind addresses</a>.
+            </li>
+            <li>
+              <strong>Another host on the home network</strong> (
+              <code>-R 8080:192.168.1.50:80</code>) is an ordinary target: name
+              it as <code>remote_host</code> and{" "}
+              <a href="/flextunnel/config#routing">route it on both sides</a>.
+            </li>
+            <li>
+              <strong>The VPS can reach more than one port.</strong> An
+              authorized client reaches every port on the home machine's
+              loopback, not only 3000; see{" "}
+              <a href="/flextunnel/server#trust">
+                What an authorized client can do
+              </a>
+              .
+            </li>
+          </ul>
+          <h3 id="reverse-with-ssh">When the roles can't be swapped</h3>
+          <p>
+            If the machine with the service has to stay the client, ssh's own{" "}
+            <code>-R</code> works through the tunnel, given an sshd on the
+            server machine. Run on the client, this opens port 8080 on the{" "}
+            <code>office</code> server machine and leads it back to the client's
+            port 3000:
+          </p>
+          <CodeBlock
+            code={`ssh -o ProxyCommand='flextunnel client nc %h %p' \\
+    -R 8080:localhost:3000 user@office.localhost.flextunnel.internal`}
+          />
+          <p>
+            The forward lasts as long as that ssh session; flextunnel only
+            carries it. See <a href="#ssh">ssh through the tunnel</a>.
           </p>
         </>
       ),
