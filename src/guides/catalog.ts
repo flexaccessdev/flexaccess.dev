@@ -185,7 +185,7 @@ export const flextunnelGuides: GuideInfo[] = [
     slug: "proxy",
     title: "Use the proxy from your apps",
     description:
-      "curl, git, kubectl, browsers, ssh, and tools that only speak HTTP proxies — and port forwards for everything else.",
+      "curl, git, kubectl, browsers, ssh, and tools that only speak HTTP proxies — port forwards for everything else, and what to use in place of ssh -R.",
     group: "Use the tunnel",
     cli: true,
     os: cliOs,
