@@ -298,28 +298,12 @@ const text: GuideText = {
             tunnel keep running. Right-click the icon to connect a profile,{" "}
             <Ui>Disconnect</Ui>, <Ui>Show ezvpn</Ui>, or <Ui>Quit ezvpn</Ui>.
             The tunnel lasts as long as the app that started it: quitting the
-            app or signing out of Windows disconnects, until you next sign in
-            (see <a href="#back-on-at-sign-in">Back on at sign-in</a>). Opening
-            ezvpn again while it runs in the tray shows that window.
+            app or signing out of Windows disconnects. ezvpn doesn't start or
+            connect by itself when you sign in: open it and connect the profile.
+            Opening ezvpn again while it runs in the tray shows that window.
           </p>
           <TrayMock caption="The tray menu while connected." />
         </>
-      ),
-    },
-    {
-      id: "back-on-at-sign-in",
-      title: "Back on at sign-in",
-      body: (
-        <p>
-          The profile you connected last comes back on by itself: ezvpn starts
-          in the system tray when you sign in to Windows and connects it, and
-          opening the app does the same. <Ui>Disconnect</Ui> turns it off for
-          good, so it stays off at the next sign-in too; quitting the app or
-          signing out turns it off only until then. If the PC isn't online yet
-          when you sign in, the app keeps trying for five minutes, then shows
-          the reason on the profile. The tunnel comes up after you sign in, not
-          before.
-        </p>
       ),
     },
     {
